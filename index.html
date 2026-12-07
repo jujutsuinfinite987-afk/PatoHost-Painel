@@ -647,7 +647,7 @@ const PLANS={
  free:{n:"Pato Base",price:0,webStorageMB:512,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["Sites estáticos e editor online","512 MB para arquivos de sites"]},
  creator:{n:"Pato Criador",price:9.9,webStorageMB:5120,apiStorageMB:1024,apiRamMB:512,apiPerProcessMB:256,features:["5 GB para arquivos de sites","1 GB separado para aplicações","512 MB de memória compartilhada"]},
  studio:{n:"Pato Studio",price:19.9,webStorageMB:20480,apiStorageMB:5120,apiRamMB:1536,apiPerProcessMB:512,features:["20 GB para arquivos de sites","5 GB separado para aplicações","1,5 GB de memória compartilhada"]},
- duck:{n:"Pato Supremo",webStorageMB:1048576,apiStorageMB:1048576,apiRamMB:4096,apiPerProcessMB:1024,features:["Nível administrativo","Até 4 GB para aplicações, conforme o aparelho"],vip:1}};
+ duck:{n:"Pato Supremo",webStorageMB:Number.MAX_SAFE_INTEGER,apiStorageMB:Number.MAX_SAFE_INTEGER,apiRamMB:Number.MAX_SAFE_INTEGER,apiPerProcessMB:Number.MAX_SAFE_INTEGER,features:["Cotas da conta ilimitadas*","Recursos físicos dependem do ponto de hospedagem"],vip:1}};
 // ===== PAGAMENTOS =====
 /* ================== */
 const COL={n:"nodeAgents_v2",s:"sites_v2"};   // precisam ser iguais a NODES_COLLECTION / SITES_COLLECTION do agent.mjs
@@ -674,18 +674,24 @@ const toast=m=>{const t=$("#toast"),dg=document.querySelector("dialog[open]");(d
 // A aba administrativa exige um perfil previamente autorizado no Firestore.
 // Não conceda role="admin" a partir de um formulário público.
 const isAdmin=()=>!!me&&me.role==="admin";
-const plan=()=>isAdmin()?PLANS.duck:PLANS[me?.plan]||PLANS.free;
+const plan=()=>{const k=String(me?.plan||"").trim().toLowerCase().replace(/[\s_]+/g,"-");return isAdmin()||["duck","supremo","supreme","pato-supremo","pato-supreme","unlimited"].includes(k)?PLANS.duck:(PLANS[k]||PLANS.free)};
 const isRun=s=>s&&["node","api","discord","whatsapp"].includes(String(s.type||"").toLowerCase());
 const isSupportedSite=s=>!s?.type||["static","node","api","discord","whatsapp","termux"].includes(String(s.type).toLowerCase());
 const siteCategory=s=>(!s?.type||s.type==="static")?"web":"api";
 const serviceTabFor=s=>!s||!s.type||s.type==="static"?"hosting":s.type==="termux"?"vps":s.type==="discord"?"discord":s.type==="whatsapp"?"whatsapp":"node";
 const bytesFromFiles=files=>Object.values(files||{}).reduce((n,f)=>n+(f.enc==="b64"?Math.floor(String(f.content||"").length*.75):new Blob([String(f.content||"")]).size),0);
 const accountBytes=(kind,excludeId=null)=>sites.filter(s=>s.id!==excludeId&&siteCategory(s)===kind).reduce((n,s)=>n+Number(s.storageBytes||0),0);
-const quotaBytes=kind=>(Number(kind==="web"?plan().webStorageMB:plan().apiStorageMB)||0)*1048576;
+const quotaBytes=kind=>{const mb=Number(kind==="web"?plan().webStorageMB:plan().apiStorageMB)||0;return mb>=Number.MAX_SAFE_INTEGER/2?Infinity:mb*1048576};
 const fmtBytes=n=>n<1048576?(n/1024).toFixed(0)+" KB":(n/1048576).toFixed(2)+" MB";
 // O celular avisa que está vivo a cada n.beatMs (padrão 5 min); considera online até 2 avisos perdidos.
 const online=n=>Date.now()-(n.lastSeen||0)<((Number(n.beatMs)||30000)*2+60000);
-const siteUrl=s=>{if(!s||s.type==="termux"||s.type==="discord")return"";const n=nodes[s.nodeId];if(!n)return"";return n.baseDomain?`https://${s.id}.${n.baseDomain}`:n.tunnelUrl?`${n.tunnelUrl}/${s.id}/`:""};
+const siteUrl=s=>{
+ if(!s||s.type==="termux"||s.type==="discord")return"";
+ const n=nodes[s.nodeId];
+ const revisionReady=Number(s.publishedRev)===Number(s.rev)&&Boolean(s.lastSyncAt||s.syncedAt);
+ if(!n||!online(n)||s.status!=="online"||!revisionReady||n.tunnelReady===false)return"";
+ return n.baseDomain?`https://${s.id}.${n.baseDomain}`:n.tunnelUrl?`${n.tunnelUrl}/${s.id}/`:"";
+};
 let nt="static";
 const TL={static:"Site",node:"Node.js",api:"API / serviço web",discord:"Bot Discord",whatsapp:"Bot WhatsApp",termux:"Workspace Termux isolado"},RS={starting:"Iniciando",installing:"Instalando dependências",running:"Em execução",stopped:"Parado",crashed:"Falhou",restarting:"Reiniciando",blocked:"Precisa de configuração"};
 const money=p=>p?"R$ "+p.toFixed(2).replace(".",","):"Grátis";
@@ -705,7 +711,7 @@ window.addEventListener("keydown",e=>{if(e.key==="Escape")closeSidebar()});
 setInterval(()=>{if(!document.hidden)draw()},30000);   // só redesenha (sem Firestore) enquanto a aba está visível
 
 /* ---------- catálogo de níveis de recursos (não vendidos separadamente) ---------- */
-const fmtGB=mb=>mb>=1024?(mb/1024).toFixed(mb%1024?1:0)+" GB":mb+" MB";
+const fmtGB=mb=>!Number.isFinite(Number(mb))||Number(mb)>=Number.MAX_SAFE_INTEGER/2?"Ilimitado*":Number(mb)>=1024?(Number(mb)/1024).toFixed(Number(mb)%1024?1:0)+" GB":Number(mb)+" MB";
 const subOf=k=>me?.subs?.[k]||null;
 const planBtn=(k,p,current)=>{
  if(k!=="free"&&!me?.uid)return `<button class="btn ${k==="creator"?"p":""}" data-act="auth" data-m="reg">Criar conta para escolher</button>`;
@@ -1004,9 +1010,12 @@ const stat=s=>{
   if(state==="starting"||state==="restarting")return["neutral","Iniciando"];
   return["neutral","Parado"];
  }
- if(s.status==="blocked")return["off","Precisa de atenção"];
- if(s.status==="online"&&n&&!online(n))return["off","Ponto offline"];
- return s.status==="online"?["online","Publicado"]:["neutral","Preparando"];
+ if(s.status==="blocked"||s.syncError||s.resourceError)return["off","Falha na publicação"];
+ if(!n||!online(n))return["off","Ponto offline"];
+ if(n.tunnelReady===false)return["off","Túnel desconectado"];
+ if(s.status==="online"&&Number(s.publishedRev)===Number(s.rev))return["online","Publicado"];
+ const age=Date.now()-Number(s.rev||s.created||Date.now());
+ return age>120000?["off","Publicação sem confirmação"]:["neutral","Preparando"];
 };
 const projectCards=(q,kind="all")=>{
  const term=String(q||"").trim().toLowerCase();
@@ -1016,7 +1025,7 @@ const projectCards=(q,kind="all")=>{
  const choice=createTypes[kind]||createTypes.web;
  const gated=["node","discord","whatsapp","termux"].includes(kind)&&!(plan().apiRamMB>0&&plan().apiStorageMB>0);
  const createButton=gated?`<button class="btn" data-tab="plans">Ver planos e recursos</button>`:`<button class="btn p" data-act="quickcreate" data-type="${choice[0]}">${choice[1]}</button>`;
- return found.length?`<div class="card-grid">${found.map(s=>{const u=siteUrl(s),n=nodes[s.nodeId],[c,t]=stat(s),published=Number(s.publishedRev)===Number(s.rev)&&Boolean(s.lastSyncAt||s.syncedAt);return `<article class="card go" tabindex="0" data-act="srv" data-id="${esc(s.id)}"><div class="card-head"><h3>${esc(s.name)}</h3><span class="badge ${c}">${t}</span></div><p>${TL[s.type]||"Site"} · ${esc(s.id)}</p><span class="m">${fmtBytes(Number(s.storageBytes||0))} usados · ${n?esc(n.name):"Aguardando hospedagem"}</span><span class="m">${published?"Versão publicada":"Publicação pendente"} · ${(s.lastSyncAt||s.syncedAt)?"Atualizado "+ago(s.lastSyncAt||s.syncedAt):"Aguardando primeira sincronização"}</span>${s.syncError?`<span class="m" style="color:var(--danger,#d66)">Falha: ${esc(s.syncError)}</span>`:""}${u?`<span class="u">${esc(u)}</span>`:""}<span class="m">Abrir detalhes <b aria-hidden="true">↗</b></span></article>`}).join("")}</div>`:`<div class="empty-state"><div class="empty-icon">${svgi("search")}</div><h3>${term?"Nenhum serviço encontrado":({web:"Nenhum site ainda",node:"Nenhuma aplicação Node.js ainda",discord:"Nenhum bot Discord ainda",whatsapp:"Nenhum bot WhatsApp ainda",termux:"Nenhum ambiente Termux ainda"}[kind]||"Nenhum serviço ainda")}</h3><p>${term?"Tente outro nome ou endereço.":({web:"Crie seu primeiro site ou página.",node:"Crie um projeto Node.js independente dos sites.",discord:"Crie um bot Discord com discord.js.",whatsapp:"Crie um bot usando a API oficial do WhatsApp Business.",termux:"Crie uma área de arquivos separada na interface, sem terminal geral. Não é uma VM de segurança."}[kind]||"Crie seu primeiro serviço.")}</p>${createButton}</div>`;
+ return found.length?`<div class="card-grid">${found.map(s=>{const u=siteUrl(s),n=nodes[s.nodeId],[c,t]=stat(s),published=Number(s.publishedRev)===Number(s.rev)&&Boolean(s.lastSyncAt||s.syncedAt);return `<article class="card go" tabindex="0" data-act="srv" data-id="${esc(s.id)}"><div class="card-head"><h3>${esc(s.name)}</h3><span class="badge ${c}">${t}</span></div><p>${TL[s.type]||"Site"} · ${esc(s.id)}</p><span class="m">${fmtBytes(Number(s.storageBytes||0))} usados · ${n?esc(n.name):"Aguardando hospedagem"}</span><span class="m">${published?"Versão publicada":"Publicação pendente"} · ${(s.lastSyncAt||s.syncedAt)?"Atualizado "+ago(s.lastSyncAt||s.syncedAt):"Aguardando primeira sincronização"}</span>${s.syncError||s.resourceError?`<span class="m" style="color:var(--danger,#d66)">Detalhe: ${esc(s.syncError||s.resourceError)}</span>`:""}${u?`<span class="u">${esc(u)}</span>`:""}<span class="m">Abrir detalhes <b aria-hidden="true">↗</b></span></article>`}).join("")}</div>`:`<div class="empty-state"><div class="empty-icon">${svgi("search")}</div><h3>${term?"Nenhum serviço encontrado":({web:"Nenhum site ainda",node:"Nenhuma aplicação Node.js ainda",discord:"Nenhum bot Discord ainda",whatsapp:"Nenhum bot WhatsApp ainda",termux:"Nenhum ambiente Termux ainda"}[kind]||"Nenhum serviço ainda")}</h3><p>${term?"Tente outro nome ou endereço.":({web:"Crie seu primeiro site ou página.",node:"Crie um projeto Node.js independente dos sites.",discord:"Crie um bot Discord com discord.js.",whatsapp:"Crie um bot usando a API oficial do WhatsApp Business.",termux:"Crie uma área de arquivos separada na interface, sem terminal geral. Não é uma VM de segurança."}[kind]||"Crie seu primeiro serviço.")}</p>${createButton}</div>`;
 };
 const devProjectCards=q=>{
  const term=String(q||"").trim().toLowerCase();
@@ -1051,7 +1060,7 @@ const vHosting=()=>{
  </div>
  <section class="usage-panel">
   <div class="usage-panel-heading"><div><span class="section-eyebrow">ARMAZENAMENTO DE SITES</span><h2>Espaço em uso</h2></div><button class="text-link" data-tab="plans">Ver recursos <span>↗</span></button></div>
-  <div class="usage-row"><div class="usage-row-head"><span><i class="usage-dot web-dot"></i>Arquivos dos seus sites</span><b>${fmtBytes(usedWeb)} <small>/ ${fmtGB(plan().webStorageMB)}</small></b></div><div class="meter"><i style="width:${webPct}%"></i></div></div>
+  <div class="usage-row"><div class="usage-row-head"><span><i class="usage-dot web-dot"></i>Arquivos dos seus sites</span><b>${fmtBytes(usedWeb)} <small>/ ${fmtGB(plan().webStorageMB)}</small></b></div><div class="meter"><i style="width:${webPct}%"></i></div><small class="m">No Pato Supremo não há cota por conta; o armazenamento físico do ponto e as cotas do Firebase continuam valendo.</small></div>
  </section>
  <section class="project-workbench">
   <div class="section-line"><div><span class="section-eyebrow">SEUS SITES</span><h2>Sites e páginas</h2><p>Abra um site para editar arquivos ou atualizar a publicação.</p></div><button class="btn p" data-act="quickcreate" data-type="static">＋ Criar site</button></div>
@@ -1122,9 +1131,9 @@ const vSrv=()=>{
   <div class="row">${u?`<a class="btn p" href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none">Abrir projeto ↗</a>`:""}<button class="btn" data-act="rs" data-id="${esc(s.id)}">${isRun(s)?(s.type==="discord"||s.type==="whatsapp"?"Reiniciar bot":"Reiniciar aplicação"):"Atualizar publicação"}</button></div></div>
  <div class="card-grid">
   <div class="card"><span class="m">Ponto de hospedagem</span><b><i class="dot ${n&&online(n)?"on":""}"></i>${n?esc(n.name):"Aguardando conexão"}</b></div>
-  <div class="card"><span class="m">Endereço do projeto</span><b style="overflow-wrap:anywhere">${u?esc(u):esc(s.id)}</b>${u?`<button class="btn soft" data-act="copy" data-v="${esc(u)}">Copiar endereço</button>`:""}</div>
+  <div class="card"><span class="m">Endereço do projeto</span><b style="overflow-wrap:anywhere">${u?esc(u):"Ainda não disponível"}</b>${u?`<button class="btn soft" data-act="copy" data-v="${esc(u)}">Copiar endereço</button>`:`<span class="m">O link será liberado quando a revisão estiver publicada e o túnel estiver conectado.</span>`}</div>
   <div class="card"><span class="m">Última alteração</span><b>${ago(s.rev)}</b><span class="m">Criado ${ago(s.created)}</span></div>
-  <div class="card"><span class="m">Publicação no host</span><b>${Number(s.publishedRev)===Number(s.rev)&&s.lastSyncAt?"Atualizado":"Aguardando atualização"}</b><span class="m">${s.lastSyncAt?"Última sincronização "+ago(s.lastSyncAt):"Ainda não sincronizado"}</span>${s.syncError?`<span class="m" style="color:var(--danger,#d66)">Último erro: ${esc(s.syncError)}</span>`:""}<span class="m">Revisão ${esc(String(s.publishedRev??"—"))} / ${esc(String(s.rev??"—"))}</span></div>
+  <div class="card"><span class="m">Publicação no host</span><b>${Number(s.publishedRev)===Number(s.rev)&&s.lastSyncAt?"Atualizado":"Aguardando atualização"}</b><span class="m">${s.lastSyncAt?"Última sincronização "+ago(s.lastSyncAt):"Ainda não sincronizado"}</span>${s.syncError||s.resourceError?`<span class="m" style="color:var(--danger,#d66)">Último erro: ${esc(s.syncError||s.resourceError)}</span>`:""}<span class="m">Revisão ${esc(String(s.publishedRev??"—"))} / ${esc(String(s.rev??"—"))}</span></div>
  </div>
  ${s.type==="termux"?`<div class="panel-help"><b>Workspace isolado:</b> arquivos em TermuxWorkspaces/${esc(s.id)}. Não há terminal irrestrito e nenhuma pasta pessoal do aparelho é montada.</div>`:""}
  ${s.type==="discord"?`<div class="panel-help"><b>Configuração local:</b> crie o arquivo .env dentro da pasta DiscordBots/${esc(s.id)} com DISCORD_TOKEN e DISCORD_CLIENT_ID. Depois reinicie o bot. Nunca envie o token pelo editor ou GitHub.</div>`:""}
@@ -1139,7 +1148,7 @@ const vPlans=()=>{
  const p=plan(),canApi=p.apiRamMB>0;
  const usedWeb=accountBytes("web"),usedApi=accountBytes("api");
  return `${sceneHeader("plans","Recursos da conta","O que sua conta pode fazer.","Os níveis liberam espaço e recursos diferentes. Eles não são cobrados por site e não aumentam a quantidade de projetos permitidos.",`Seu nível atual: ${p.n}`)}
- <div class="card emphasis"><div class="card-head"><h3>Seu nível: ${esc(p.n)}</h3><span class="badge online">Ativo</span></div><p>Escolha um nível para liberar mais espaço e recursos. Você não paga por projeto: o espaço é compartilhado entre tudo o que criar. A cobrança é mensal no cartão, pelo Mercado Pago, e você cancela quando quiser (o mês pago continua valendo).</p><div class="panel-help">Os níveis liberam espaço para sites e recursos compartilhados para aplicações e APIs.</div><div class="card-grid" style="margin-bottom:0"><div class="stat-card"><span>Espaço para sites</span><strong>${fmtGB(p.webStorageMB)}</strong><small>Arquivos, imagens e páginas</small></div><div class="stat-card"><span>Espaço para aplicações</span><strong>${fmtGB(p.apiStorageMB)}</strong><small>${canApi?"Separado dos seus sites":"Não incluído neste nível"}</small></div><div class="stat-card"><span>Memória para programas</span><strong>${fmtGB(p.apiRamMB)}</strong><small>${canApi?"Dividida entre aplicações ativas":"Não incluída neste nível"}</small></div></div></div>
+ <div class="card emphasis"><div class="card-head"><h3>Seu nível: ${esc(p.n)}</h3><span class="badge online">Ativo</span></div><p>Escolha um nível para liberar mais espaço e recursos. Você não paga por projeto: o espaço é compartilhado entre tudo o que criar. A cobrança é mensal no cartão, pelo Mercado Pago, e você cancela quando quiser (o mês pago continua valendo).</p><div class="panel-help">O Pato Supremo não aplica cotas por conta. *A disponibilidade continua limitada ao espaço físico do nó, à memória do aparelho e às cotas/billing do Firebase e da rede.</div><div class="card-grid" style="margin-bottom:0"><div class="stat-card"><span>Espaço para sites</span><strong>${fmtGB(p.webStorageMB)}</strong><small>Arquivos, imagens e páginas</small></div><div class="stat-card"><span>Espaço para aplicações</span><strong>${fmtGB(p.apiStorageMB)}</strong><small>${canApi?"Separado dos seus sites":"Não incluído neste nível"}</small></div><div class="stat-card"><span>Memória para programas</span><strong>${fmtGB(p.apiRamMB)}</strong><small>${canApi?"Dividida entre aplicações ativas":"Não incluída neste nível"}</small></div></div></div>
  <div class="section-line"><div><h2>Conheça os níveis</h2><p>Assinaturas mensais. Troque de nível ou cancele a qualquer momento.</p></div></div>
  <div class="card-grid">${cards()}</div>
  <div class="section-line"><div><h2>Seu espaço em uso</h2><p>O espaço total é compartilhado entre os projetos de cada serviço.</p></div></div>
@@ -1461,6 +1470,51 @@ async function create(){
 
 /* ---------- editor de arquivos ---------- */
 const fid=p=>encodeURIComponent(p);
+const FILE_PART_CHARS=160000; // cada documento fica bem abaixo do limite de 1 MiB do Firestore
+const filePartId=(p,i)=>fid(p)+"__part_"+String(i).padStart(5,"0");
+const splitFileContent=value=>{
+ const s=String(value??""),out=[];
+ if(!s.length)return [""];
+ for(let i=0;i<s.length;){
+  let end=Math.min(s.length,i+FILE_PART_CHARS);
+  // Não separa um par surrogate entre documentos.
+  if(end<s.length&&end>i&&/[\uD800-\uDBFF]/.test(s.charAt(end-1)))end--;
+  out.push(s.slice(i,end));i=end;
+ }
+ return out;
+};
+function fileWriteOps(projectId,filePath,file){
+ const content=String(file.content??""),parts=splitFileContent(content),oldCount=Number(file.chunkCount||0),ops=[];
+ const rootRef=doc(db,COL.s,projectId,"files",fid(filePath));
+ const size=sizeOf({...file,content});
+ if(content.length<=FILE_PART_CHARS){
+  ops.push({type:"set",ref:rootRef,data:{path:filePath,content,enc:file.enc||"text",size}});
+  for(let i=0;i<oldCount;i++)ops.push({type:"delete",ref:doc(db,COL.s,projectId,"files",filePartId(filePath,i))});
+  file.chunkCount=0;
+ }else{
+  ops.push({type:"set",ref:rootRef,data:{path:filePath,enc:file.enc||"text",size,chunked:true,chunkCount:parts.length,updatedAt:Date.now()}});
+  parts.forEach((part,i)=>ops.push({type:"set",ref:doc(db,COL.s,projectId,"files",filePartId(filePath,i)),data:{path:filePath,enc:file.enc||"text",content:part,chunkedPart:true,part:i}}));
+  for(let i=parts.length;i<oldCount;i++)ops.push({type:"delete",ref:doc(db,COL.s,projectId,"files",filePartId(filePath,i))});
+  file.chunkCount=parts.length;
+ }
+ file.path=filePath;file.size=size;
+ return ops;
+}
+function fileDeleteOps(projectId,filePath,file){
+ const ops=[{type:"delete",ref:doc(db,COL.s,projectId,"files",fid(filePath))}];
+ for(let i=0;i<Number(file?.chunkCount||0);i++)ops.push({type:"delete",ref:doc(db,COL.s,projectId,"files",filePartId(filePath,i))});
+ return ops;
+}
+async function commitFileOps(ops,title="Salvando arquivos"){
+ const totalOps=ops.length,perBatch=12;
+ for(let i=0;i<ops.length;i+=perBatch){
+  const batch=writeBatch(db),slice=ops.slice(i,i+perBatch);
+  for(const op of slice){if(op.type==="delete")batch.delete(op.ref);else batch.set(op.ref,op.data)}
+  setTransfer(title,`Lote ${Math.floor(i/perBatch)+1} de ${Math.ceil(totalOps/perBatch)} · ${slice.length} operação(ões)`,Math.min(i+slice.length,totalOps),totalOps);
+  await batch.commit();
+ }
+}
+
 const openP=()=>{};
 const selDir=()=>ed.dir||"";
 const isPc=()=>document.documentElement.dataset.v==="pc";
@@ -1492,24 +1546,31 @@ document.addEventListener("contextmenu",e=>{const r=ed&&e.target.closest(".fr[da
 const isSecretPath=p=>String(p||"").split("/").some(part=>/^\.env(?:\.|$)/i.test(part));
 const okPath=p=>p&&!p.includes("..")&&!p.includes("//")&&!p.startsWith("/")&&!isSecretPath(p);
 async function ren(){
- if(ed.pick.size!==1)return toast("Selecione um item só para renomear");const o=[...ed.pick][0],dir=o.endsWith("/");
- let n=(prompt("Novo caminho (use / para mover de pasta)",o)||"").trim().replace(/^\/+/,"");if(!n||n===o)return;
- if(dir&&!n.endsWith("/"))n+="/";if(!okPath(n))return toast("Caminho inválido");
- const m=Object.keys(ed.files).filter(p=>dir?p.startsWith(o):p===o),to=p=>dir?n+p.slice(o.length):n;
+ if(ed.pick.size!==1)return toast("Selecione um item só para renomear");
+ const o=[...ed.pick][0],dir=o.endsWith("/");
+ let n=(prompt("Novo caminho (use / para mover de pasta)",o)||"").trim().replace(/^\/+/, "");
+ if(!n||n===o)return;
+ if(dir&&!n.endsWith("/"))n+="/";
+ if(!okPath(n))return toast("Caminho inválido");
+ const m=Object.keys(ed.files).filter(p=>dir?p.startsWith(o):p===o),to=p=>dir?(n+p.slice(o.length)):n;
  if(m.some(p=>ed.files[to(p)]))return toast("Já existe um arquivo com esse nome");
- let batch=writeBatch(db),count=0;
- for(const p of m){const f=ed.files[p],q=to(p);
-  batch.set(doc(db,COL.s,ed.id,"files",fid(q)),{path:q,content:f.content,enc:f.enc,size:f.content.length});
-  batch.delete(doc(db,COL.s,ed.id,"files",fid(p)));count+=2;
-  if(count>=400){await batch.commit();batch=writeBatch(db);count=0;}
+ const ops=[],updates=[];
+ for(const p of m){
+  const old=ed.files[p],q=to(p),next={...old,path:q,dirty:true,chunkCount:0};
+  ops.push(...fileWriteOps(ed.id,q,next),...fileDeleteOps(ed.id,p,old));
+  updates.push([p,q,next]);
  }
- if(count)await batch.commit();
- for(const p of m){const q=to(p),f=ed.files[p];delete ed.files[p];ed.files[q]={...f,path:q,dirty:false};if(ed.cur===p)ed.cur=q;}
- ed.pick.clear();const rev=Date.now();await updateDoc(doc(db,COL.s,ed.id),{rev,status:"pending"});cacheFiles(ed.id,rev);drawEd();toast("Movido")}
+ await commitFileOps(ops,"Movendo arquivos");
+ for(const[p,q,next]of updates){delete ed.files[p];next.dirty=false;ed.files[q]=next;if(ed.cur===p)ed.cur=q;}
+ ed.pick.clear();
+ const rev=Date.now();
+ await updateDoc(doc(db,COL.s,ed.id),{rev,status:"pending"});
+ cacheFiles(ed.id,rev);drawEd();toast("Movido. Publicação solicitada.");
+}
 const total=()=>bytesFromFiles(ed.files);
 // Arquivos do projeto já baixados nesta sessão, por revisão: reabrir o editor não lê tudo de novo.
 const filesCache=new Map();
-const cacheFiles=(id,rev)=>{try{filesCache.set(id,{rev,files:Object.fromEntries(Object.entries(ed.files).map(([p,f])=>[p,{path:f.path,content:f.content,enc:f.enc}]))})}catch{}};
+const cacheFiles=(id,rev)=>{try{filesCache.set(id,{rev,files:Object.fromEntries(Object.entries(ed.files).map(([p,f])=>[p,{path:f.path,content:f.content,enc:f.enc,chunkCount:Number(f.chunkCount||0),size:Number(f.size||sizeOf(f))}]))})}catch{}};
 function setTransfer(title,detail="",done=null,total=null,kind="info"){
  const el=$("#fileTransfer");if(!el)return;
  if(!title){el.hidden=true;el.innerHTML="";el.classList.remove("indeterminate");return}
@@ -1529,7 +1590,20 @@ async function edit(id,restore=null){
  else{
   try{
    const snap=await getDocs(collection(db,COL.s,id,"files"));
-   snap.forEach(d=>{const f=d.data();if(f&&typeof f.path==="string"&&!isSecretPath(f.path))ed.files[f.path]=f});
+   const meta=new Map(),parts=new Map();
+   snap.forEach(d=>{
+    const f=d.data();if(!f||typeof f.path!=="string"||isSecretPath(f.path))return;
+    if(f.chunkedPart){const a=parts.get(f.path)||[];a.push({part:Number(f.part||0),content:String(f.content||"")});parts.set(f.path,a)}
+    else meta.set(f.path,{...f,chunkCount:Number(f.chunkCount||0)});
+   });
+   for(const[p,f]of meta){
+    if(f.chunked){
+     const a=(parts.get(p)||[]).sort((x,y)=>x.part-y.part);
+     if(a.length!==f.chunkCount||a.some((x,i)=>x.part!==i))throw new Error("Arquivo incompleto no armazenamento: "+p+". Abra novamente depois de conferir a sincronização.");
+     f.content=a.map(x=>x.content).join("");
+    }
+    ed.files[p]=f;
+   }
    if(site)cacheFiles(id,site.rev);
   }catch(error){setTransfer("Não foi possível carregar os arquivos",error?.message||"Confira a conexão e as permissões do projeto.",null,null,"error");throw error;}
  }
@@ -1584,13 +1658,9 @@ async function save(){
  saveBusy=true;
  const buttons=document.querySelectorAll('#ed [data-act="save"],#ed [data-act="publish"]');buttons.forEach(b=>b.disabled=true);
  try{
-  const batches=Math.ceil(dirty.length/450);
-  for(let i=0;i<dirty.length;i+=450){
-   const batch=writeBatch(db),slice=dirty.slice(i,i+450),batchNo=Math.floor(i/450)+1;
-   slice.forEach(f=>batch.set(doc(db,COL.s,projectId,"files",fid(f.path)),{path:f.path,content:f.content,enc:f.enc,size:f.content.length}));
-   setTransfer("Salvando arquivos",`Lote ${batchNo} de ${batches} · ${slice.length} arquivo(s) · ${slice[0]?.path||""}`,Math.min(i+slice.length,dirty.length),dirty.length);
-   await batch.commit();
-  }
+  const ops=[];
+  for(const f of dirty)ops.push(...fileWriteOps(projectId,f.path,f));
+  await commitFileOps(ops,"Salvando arquivos em partes");
   const rev=Date.now();
   setTransfer("Publicando alterações","Atualizando a versão do projeto e avisando o ponto de hospedagem…",dirty.length,dirty.length);
   await updateDoc(doc(db,COL.s,projectId),{rev,status:"pending",storageBytes:total(),category:kind,...(isRun(currentSite)?{cmd:{a:"start",t:rev}}:{})});
@@ -1601,8 +1671,10 @@ async function save(){
   toast("Arquivos salvos. Publicação solicitada.");
   setTimeout(()=>{if(ed?.id===projectId)setTransfer()},3200);
  }catch(error){
-  setTransfer("Falha ao salvar/publicar",error?.message||"Tente novamente. Seus arquivos continuam no editor.",null,null,"error");
-  toast("Não foi possível concluir o salvamento: "+(error?.message||error));
+  const code=String(error?.code||"");
+  const reason=code.includes("resource-exhausted")?"O Firebase atingiu uma cota de uso/armazenamento. Aguarde a renovação ou revise o plano de cobrança.":code.includes("permission-denied")?"O Firestore recusou a gravação pelas regras de segurança.":code.includes("unavailable")?"O Firebase está indisponível ou sem conexão. Tente novamente.":(error?.message||"Erro desconhecido.");
+  setTransfer("Falha ao salvar/publicar",reason+" Seus arquivos continuam no editor.",null,null,"error");
+  toast("Não foi possível concluir o salvamento: "+reason);
   throw error;
  }finally{saveBusy=false;buttons.forEach(b=>b.disabled=false)}
 }
@@ -1620,17 +1692,17 @@ $("#fup").onchange=async e=>{
  const readFile=async fl=>{
   const rel=fl.webkitRelativePath?fl.webkitRelativePath.split("/").slice(1).join("/"):fl.name,nm=selDir()+rel;
   if(!rel||!okPath(nm)){skipped++;return}
-  if(fl.size>900000){skipped++;toast(fl.name+" é grande demais (limite aproximado de 650 KB por arquivo)");return}
+  if(fl.size>50*1024*1024){skipped++;toast(fl.name+" ultrapassa o limite de 50 MB por arquivo nesta versão.");return}
   const txt=/\.(html?|css|js|mjs|cjs|json|txt|svg|md|xml|env|yml|yaml|ts|sh|toml|php|py|sql)$/i.test(fl.name);
   let content,enc;
   if(txt){content=await fl.text();enc="text"}
   else{content=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");reader.onerror=()=>reject(reader.error||new Error("Falha ao ler "+fl.name));reader.readAsDataURL(fl)});enc="b64"}
-  if(content.length>900000){skipped++;return}
-  ed.files[nm]={path:nm,content,enc,dirty:true};if(!ed.cur)ed.cur=nm;added++;
+  if(content.length>72*1024*1024){skipped++;toast(fl.name+" ultrapassa o limite de leitura do editor.");return}
+  const previous=ed.files[nm];ed.files[nm]={path:nm,content,enc,dirty:true,chunkCount:Number(previous?.chunkCount||0)};if(!ed.cur)ed.cur=nm;added++;
  };
  const worker=async()=>{while(true){const pos=index++;if(pos>=files.length)return;const fl=files[pos];try{await readFile(fl)}catch(err){skipped++;console.warn("Falha ao importar arquivo",fl.name,err)}finally{done++;const rel=fl.webkitRelativePath||fl.name;setTransfer("Importando pastas e arquivos",rel,done,totalFiles);if(done%4===0||done===totalFiles)drawEd()}}};
- await Promise.all(Array.from({length:Math.min(4,totalFiles)},()=>worker()));
- drawEd();setTransfer("Importação concluída",`${added} arquivo(s) adicionado(s) · ${skipped} ignorado(s). Revise a árvore e toque em Salvar/publicar.`,1,1,"success");
+ await Promise.all(Array.from({length:Math.min(1,totalFiles)},()=>worker()));
+ drawEd();setTransfer("Importação concluída",`${added} arquivo(s) adicionado(s) · ${skipped} ignorado(s). Máximo de 50 MB por arquivo. Revise a árvore e toque em Salvar/publicar.`,1,1,"success");
  toast(`${added} arquivo(s) importado(s). Salve para publicar.`);
 };
 $("#fupd").onchange=$("#fup").onchange;
@@ -1766,7 +1838,7 @@ document.addEventListener("click",async e=>{
   }
   else if(a==="upl")$("#fup").click();
   else if(a==="prev"){const p=$("#prev");p.hidden=!p.hidden;$("#ed").classList.toggle("pv",!p.hidden);if(!p.hidden){ed.v="code";pv()}drawEd()}
-  else if(a==="delf"){const P=[...ed.pick],m=Object.keys(ed.files).filter(p=>P.some(o=>o.endsWith("/")?p.startsWith(o):p===o));if(m.length&&confirm("Apagar "+P.length+" item(ns) com "+m.length+" arquivo(s)?")){for(let i=0;i<m.length;i+=450){const batch=writeBatch(db);for(const p of m.slice(i,i+450))batch.delete(doc(db,COL.s,ed.id,"files",fid(p)));await batch.commit()}for(const p of m)delete ed.files[p];ed.pick.clear();if(!ed.files[ed.cur]){ed.cur="";ed.v="files"}const rev=Date.now();await updateDoc(doc(db,COL.s,ed.id),{rev,status:"pending"});cacheFiles(ed.id,rev);drawEd()}}
+  else if(a==="delf"){const P=[...ed.pick],m=Object.keys(ed.files).filter(p=>P.some(o=>o.endsWith("/")?p.startsWith(o):p===o));if(m.length&&confirm("Apagar "+P.length+" item(ns) com "+m.length+" arquivo(s)?")){const ops=[];for(const p of m)ops.push(...fileDeleteOps(ed.id,p,ed.files[p]));await commitFileOps(ops,"Excluindo arquivos");for(const p of m)delete ed.files[p];ed.pick.clear();if(!ed.files[ed.cur]){ed.cur="";ed.v="files"}const rev=Date.now();await updateDoc(doc(db,COL.s,ed.id),{rev,status:"pending"});cacheFiles(ed.id,rev);drawEd()}}
   else if(a==="save")await save();
   else if(a==="close")closeEd();
  }catch(err){const msg=err.message||String(err);if($("#panel")?.open)panelNote(msg,true,err.code||"");else toast(msg)}
