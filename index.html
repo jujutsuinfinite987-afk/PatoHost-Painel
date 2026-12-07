@@ -106,7 +106,6 @@ h1{font-size:clamp(38px,6vw,66px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size
 .plan-tag{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid #42614b;border-radius:99px;color:#c1e2b4;font-size:11px;font-weight:700}
 .wallet-balance{font-size:clamp(34px,5vw,52px);font-weight:900;letter-spacing:-2px;color:var(--lime)}
 .wallet-card{position:relative;overflow:hidden;border-color:#5e633c;background:linear-gradient(135deg,#29351d,#13271e 72%)}
-.coin-symbol{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#f3d67c;color:#463b11;font-size:25px;box-shadow:0 8px 28px #f3d67c20}
 .pl.cur{border-color:var(--lime);box-shadow:0 0 0 1px #d7f27b30}.pl.vip{background:linear-gradient(145deg,#2b3820,#14271d);border-color:#71864d}
 .bt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.row input{flex:1;min-width:160px}
@@ -468,7 +467,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
 .side-title{display:flex;align-items:center;gap:8px}.side-title:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#ffffff14,transparent)}
 .sidebar{background:linear-gradient(180deg,#0f1f19,#0b1713);scrollbar-width:thin;scrollbar-color:#2b4336 transparent}
 .empty-state .empty-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 12px;border-radius:18px;font-size:27px;color:var(--lime);opacity:1;background:#162b21;border:1px solid #34503f}
-.coin-symbol{font-size:26px}.ok-ring{display:grid;place-items:center;width:76px;height:76px;margin:4px auto 10px;border-radius:50%;font-size:40px;color:var(--lime);background:#1a3226;border:1px solid #4b6d50;box-shadow:0 0 0 8px #d7f27b10}
+.ok-ring{display:grid;place-items:center;width:76px;height:76px;margin:4px auto 10px;border-radius:50%;font-size:40px;color:var(--lime);background:#1a3226;border:1px solid #4b6d50;box-shadow:0 0 0 8px #d7f27b10}
 .adm-tab .ico{display:inline-block;vertical-align:-.17em;margin-right:2px}
 .edbar .ib{display:grid;place-items:center;font-size:19px}
 #abar button{display:flex;flex-direction:column;align-items:center;gap:3px}#abar button .ico{font-size:19px}
@@ -493,8 +492,20 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
 @media(max-width:700px){.soon-hero{grid-template-columns:1fr;padding:24px 20px;gap:22px}.soon-art{width:140px;font-size:62px;margin:0 auto}.soon-copy{text-align:left}.soon-copy .row .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){.soon-ring,.soon-tag b{animation:none}}
 </style>
+<style>
+#fileTransfer{margin:0 10px 8px;padding:9px 11px;border:1px solid #294238;border-radius:10px;background:#10251d;color:#dcebe2;font-size:12px;line-height:1.4}
+#fileTransfer[hidden]{display:none}
+#fileTransfer .ft-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:650}
+#fileTransfer .ft-detail{display:block;margin-top:3px;color:#9fb7a8;overflow-wrap:anywhere}
+#fileTransfer .ft-track{height:5px;margin-top:8px;border-radius:99px;background:#263e33;overflow:hidden}
+#fileTransfer .ft-fill{height:100%;width:0;background:var(--mint,#9de3bd);border-radius:99px;transition:width .16s ease}
+#fileTransfer[data-kind="error"]{border-color:#8d4d4d;background:#281b1b}
+#fileTransfer[data-kind="success"]{border-color:#426a51}
+#fileTransfer.indeterminate .ft-fill{width:34%;animation:ftmove 1.15s ease-in-out infinite}
+@keyframes ftmove{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
+@media(prefers-reduced-motion:reduce){#fileTransfer .ft-fill{transition:none;animation:none}}
+</style>
 </head>
-<body>
 
 <!-- ============ SITE PÚBLICO ============ -->
 <div id="home">
@@ -507,9 +518,9 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
   <section class="home-hero">
    <div class="home-visual"><canvas id="homeCanvas" class="home-canvas" aria-hidden="true"></canvas></div>
    <div class="home-copy">
-    <span class="kicker">Sites, arquivos e servidores no mesmo painel</span>
+    <span class="kicker">Sites, aplicações e serviços web no mesmo painel</span>
     <h1>Crie, publique e acompanhe seus projetos.</h1>
-    <p>Crie sites e aplicações em uma área. Gerencie servidores de jogos e suas horas em outra. Comece grátis e use cada recurso no lugar certo.</p>
+    <p>Crie, publique e gerencie sites e aplicações web em um só lugar. Comece grátis e amplie seus recursos quando seu projeto crescer.</p>
     <div class="home-actions"><button class="btn p big" data-act="auth" data-m="reg">Começar grátis <span aria-hidden="true">↗</span></button><button class="btn big soft" data-act="auth" data-m="login">Já tenho uma conta</button></div>
    </div>
   </section>
@@ -519,21 +530,21 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
   </div>
 
   <section class="home-section">
-   <div class="section-intro"><span class="kicker">Tudo no lugar certo</span><h2>Um espaço organizado para cada parte do projeto.</h2><p class="m">Hospedagem, servidores e tempo ficam em áreas próprias. Assim você encontra o que precisa sem misturar arquivos, configurações e pagamentos.</p></div>
+   <div class="section-intro"><span class="kicker">Tudo no lugar certo</span><h2>Um espaço organizado para cada serviço.</h2><p class="m">Sites, aplicações e APIs ficam em áreas próprias. Assim você encontra seus arquivos, configurações e publicações sem complicação.</p></div>
    <div class="home-feature-grid">
     <article class="home-feature"><span class="feature-icon" style="--tone:#8fd6ee"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></span><h3>Sites e arquivos</h3><p>Crie sites, envie pastas, edite arquivos e acompanhe suas publicações em uma área própria.</p></article>
-    <article class="home-feature"><span class="feature-icon" style="--tone:#8fe0a8"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10.5" rx="5"/><path d="M7.5 10.5V14M5.8 12.2h3.4"/><circle cx="15.5" cy="11.2" r=".7"/><circle cx="17.7" cy="13.3" r=".7"/></svg></span><h3>Servidores de jogos</h3><p>Crie e gerencie mundos de Terraria. O tempo da carteira é usado somente enquanto o servidor de jogo está ligado.</p></article>
-    <article class="home-feature"><span class="feature-icon" style="--tone:#ffd978"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span><h3>Horas para jogos</h3><p>Consulte, resgate ou compre tempo via Pix para manter seus servidores de jogos no ar.</p></article>
+    <article class="home-feature"><span class="feature-icon" style="--tone:#8fe0a8"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4C6 4 6 6 6 8s0 3-2 4c2 1 2 2 2 4s0 4 2.5 4M15.5 4C18 4 18 6 18 8s0 3 2 4c-2 1-2 2-2 4s0 4-2.5 4"/></svg></span><h3>Aplicações Node.js</h3><p>Execute aplicações web com arquivos, console e controle pelo painel.</p></article>
+    <article class="home-feature"><span class="feature-icon" style="--tone:#ffd978"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg></span><h3>APIs e serviços</h3><p>Organize APIs e integrações com publicação e acompanhamento em um só lugar.</p></article>
    </div>
   </section>
 
   <section class="home-section">
-   <div class="section-intro"><span class="kicker">Planos simples</span><h2>Comece grátis. Evolua quando precisar.</h2><p class="m">Todos começam com o Pato Base. Os planos pagos ampliam o espaço para seus arquivos e os recursos para aplicações, além de aumentar as horas diárias. Não cobramos por quantidade de sites.</p></div>
+   <div class="section-intro"><span class="kicker">Planos simples</span><h2>Comece grátis. Evolua quando precisar.</h2><p class="m">Todos começam com o Pato Base. Os planos pagos ampliam o espaço para seus sites e os recursos para aplicações e APIs. Não cobramos por quantidade de projetos.</p></div>
    <div id="hp"></div>
    <p class="m" style="margin-top:12px">Os novos valores valem para novas compras. Assinaturas já ativas continuam com o preço contratado.</p>
   </section>
 
-  <aside class="home-note"><div><strong>🦆 Sem pagar antes de precisar.</strong><p class="m">Crie sua conta grátis, conheça o painel e só escolha um plano ou compre horas extras quando fizer sentido para o seu projeto.</p></div><span class="badge neutral">PatoHost</span></aside>
+  <aside class="home-note"><div><strong>🦆 Sem pagar antes de precisar.</strong><p class="m">Crie sua conta grátis, conheça o painel e escolha um plano quando precisar de mais espaço ou recursos.</p></div><span class="badge neutral">PatoHost</span></aside>
   <footer class="home-foot"><span>PatoHost · feito por patindopato</span><button class="btn soft" data-act="view"></button></footer>
  </div>
 </div>
@@ -552,18 +563,12 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
     <div class="sidebar-brand">
      <span class="logo-mark">🦆</span>
-     <span class="sidebar-brand-copy"><b>Pato<span>Host</span></b><small>SEU ESPAÇO DE CRIAÇÃO</small></span>
+     <span class="sidebar-brand-copy"><b>Pato<span>Host</span></b><small>HOSPEDAGEM WEB</small></span>
      <button class="sidebar-close" data-act="navclose" aria-label="Fechar menu">×</button>
     </div>
-    <div class="side-title">JOGOS</div>
-    <button class="nav-item" data-tab="servers" style="--tone:#8fe0a8"><span class="nav-icon"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="m10 10 9.5 9.5"/><path d="M4.5 9.5C7 5 13 4 17.5 7c.9 5-.8 8.5-4 11"/></svg></span><span>Terraria</span></button>
-    <button class="nav-item is-soon" data-tab="minecraft" style="--tone:#f0b86e"><span class="nav-icon"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><span>Minecraft</span><em class="soon">EM BREVE</em></button>
-    <button class="nav-item is-soon" data-tab="mindustry" style="--tone:#aebccd"><span class="nav-icon"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg></span><span>Mindustry</span><em class="soon">EM BREVE</em></button>
-    <button class="nav-item" data-tab="coins" style="--tone:#ffd978"><span class="nav-icon"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span><span>Horas dos jogos</span></button>
-
-    <div class="side-title side-title-account">HOSPEDAGEM</div>
+    <div class="side-title">SERVIÇOS</div>
     <button class="nav-item" data-tab="hosting" style="--tone:#8fd6ee"><span class="nav-icon"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></span><span>Sites</span></button>
-    <button class="nav-item" data-tab="apps" style="--tone:#d7f27b"><span class="nav-icon"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4C6 4 6 6 6 8s0 3-2 4c2 1 2 2 2 4s0 4 2.5 4M15.5 4C18 4 18 6 18 8s0 3 2 4c-2 1-2 2-2 4s0 4-2.5 4"/></svg></span><span>Node.js e bots</span></button>
+    <button class="nav-item" data-tab="apps" style="--tone:#d7f27b"><span class="nav-icon"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4C6 4 6 6 6 8s0 3-2 4c2 1 2 2 2 4s0 4 2.5 4M15.5 4C18 4 18 6 18 8s0 3 2 4c-2 1-2 2-2 4s0 4-2.5 4"/></svg></span><span>Aplicações</span></button>
 
     <div class="side-title">FERRAMENTAS</div>
     <button class="nav-item" data-tab="dev" style="--tone:#e9e4d0"><span class="nav-icon"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></svg></span><span>Área de devs</span></button>
@@ -585,7 +590,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
 <!-- ============ EDITOR ============ -->
 <div id="ed" hidden>
  <div class="edbar"><button class="ib" data-act="edback" aria-label="Voltar">←</button><div class="ttl"><b id="edtitle"></b><span class="m" id="edsize"></span></div><button class="ib" data-act="prev" aria-label="Visualizar"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button><button class="ib" data-act="download" aria-label="Baixar arquivos do projeto" title="Baixar projeto em ZIP"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg></button><button class="btn p" data-act="save" style="min-height:42px;padding:8px 16px">Publicar</button><button class="ib" data-act="close" aria-label="Fechar"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
- <div class="edbody"><div id="side"><div id="crumb"></div><input id="edSearch" type="search" placeholder="Localizar arquivo..." autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Localizar arquivo"><div id="edfiles"></div><div id="abar"></div></div>
+ <div class="edbody"><div id="side"><div id="crumb"></div><input id="edSearch" type="search" placeholder="Localizar arquivo..." autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Localizar arquivo"><div id="fileTransfer" hidden aria-live="polite"></div><div id="edfiles"></div><div id="abar"></div></div>
   <div id="edr"><textarea id="edt" spellcheck="false"></textarea><iframe id="prev" sandbox="allow-scripts" hidden title="Visualização"></iframe></div></div>
  <input type="file" id="fup" multiple hidden><input type="file" id="fupd" webkitdirectory multiple hidden>
 </div>
@@ -637,22 +642,15 @@ import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmai
 
 /* ===== CONFIG ===== */
 const CFG={apiKey:"AIzaSyCgKxuZqyMLTdyY4cYUUZ22hkbni1TYwos",authDomain:"patohost-ad2ac.firebaseapp.com",projectId:"patohost-ad2ac",storageBucket:"patohost-ad2ac.firebasestorage.app",messagingSenderId:"252211991320",appId:"1:252211991320:web:c379cc51d6df04f862846d",measurementId:"G-XWC7ZNZVL1"};
-// Desempenho do servidor de jogo é IGUAL para todos os níveis. O nível só muda espaço, aplicações e horas por dia.
-const GAME_PERF={gameRamMB:600,gameMaxPlayers:8,cpuPriority:0};
+// Planos de hospedagem web: preços e cotas existentes foram preservados.
 const PLANS={
- free:{n:"Pato Base",price:0,webStorageMB:512,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,...GAME_PERF,dailyHours:1,hoursCap:10,hoursBonus:0,features:["Sites estáticos e editor online","512 MB para arquivos de sites","+1 hora de servidor por dia","Guarda até 10 horas na carteira"]},
- creator:{n:"Pato Criador",price:9.9,webStorageMB:5120,apiStorageMB:1024,apiRamMB:512,apiPerProcessMB:256,...GAME_PERF,dailyHours:2,hoursCap:20,hoursBonus:0,features:["5 GB para sites","1 GB separado para aplicações e bots","+2 horas de servidor por dia","Guarda até 20 horas na carteira"]},
- studio:{n:"Pato Studio",price:19.9,webStorageMB:20480,apiStorageMB:5120,apiRamMB:1536,apiPerProcessMB:512,...GAME_PERF,dailyHours:4,hoursCap:40,hoursBonus:0,features:["20 GB para sites","5 GB separado para aplicações e bots","+4 horas de servidor por dia","Guarda até 40 horas na carteira"]},
- duck:{n:"Pato Supremo",webStorageMB:1048576,apiStorageMB:1048576,apiRamMB:4096,apiPerProcessMB:1024,...GAME_PERF,dailyHours:24,hoursCap:240,hoursBonus:0,features:["Nível administrativo","Até 4 GB para aplicações, conforme o aparelho","+24 horas de servidor por dia"],vip:1}};
-// Horas por dia e limite da carteira dependem do nível (dailyHours / hoursCap).
+ free:{n:"Pato Base",price:0,webStorageMB:512,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["Sites estáticos e editor online","512 MB para arquivos de sites"]},
+ creator:{n:"Pato Criador",price:9.9,webStorageMB:5120,apiStorageMB:1024,apiRamMB:512,apiPerProcessMB:256,features:["5 GB para arquivos de sites","1 GB separado para aplicações","512 MB de memória compartilhada"]},
+ studio:{n:"Pato Studio",price:19.9,webStorageMB:20480,apiStorageMB:5120,apiRamMB:1536,apiPerProcessMB:512,features:["20 GB para arquivos de sites","5 GB separado para aplicações","1,5 GB de memória compartilhada"]},
+ duck:{n:"Pato Supremo",webStorageMB:1048576,apiStorageMB:1048576,apiRamMB:4096,apiPerProcessMB:1024,features:["Nível administrativo","Até 4 GB para aplicações, conforme o aparelho"],vip:1}};
 // ===== PAGAMENTOS =====
-const COIN_PACKS={
- starter:{name:"500 moedas",coins:500,price:5},
- plus:{name:"1.200 moedas",coins:1200,price:10},
- max:{name:"2.700 moedas",coins:2700,price:20}
-};
 /* ================== */
-const COL={n:"nodeAgents_v2",s:"sites_v2",t:"terraria_v1"};   // precisam ser iguais a NODES_COLLECTION / SITES_COLLECTION do agent.mjs
+const COL={n:"nodeAgents_v2",s:"sites_v2"};   // precisam ser iguais a NODES_COLLECTION / SITES_COLLECTION do agent.mjs
 
 const appFirebase=initializeApp(CFG);
 // Cache local do Firestore (IndexedDB): ao recarregar a página ou voltar à aba, só o que mudou é cobrado como leitura.
@@ -666,17 +664,18 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del:k=>{try{localStorage.removeItem(k)}catch{}}};
 
-let tservers=[],allT=[],admTErr=false,pings={},me=null,nodes={},sites=[],allSites=[],admErr=false,users=[],reqs=[],unsubs=[],admUnsubs=[],reqUnsub=null,admOn=false,paused=false,pauseT=0,amode="login",ed=null,logs={};
-let authAction=false,authTransition=0,activeUid=null,serverMode="terraria",selectedCoinPack="";
-let ui=ls.get("ui")||{tab:"hosting",cur:null},tab=(ui.tab==="sites"?"hosting":(["hosting","apps","dev","servers","minecraft","mindustry","coins","plans","admin","adm"].includes(ui.tab)?ui.tab:"hosting")),cur=ui.cur;
-const go=(t,c=null)=>{tab=["hosting","apps","dev","servers","minecraft","mindustry","coins","plans","admin","adm"].includes(t)?t:"hosting";cur=c;ls.set("ui",{tab,cur})};
+let pings={},me=null,nodes={},sites=[],allSites=[],admErr=false,users=[],reqs=[],unsubs=[],admUnsubs=[],reqUnsub=null,admOn=false,paused=false,pauseT=0,amode="login",ed=null,logs={};
+let authAction=false,authTransition=0,activeUid=null,saveBusy=false;
+let ui=ls.get("ui")||{tab:"hosting",cur:null},tab=(ui.tab==="sites"?"hosting":(["hosting","apps","dev","plans","admin","adm"].includes(ui.tab)?ui.tab:"hosting")),cur=ui.cur;
+const go=(t,c=null)=>{tab=["hosting","apps","dev","plans","admin","adm"].includes(t)?t:"hosting";cur=c;ls.set("ui",{tab,cur})};
 
 const toast=m=>{const t=$("#toast"),dg=document.querySelector("dialog[open]");(dg||document.body).appendChild(t);t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3400)};
 // A aba administrativa exige um perfil previamente autorizado no Firestore.
 // Não conceda role="admin" a partir de um formulário público.
 const isAdmin=()=>!!me&&me.role==="admin";
 const plan=()=>isAdmin()?PLANS.duck:PLANS[me?.plan]||PLANS.free;
-const isRun=s=>s&&(s.type==="node"||s.type==="api"||s.type==="bot");
+const isRun=s=>s&&(s.type==="node"||s.type==="api");
+const isSupportedSite=s=>!s?.type||["static","node","api"].includes(String(s.type).toLowerCase());
 const siteCategory=s=>isRun(s)?"api":"web";
 const bytesFromFiles=files=>Object.values(files||{}).reduce((n,f)=>n+(f.enc==="b64"?Math.floor(String(f.content||"").length*.75):new Blob([String(f.content||"")]).size),0);
 const accountBytes=(kind,excludeId=null)=>sites.filter(s=>s.id!==excludeId&&siteCategory(s)===kind).reduce((n,s)=>n+Number(s.storageBytes||0),0);
@@ -686,7 +685,7 @@ const fmtBytes=n=>n<1048576?(n/1024).toFixed(0)+" KB":(n/1048576).toFixed(2)+" M
 const online=n=>Date.now()-(n.lastSeen||0)<((Number(n.beatMs)||30000)*2+60000);
 const siteUrl=s=>{const n=nodes[s.nodeId];if(!n)return"";return n.baseDomain?`https://${s.id}.${n.baseDomain}`:n.tunnelUrl?`${n.tunnelUrl}/${s.id}/`:""};
 let nt="static";
-const TL={static:"Site",node:"Aplicação",api:"Serviço de dados",bot:"Bot WhatsApp"},RS={starting:"Iniciando",installing:"Instalando pacotes",running:"Rodando",stopped:"Parado",crashed:"Caiu",restarting:"Reiniciando",blocked:"Bloqueado"};
+const TL={static:"Site",node:"Aplicação Node.js",api:"API / serviço de dados"},RS={starting:"Iniciando",installing:"Instalando pacotes",running:"Rodando",stopped:"Parado",crashed:"Caiu",restarting:"Reiniciando",blocked:"Bloqueado"};
 const money=p=>p?"R$ "+p.toFixed(2).replace(".",","):"Grátis";
 const ago=t=>{if(!t)return"agora há pouco";const s=(Date.now()-t)/1000;return s<60?"agora":s<3600?Math.floor(s/60)+" min atrás":s<86400?Math.floor(s/3600)+" h atrás":Math.floor(s/86400)+" d atrás"};
 const hm=t=>new Date(t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -705,48 +704,6 @@ setInterval(()=>{if(!document.hidden)draw()},30000);   // só redesenha (sem Fir
 
 /* ---------- catálogo de níveis de recursos (não vendidos separadamente) ---------- */
 const fmtGB=mb=>mb>=1024?(mb/1024).toFixed(mb%1024?1:0)+" GB":mb+" MB";
-const START_HOURS=3,REFERRAL_HOURS=3;
-const planOfProfile=p=>(me&&p&&p.uid&&p.uid===me.uid&&isAdmin())?PLANS.duck:(PLANS[p?.plan]||PLANS.free);
-const capSecondsOf=p=>Math.max(1,Number(planOfProfile(p).hoursCap)||10)*3600;
-const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const profileSeconds=p=>Math.max(0,Math.floor(Number(p?.serverSeconds??(Number(p?.serverHours||0)*3600))||0));
-const timeLabel=seconds=>{seconds=Math.max(0,Math.floor(Number(seconds)||0));const h=Math.floor(seconds/3600),m=Math.floor((seconds%3600)/60);return `${h}h ${String(m).padStart(2,"0")}min`};
-const creditHours=(profile,hours)=>{const before=profileSeconds(profile),add=Math.max(0,Math.round(Number(hours)*3600));const after=profile?.serverHoursUnlimited?before+add:Math.max(before,Math.min(capSecondsOf(profile),before+add));return {before,after,credited:after-before}};
-const shareReferralLink=()=>`${location.origin}${location.pathname}?ref=${encodeURIComponent(me?.referralCode||me?.uid||"")}`;
-const dailyReady=()=>!!me&&me.dailyHoursDate!==dayKey();
-const claimDailyHours=async()=>{
- if(!me?.uid)throw new Error("Entre na sua conta primeiro.");
- const ref=doc(db,"users",me.uid),today=dayKey();
- const result=await runTransaction(db,async tx=>{
-  const snap=await tx.get(ref);if(!snap.exists())throw new Error("Perfil não encontrado.");
-  const p={...snap.data(),uid:me.uid};if(p.dailyHoursDate===today)return {claimed:false,credited:0,seconds:profileSeconds(p),pending:Math.max(0,Number(p.pendingPlanBonusSeconds)||0)};
-  // Bônus de plano que não couberam no limite de 10h ficam guardados e são liberados quando houver espaço.
-  const pending=Math.max(0,Math.floor(Number(p.pendingPlanBonusSeconds)||0));
-  const bonusCredit=creditHours(p,pending/3600);
-  const dailyCredit=creditHours({...p,serverSeconds:bonusCredit.after},planOfProfile(p).dailyHours);
-  const pendingLeft=Math.max(0,pending-bonusCredit.credited),credited=bonusCredit.credited+dailyCredit.credited;
-  tx.update(ref,{serverSeconds:dailyCredit.after,pendingPlanBonusSeconds:pendingLeft,dailyHoursDate:today,dailyHoursUpdatedAt:Date.now()});
-  return {claimed:true,credited,seconds:dailyCredit.after,pending:pendingLeft};
- });
- me={...me,serverSeconds:result.seconds,pendingPlanBonusSeconds:result.pending,dailyHoursDate:today};draw();
- toast(result.claimed?(result.credited?`+${timeLabel(result.credited)} adicionados à sua carteira.`:"Você já está no limite de "+(capSecondsOf(me)/3600)+" horas."):"A recompensa diária já foi recebida hoje.");
-};
-async function processSignupReferral(newUid){
- const inviteeRef=doc(db,"users",newUid);
- await runTransaction(db,async tx=>{
-  const inviteeSnap=await tx.get(inviteeRef);
-  if(!inviteeSnap.exists())return;
-  const invitee=inviteeSnap.data(),code=String(invitee.pendingReferralCode||"");
-  if(!code||code===newUid||invitee.referralClaimed||!invitee.emailVerified||!/^[-A-Za-z0-9]{8,128}$/.test(code))return;
-  const inviterRef=doc(db,"users",code),inviterSnap=await tx.get(inviterRef);
-  if(!inviterSnap.exists())return;
-  const inviter=inviterSnap.data(),pending=Math.max(0,Math.floor(Number(inviter.pendingPlanBonusSeconds)||0));
-  const pendingCredit=creditHours(inviter,pending/3600);
-  const credit=creditHours({...inviter,serverSeconds:pendingCredit.after},REFERRAL_HOURS);
-  tx.update(inviterRef,{serverSeconds:credit.after,pendingPlanBonusSeconds:Math.max(0,pending-pendingCredit.credited),referralsCount:Math.max(0,Number(inviter.referralsCount)||0)+1,referralHoursEarned:Math.max(0,Number(inviter.referralHoursEarned)||0)+credit.credited,serverHoursUpdatedAt:Date.now()});
-  tx.update(inviteeRef,{referralClaimed:true,referralRewardedBy:code,pendingReferralCode:null,referralRewardedAt:Date.now()});
- });
-}
 const subOf=k=>me?.subs?.[k]||null;
 const planBtn=(k,p,current)=>{
  if(k!=="free"&&!me?.uid)return `<button class="btn ${k==="creator"?"p":""}" data-act="auth" data-m="reg">Criar conta para escolher</button>`;
@@ -760,11 +717,9 @@ const planBtn=(k,p,current)=>{
  return `<button class="btn ${k==="creator"?"p":""}" data-act="planbuy" data-k="${k}">${pixOn?"Renovar · Pix ativo até "+new Date(me.planPixAte).toLocaleDateString("pt-BR"):current?"Assinar este nível":(sp&&["authorized"].includes(sp.status)?"Trocar para este":"Assinar a partir de "+money(p.price)+"/mês")}</button>`;
 };
 const cards=()=>Object.entries(PLANS).filter(([k])=>k!=="duck"||isAdmin()).map(([k,p])=>{
- const current=k===(me?.plan||"free");
- const expl={free:"Para colocar sites simples no ar e organizar seus arquivos.",creator:"Para quem também precisa manter aplicações e bots funcionando.",studio:"Para projetos maiores, com mais espaço e mais recursos para aplicações.",duck:"Nível reservado à administração."}[k];
- const hrs=[`+${p.dailyHours}h para servidores de jogos por dia`,`Guarda até ${p.hoursCap}h de jogo na carteira`];const bullets={free:["512 MB para arquivos de sites","Editor de arquivos pelo navegador",...hrs],creator:["5 GB para arquivos de sites","1 GB separado para aplicações",...hrs],studio:["20 GB para arquivos de sites","5 GB separado para aplicações",...hrs],duck:p.features};
- const bonus=p.dailyHours?` <span class="badge online">+${p.dailyHours}h por dia</span>`:"";
- return `<article class="card pl ${current?"cur":""} ${k==="studio"?"vip":""}"><div class="card-head"><h3>${p.n}</h3><span class="badge ${current?"online":(k==="creator"?"online":"neutral")}">${current?"Seu nível":(k==="creator"?"Mais escolhido":"Nível da conta")}</span></div><p>${expl}</p>${k!=="duck"?`<div class="price">${p.price?money(p.price):"Grátis"}<small>${p.price?" /mês":""}</small></div>`:""}<p class="m"><b>${fmtGB(p.webStorageMB)}</b> para arquivos de sites</p>${bonus}<ul class="feature-list">${bullets[k].map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="m">${p.apiRamMB?`Aplicações: ${fmtGB(p.apiStorageMB)} de espaço e ${fmtGB(p.apiRamMB)} de memória compartilhada.`:"Aplicações e bots contínuos não estão incluídos neste nível."}</p>${planBtn(k,p,current)}</article>`;
+ const current=k===(me?.plan||"free"),expl={free:"Para colocar sites simples no ar e organizar seus arquivos.",creator:"Para quem também precisa manter aplicações web funcionando.",studio:"Para projetos maiores, com mais espaço e recursos para aplicações.",duck:"Nível reservado à administração."}[k];
+ const bullets={free:p.features,creator:p.features,studio:p.features,duck:p.features};
+ return `<article class="card pl ${current?"cur":""} ${k==="studio"?"vip":""}"><div class="card-head"><h3>${p.n}</h3><span class="badge ${current?"online":(k==="creator"?"online":"neutral")}">${current?"Seu nível":(k==="creator"?"Mais escolhido":"Nível da conta")}</span></div><p>${expl}</p>${k!=="duck"?`<div class="price">${p.price?money(p.price):"Grátis"}<small>${p.price?" /mês":""}</small></div>`:""}<p class="m"><b>${fmtGB(p.webStorageMB)}</b> para arquivos de sites</p><ul class="feature-list">${bullets[k].map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="m">${p.apiRamMB?`Aplicações: ${fmtGB(p.apiStorageMB)} de espaço e ${fmtGB(p.apiRamMB)} de memória compartilhada.`:"Aplicações Node.js e APIs não incluídas neste nível."}</p>${planBtn(k,p,current)}</article>`;
 }).join("");
 $("#hp").innerHTML=cards();
 
@@ -774,7 +729,7 @@ function mountScene(canvas,kind){
  if(!canvas)return;
  if(canvas._raf)cancelAnimationFrame(canvas._raf);
  const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
- const palette={home:["#142b20","#9de3bd","#d7f27b"],hosting:["#102d25","#9de3bd","#d7f27b"],servers:["#173024","#a4df92","#d4cb82"],coins:["#342e17","#ffd978","#d7f27b"],plans:["#1d2e22","#a4dfb5","#d7f27b"],admin:["#102b27","#9de3bd","#8bc2df"]};
+ const palette={home:["#142b20","#9de3bd","#d7f27b"],hosting:["#102d25","#9de3bd","#d7f27b"],apps:["#102d25","#9de3bd","#d7f27b"],plans:["#1d2e22","#a4dfb5","#d7f27b"],admin:["#102b27","#9de3bd","#8bc2df"]};
  const colors=palette[kind]||palette.home;
  const render=(time=0)=>{
   const box=canvas.getBoundingClientRect();
@@ -791,12 +746,7 @@ function mountScene(canvas,kind){
   for(let y=0;y<H;y+=34){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
   const glow=ctx.createRadialGradient(W*.76,H*.48,4,W*.76,H*.48,Math.max(W,H)*.55);glow.addColorStop(0,colors[1]+"24");glow.addColorStop(1,colors[1]+"00");ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
   const alpha=(v)=>{ctx.globalAlpha=v};
-  if(kind==="coins"){
-   for(let i=0;i<6;i++){let x=W*(.65+(i%3)*.085)+Math.sin(t*2+i)*7,y=H*(.42+Math.floor(i/3)*.19)+Math.cos(t*2+i)*6;ctx.beginPath();ctx.ellipse(x,y,22,22,0,0,Math.PI*2);ctx.fillStyle=i%2?"#d7b75b":"#f8df89";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#fff1b4";ctx.stroke();ctx.fillStyle="#594719";ctx.font="bold 18px system-ui";ctx.textAlign="center";ctx.fillText("✦",x,y+6)}
-  }else if(kind==="servers"){
-   ctx.fillStyle="#294c32";ctx.beginPath();ctx.moveTo(W*.48,H);ctx.quadraticCurveTo(W*.62,H*.56,W*.79,H*.64);ctx.quadraticCurveTo(W*.9,H*.68,W,H*.5);ctx.lineTo(W,H);ctx.closePath();ctx.fill();
-   for(let i=0;i<5;i++){let x=W*(.63+i*.075),y=H*(.56+(i%2)*.12);ctx.fillStyle="#755c37";ctx.fillRect(x-5,y,10,26);ctx.fillStyle=i%2?"#78a95f":"#a1c77b";ctx.beginPath();ctx.arc(x,y-5,17+(i%3)*4,0,Math.PI*2);ctx.fill()}
-  }else if(kind==="plans"){
+  if(kind==="plans"){
    for(let i=0;i<4;i++){let x=W*.66+i*28,y=H*.57-i*23,w=125-i*13;ctx.fillStyle="#a7d49b";ctx.globalAlpha=.12+i*.1;ctx.fillRect(x,y,w,17);ctx.strokeStyle=colors[1];ctx.globalAlpha=.55;ctx.strokeRect(x,y,w,17)}ctx.globalAlpha=1;
   }else if(kind==="admin"){
    const pts=Array.from({length:8},(_,i)=>({x:W*(.64+(i%4)*.075),y:H*(.3+Math.floor(i/4)*.38)+Math.sin(t+i)*7}));ctx.lineWidth=1.5;ctx.strokeStyle=colors[1]+"80";for(let i=0;i<pts.length;i++){for(let j=i+1;j<pts.length;j++){if((i+j)%3===0){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke()}}}pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,i%3===0?8:4,0,Math.PI*2);ctx.fillStyle=colors[1];ctx.fill()});
@@ -810,14 +760,8 @@ function mountScene(canvas,kind){
  };
  canvas._raf=requestAnimationFrame(render);
 }
-const IC={"duck": "<path d=\"M5 14.5c0-2.6 2-4.5 4.4-4.5H11c1.9 0 3 1 3 2.6 0 1.4 1.4 1.9 2.8 1.9H18c0 2.6-2.3 4-5.3 4H9c-2.2 0-4-1.4-4-4z\"/><circle cx=\"9\" cy=\"7\" r=\"3\"/><path d=\"m11.8 7.4 2.7.4-2.2 1.3\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18\"/>", "gamepad": "<rect x=\"2.5\" y=\"7\" width=\"19\" height=\"10.5\" rx=\"5\"/><path d=\"M7.5 10.5V14M5.8 12.2h3.4\"/><circle cx=\"15.5\" cy=\"11.2\" r=\".7\"/><circle cx=\"17.7\" cy=\"13.3\" r=\".7\"/>", "pick": "<path d=\"m10 10 9.5 9.5\"/><path d=\"M4.5 9.5C7 5 13 4 17.5 7c.9 5-.8 8.5-4 11\"/>", "cube": "<path d=\"m12 3 8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"m4 7.5 8 4.5 8-4.5M12 12v9\"/>", "cog": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3.2 2\"/>", "braces": "<path d=\"M8.5 4C6 4 6 6 6 8s0 3-2 4c2 1 2 2 2 4s0 4 2.5 4M15.5 4C18 4 18 6 18 8s0 3 2 4c-2 1-2 2-2 4s0 4-2.5 4\"/>", "terminal": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"15\" rx=\"3\"/><path d=\"m7 10 3 2.5L7 15M12.5 15H17\"/>", "diamond": "<path d=\"M12 3 21 12l-9 9-9-9z\"/><path d=\"m12 8 4 4-4 4-4-4z\"/>", "pulse": "<path d=\"M3 12h4l2.5-6 4 12 2.5-6H21\"/>", "sliders": "<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m20 20-4.2-4.2\"/>", "phone": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.6\"/><path d=\"M11 18h2\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12.3 2.8 2.8 5.5-5.6\"/>", "eye": "<path d=\"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/>", "download": "<path d=\"M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14\"/>", "upload": "<path d=\"M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "home": "<path d=\"m3.5 11 8.5-7 8.5 7M6 9.5V20h12V9.5\"/>", "pencil": "<path d=\"m4 20 1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z\"/>", "trash": "<path d=\"M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6\"/>", "file": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4\"/>", "fileplus": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4M12 11v6M9 14h6\"/>", "folder": "<path d=\"M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z\"/>", "folderplus": "<path d=\"M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z\"/><path d=\"M12 11.5v5M9.5 14h5\"/>", "up": "<path d=\"M12 19V6M6.5 11.5 12 6l5.5 5.5\"/>", "image": "<rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"2.5\"/><circle cx=\"9\" cy=\"10\" r=\"1.6\"/><path d=\"m4 17 5-4.5 4 3.5 3-2.5 4.5 3.5\"/>", "media": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"m10 9.5 5 2.5-5 2.5z\"/>", "json": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M10 12c-1 0-1 .8-1 1.5S9 15 8.2 15M14 12c1 0 1 .8 1 1.5s0 1.5.8 1.5\"/>", "style": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M9.5 12h5M9.5 15.5h3\"/>", "code": "<path d=\"m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M21 20H3\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3.5 19c.5-3.2 2.6-5 5.5-5s5 1.8 5.5 5M16 5.3a3 3 0 0 1 0 5.4M17.5 14.2c1.8.6 3 2.2 3.3 4.8\"/>", "receipt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9.5 8h5M9.5 12h5\"/>", "server": "<rect x=\"3.5\" y=\"4\" width=\"17\" height=\"6.5\" rx=\"2\"/><rect x=\"3.5\" y=\"13.5\" width=\"17\" height=\"6.5\" rx=\"2\"/><path d=\"M7.5 7.2h.1M7.5 16.8h.1\"/>"};
+const IC={"duck": "<path d=\"M5 14.5c0-2.6 2-4.5 4.4-4.5H11c1.9 0 3 1 3 2.6 0 1.4 1.4 1.9 2.8 1.9H18c0 2.6-2.3 4-5.3 4H9c-2.2 0-4-1.4-4-4z\"/><circle cx=\"9\" cy=\"7\" r=\"3\"/><path d=\"m11.8 7.4 2.7.4-2.2 1.3\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18\"/>", "pick": "<path d=\"m10 10 9.5 9.5\"/><path d=\"M4.5 9.5C7 5 13 4 17.5 7c.9 5-.8 8.5-4 11\"/>", "cube": "<path d=\"m12 3 8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"m4 7.5 8 4.5 8-4.5M12 12v9\"/>", "cog": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3.2 2\"/>", "braces": "<path d=\"M8.5 4C6 4 6 6 6 8s0 3-2 4c2 1 2 2 2 4s0 4 2.5 4M15.5 4C18 4 18 6 18 8s0 3 2 4c-2 1-2 2-2 4s0 4-2.5 4\"/>", "terminal": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"15\" rx=\"3\"/><path d=\"m7 10 3 2.5L7 15M12.5 15H17\"/>", "diamond": "<path d=\"M12 3 21 12l-9 9-9-9z\"/><path d=\"m12 8 4 4-4 4-4-4z\"/>", "pulse": "<path d=\"M3 12h4l2.5-6 4 12 2.5-6H21\"/>", "sliders": "<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m20 20-4.2-4.2\"/>", "phone": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.6\"/><path d=\"M11 18h2\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12.3 2.8 2.8 5.5-5.6\"/>", "eye": "<path d=\"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/>", "download": "<path d=\"M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14\"/>", "upload": "<path d=\"M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "home": "<path d=\"m3.5 11 8.5-7 8.5 7M6 9.5V20h12V9.5\"/>", "pencil": "<path d=\"m4 20 1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z\"/>", "trash": "<path d=\"M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6\"/>", "file": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4\"/>", "fileplus": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4M12 11v6M9 14h6\"/>", "folder": "<path d=\"M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z\"/>", "folderplus": "<path d=\"M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z\"/><path d=\"M12 11.5v5M9.5 14h5\"/>", "up": "<path d=\"M12 19V6M6.5 11.5 12 6l5.5 5.5\"/>", "image": "<rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"2.5\"/><circle cx=\"9\" cy=\"10\" r=\"1.6\"/><path d=\"m4 17 5-4.5 4 3.5 3-2.5 4.5 3.5\"/>", "media": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"m10 9.5 5 2.5-5 2.5z\"/>", "json": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M10 12c-1 0-1 .8-1 1.5S9 15 8.2 15M14 12c1 0 1 .8 1 1.5s0 1.5.8 1.5\"/>", "style": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M9.5 12h5M9.5 15.5h3\"/>", "code": "<path d=\"m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M21 20H3\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3.5 19c.5-3.2 2.6-5 5.5-5s5 1.8 5.5 5M16 5.3a3 3 0 0 1 0 5.4M17.5 14.2c1.8.6 3 2.2 3.3 4.8\"/>", "receipt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9.5 8h5M9.5 12h5\"/>", "server": "<rect x=\"3.5\" y=\"4\" width=\"17\" height=\"6.5\" rx=\"2\"/><rect x=\"3.5\" y=\"13.5\" width=\"17\" height=\"6.5\" rx=\"2\"/><path d=\"M7.5 7.2h.1M7.5 16.8h.1\"/>"};
 const svgi=(n,c="")=>`<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||""}</svg>`;
-const SOON={
- minecraft:{n:"Minecraft",ic:"cube",c:"#f0b86e",ey:"JOGOS · MINECRAFT",t:"Servidores de Minecraft.",d:"Esta categoria já tem o seu lugar no painel. Em breve você vai poder criar e ligar mundos de Minecraft por aqui.",p:"Estamos preparando tudo para que criar um mundo seja tão simples quanto no Terraria: escolher um nome, ligar e passar o endereço para os amigos.",l:["Criar e ligar mundos pelo painel","Usar a mesma carteira de horas dos jogos","Console e mensagens do servidor"]},
- mindustry:{n:"Mindustry",ic:"cog",c:"#aebccd",ey:"JOGOS · MINDUSTRY",t:"Servidores de Mindustry.",d:"A categoria já está reservada. Em breve você vai poder hospedar partidas de Mindustry com seus amigos.",p:"Ainda não dá para usar, mas já deixamos o espaço pronto. Assim que for liberado, ele aparece aqui sem você precisar fazer nada.",l:["Hospedar partidas cooperativas","Usar a mesma carteira de horas dos jogos","Endereço pronto para compartilhar"]}
-};
-const vSoon=k=>{const o=SOON[k];return `${sceneHeader(k,o.ey,o.t,o.d,"Em breve")}
-<section class="soon-hero" style="--tone:${o.c}"><div class="soon-art"><span class="soon-ring"></span><span class="soon-ring r2"></span>${svgi(o.ic)}</div><div class="soon-copy"><span class="soon-tag"><b></b>EM BREVE</span><h2>${o.n} chega em breve</h2><p>${o.p}</p><ul class="soon-list">${o.l.map(x=>`<li>${svgi("check")}<span>${x}</span></li>`).join("")}</ul><div class="row"><button class="btn p" data-tab="servers">Ver Terraria</button><button class="btn soft" data-tab="coins">Horas dos jogos</button></div></div></section>`};
 function sceneHeader(kind,eyebrow,title,description,pill=""){
  return `<header class="page-intro" data-page="${kind}"><span class="kicker">${eyebrow}</span><div class="page-intro-title"><h1>${title}</h1>${pill?`<span class="page-intro-pill">${pill}</span>`:""}</div><p>${description}</p></header>`;
 }
@@ -852,7 +796,7 @@ const firebaseError=code=>({
 const showAuthError=err=>{
  const code=err?.code||"";
  let msg=firebaseError(code)||err?.message||"Não foi possível concluir. Confira os dados e tente novamente.";
- if(code==="permission-denied")msg+=" A limpeza inicial dos dados antigos e a criação do perfil precisam estar autorizadas nas regras do Firestore.";
+ if(code==="permission-denied")msg+=" A criação do perfil precisa estar autorizada nas regras do Firestore.";
  $("#ae").textContent=msg;
 };
 const emailKey=value=>String(value||"").trim().toLowerCase();
@@ -867,42 +811,24 @@ async function ensureUserProfile(user){
 }
 async function ensureUserProfileOnce(user){
  const ref=doc(db,"users",user.uid);
- let snap=await getDoc(ref);
- if(!snap.exists()){
-  const inheritedPlan=defaultPlan;
-  const email=emailKey(user.email);
-  const name=(user.displayName||displayFromEmail(user.email)).trim().slice(0,60)||"Usuário";
-  const profile={
-   uid:user.uid,email:user.email||"",emailLower:email,displayName:name,
-   plan:inheritedPlan,coins:0,role:"user",created:Date.now(),
-   serverSeconds:START_HOURS*3600,serverHoursUnlimited:false,pendingPlanBonusSeconds:0,dailyHoursDate:dayKey(),
-   referralCode:user.uid,pendingReferralCode:new URLSearchParams(location.search).get("ref")||"",referralsCount:0,referralHoursEarned:0,planBonusPlans:[],
-   provider:user.providerData?.[0]?.providerId||"password",emailVerified:!!user.emailVerified
-  };
-  await setDoc(ref,profile);
-  snap={exists:()=>true,data:()=>profile};   // acabou de ser criado: não precisa reler
- }
- const data=snap.data()||{};
+ const snap=await getDoc(ref);
+ const data=snap.exists()?(snap.data()||{}):{};
  const email=emailKey(user.email||data.email);
- const name=(data.displayName||user.displayName||displayFromEmail(email)).trim();
+ const name=(data.displayName||user.displayName||displayFromEmail(email)).trim().slice(0,60)||"Usuário";
  const legacyPlanMap={starter:"creator",pro:"studio"};
  const normalizedPlan=legacyPlanMap[data.plan]||data.plan||defaultPlan;
- const patch={uid:user.uid,email:user.email||data.email||"",emailLower:email,displayName:name,emailVerified:!!user.emailVerified,plan:normalizedPlan,coins:Math.max(0,Number(data.coins)||0),
-  serverSeconds:data.serverSeconds==null?(data.serverHours==null?START_HOURS*3600:Math.max(0,Math.round(Number(data.serverHours)*3600))):Math.max(0,Math.floor(Number(data.serverSeconds)||0)),
-  serverHoursUnlimited:!!data.serverHoursUnlimited,pendingPlanBonusSeconds:Math.max(0,Math.floor(Number(data.pendingPlanBonusSeconds)||0)),dailyHoursDate:data.dailyHoursDate||dayKey(),referralCode:data.referralCode||user.uid,
-  referralsCount:Math.max(0,Number(data.referralsCount)||0),referralHoursEarned:Math.max(0,Number(data.referralHoursEarned)||0),planBonusPlans:Array.isArray(data.planBonusPlans)?data.planBonusPlans:[]};
- if(data.emailLower!==email||data.emailVerified!==!!user.emailVerified||!data.uid||data.plan!==normalizedPlan||data.coins===undefined||data.serverSeconds==null||data.pendingPlanBonusSeconds==null||data.dailyHoursDate==null||data.referralCode==null||!Array.isArray(data.planBonusPlans)){
-  await setDoc(ref,patch,{merge:true});
+ const profile={uid:user.uid,email:user.email||data.email||"",emailLower:email,displayName:name,emailVerified:!!user.emailVerified,plan:normalizedPlan,role:data.role||"user",created:data.created||Date.now(),provider:user.providerData?.[0]?.providerId||data.provider||"password"};
+ if(!snap.exists())await setDoc(ref,profile);
+ else if(data.emailLower!==email||data.emailVerified!==!!user.emailVerified||!data.uid||data.plan!==normalizedPlan||!data.displayName||!data.provider){
+  await setDoc(ref,{uid:user.uid,email:profile.email,emailLower:email,displayName:name,emailVerified:!!user.emailVerified,plan:normalizedPlan,provider:profile.provider},{merge:true});
  }
- // Só abre a transação de indicação quando existe um convite pendente (evita leitura extra a cada login).
- if(data.pendingReferralCode&&!data.referralClaimed&&user.emailVerified)await processSignupReferral(user.uid);
- return {...data,...patch,role:data.role||"user"};
+ return {...data,...profile,role:data.role||"user"};
 }
 
 async function applyAuthUser(user){
  const ticket=++authTransition;
  if(!user){
-  me=null;activeUid=null;stop();sites=[];allSites=[];allT=[];users=[];reqs=[];
+  me=null;activeUid=null;stop();sites=[];allSites=[];users=[];reqs=[];
   $("#app").hidden=true;$("#home").hidden=false;mountScene($("#homeCanvas"),"home");
   return;
  }
@@ -963,7 +889,7 @@ async function loginGoogle(){
 async function logout(msg){
  authAction=true;
  try{await signOut(auth);}finally{authAction=false;}
- ++authTransition;activeUid=null;me=null;sites=[];allSites=[];allT=[];users=[];reqs=[];stop();cur=null;tab="hosting";
+ ++authTransition;activeUid=null;me=null;sites=[];allSites=[];users=[];reqs=[];stop();cur=null;tab="hosting";
  ls.del("pc");ls.del("ph");
  $("#ed").hidden=true;ed=null;$("#app").hidden=true;$("#home").hidden=false;
  if(msg)toast(msg);
@@ -971,23 +897,22 @@ async function logout(msg){
 
 function start(){
  if(!me?.uid||!me?.emailLower)return;
- stop();activeUid=me.uid;sites=[];tservers=[];admOn=false;paused=false;
+ stop();activeUid=me.uid;sites=[];admOn=false;paused=false;
  $("#home").hidden=true;$("#app").hidden=false;
  listen();
  draw();
 }
-// Escutas básicas (sempre ligadas enquanto a aba está em uso): nós, meus sites, meus servidores, meu perfil, meus pedidos.
+// Escutas básicas: nós, sites, perfil e pedidos.
 function listen(){
  unsubs=[
   onSnapshot(collection(db,COL.n),s=>{nodes={};s.forEach(d=>nodes[d.id]={id:d.id,...d.data()});draw()},err=>console.error("Falha ao carregar pontos de hospedagem:",err)),
   onSnapshot(query(collection(db,COL.s),where("owner","==",me.emailLower)),s=>{
    const old=Object.fromEntries(sites.map(x=>[x.id,x.status]));
-   sites=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="deleting"&&x.owner===me.emailLower);
+   sites=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="deleting"&&x.owner===me.emailLower&&isSupportedSite(x));
    sites.forEach(x=>{if(old[x.id]&&old[x.id]!==x.status)log(x.id,x.status==="online"?"Site no ar":"Publicando...")});
    draw();
    restoreEditorIfNeeded(!s.metadata.fromCache).catch(error=>console.warn(error));
   },err=>{console.error("Falha ao carregar sites:",err);toast("Não foi possível carregar seus sites. Confira as regras do Firestore.");}),
-  onSnapshot(query(collection(db,COL.t),where("ownerUid","==",me.uid)),s=>{tservers=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="deleting");refreshConsole();draw()},err=>{console.error("Falha ao carregar servidores Terraria:",err);toast("Não foi possível carregar seus servidores Terraria. Confira as regras do Firestore.")}),
   onSnapshot(doc(db,"users",me.uid),d=>{
    if(!d.exists())return;
    me={...me,...d.data(),uid:me.uid,email:me.email,emailLower:emailKey(me.email)};
@@ -1000,15 +925,14 @@ function listen(){
 function listenRequests(){
  if(reqUnsub){reqUnsub();reqUnsub=null}
  const requestQuery=isAdmin()&&admOn?collection(db,"requests"):query(collection(db,"requests"),where("uid","==",me.uid));
- reqUnsub=onSnapshot(requestQuery,s=>{reqs=s.docs.map(d=>({id:d.id,...d.data()}));draw()},err=>console.error("Falha ao carregar pedidos:",err));
+ reqUnsub=onSnapshot(requestQuery,s=>{reqs=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!["coins","hours"].includes(r.kind));draw()},err=>console.error("Falha ao carregar pedidos:",err));
 }
 // Central administrativa: as coleções inteiras (pessoas, sites, servidores, pedidos) só são lidas quando um admin abre essas abas.
 function listenAdmin(){
  admUnsubs.forEach(f=>f());
  admUnsubs=[
   onSnapshot(collection(db,"users"),s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));draw()},err=>console.error("Central ADM: falha ao ler pessoas:",err)),
-  onSnapshot(collection(db,COL.s),s=>{admErr=false;allSites=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="deleting");draw()},err=>{console.error("Central ADM: falha ao ler todos os sites:",err);admErr=true;draw()}),
-  onSnapshot(collection(db,COL.t),s=>{admTErr=false;allT=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="deleting");draw()},err=>{console.error("Central ADM: falha ao ler servidores:",err);admTErr=true;draw()})
+  onSnapshot(collection(db,COL.s),s=>{admErr=false;allSites=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.status!=="deleting"&&isSupportedSite(x));draw()},err=>{console.error("Central ADM: falha ao ler todos os sites:",err);admErr=true;draw()}),
  ];
  listenRequests();
 }
@@ -1030,11 +954,11 @@ function draw(){
  $("#av").textContent=(me.displayName||me.email||"P").trim().charAt(0).toUpperCase();
  $("#tabadmin").hidden=!isAdmin();document.querySelectorAll(".admtab").forEach(b=>b.hidden=!isAdmin());
  const currentProject=(tab==="hosting"||tab==="apps")&&cur?sites.find(x=>x.id===cur):null;
- const title=currentProject?(currentProject.name||"Projeto"):({hosting:"Sites",apps:"Node.js e bots",dev:"Área de devs",servers:"Terraria",minecraft:"Minecraft",mindustry:"Mindustry",coins:"Horas dos jogos",plans:"Planos e recursos",admin:"Configurações ADM",adm:"Central ADM"}[tab]||"Sites");
+ const title=currentProject?(currentProject.name||"Projeto"):({hosting:"Sites",apps:"Aplicações",dev:"Área de devs",plans:"Planos e recursos",admin:"Configurações ADM",adm:"Central ADM"}[tab]||"Sites");
  const pageTitle=$("#pageTitle");if(pageTitle)pageTitle.textContent=title;
  const adminLabel=$(".side-title-admin");if(adminLabel)adminLabel.hidden=!isAdmin();
  document.querySelectorAll("#sidebar [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
- const renderers={hosting:()=>cur?vSrv():vHosting(),apps:()=>cur?vSrv():vApps(),dev:vDev,servers:vServers,minecraft:()=>vSoon("minecraft"),mindustry:()=>vSoon("mindustry"),coins:vWallet,plans:vPlans,admin:isAdmin()?vAdmin:vHosting,adm:isAdmin()?vAdm:vHosting};
+ const renderers={hosting:()=>cur?vSrv():vHosting(),apps:()=>cur?vSrv():vApps(),dev:vDev,plans:vPlans,admin:isAdmin()?vAdmin:vHosting,adm:isAdmin()?vAdm:vHosting};
  if((tab==="admin"||tab==="adm")&&!isAdmin())go("hosting");
  $("#view").innerHTML=(renderers[tab]||renderers.hosting)();
  const canvas=$("#view .scene-canvas");if(canvas)mountScene(canvas,canvas.dataset.scene||tab);
@@ -1059,22 +983,21 @@ const projectCards=(q,kind="all")=>{
  const found=sites.filter(s=>(kind==="all"||(kind==="web"?!isRun(s):isRun(s)))&&(!term||[s.name,s.id,s.type,TL[s.type],s.owner].some(v=>String(v||"").toLowerCase().includes(term))));
  const canCreateApps=plan().apiRamMB>0&&plan().apiStorageMB>0;
  const createButton=kind==="api"?(canCreateApps?`<button class="btn p" data-act="quickcreate" data-type="node">Criar aplicação</button>`:`<button class="btn" data-tab="plans">Ver planos e recursos</button>`):`<button class="btn p" data-act="quickcreate" data-type="static">Criar site</button>`;
- return found.length?`<div class="card-grid">${found.map(s=>{const u=siteUrl(s),n=nodes[s.nodeId],[c,t]=stat(s);return `<article class="card go" tabindex="0" data-act="srv" data-id="${esc(s.id)}"><div class="card-head"><h3>${esc(s.name)}</h3><span class="badge ${c}">${t}</span></div><p>${TL[s.type]||"Site"} · ${esc(s.id)}</p><span class="m">${fmtBytes(Number(s.storageBytes||0))} usados · ${n?esc(n.name):"Aguardando hospedagem"}</span><span class="u">${u?esc(u):"O endereço aparecerá quando a hospedagem responder."}</span><span class="m">Abrir detalhes <b aria-hidden="true">↗</b></span></article>`}).join("")}</div>`:`<div class="empty-state"><div class="empty-icon">${svgi("search")}</div><h3>${term?"Nenhum projeto encontrado":(kind==="api"?"Nenhuma aplicação ou bot ainda":"Nenhum site ainda")}</h3><p>${term?"Tente outro nome, endereço ou tipo de projeto.":(kind==="api"?"Crie uma aplicação Node.js, uma API ou um bot de WhatsApp.":"Crie seu primeiro site ou página.")}</p>${createButton}</div>`;
+ return found.length?`<div class="card-grid">${found.map(s=>{const u=siteUrl(s),n=nodes[s.nodeId],[c,t]=stat(s);return `<article class="card go" tabindex="0" data-act="srv" data-id="${esc(s.id)}"><div class="card-head"><h3>${esc(s.name)}</h3><span class="badge ${c}">${t}</span></div><p>${TL[s.type]||"Site"} · ${esc(s.id)}</p><span class="m">${fmtBytes(Number(s.storageBytes||0))} usados · ${n?esc(n.name):"Aguardando hospedagem"}</span><span class="u">${u?esc(u):"O endereço aparecerá quando a hospedagem responder."}</span><span class="m">Abrir detalhes <b aria-hidden="true">↗</b></span></article>`}).join("")}</div>`:`<div class="empty-state"><div class="empty-icon">${svgi("search")}</div><h3>${term?"Nenhum projeto encontrado":(kind==="api"?"Nenhuma aplicação ou API ainda":"Nenhum site ainda")}</h3><p>${term?"Tente outro nome, endereço ou tipo de projeto.":(kind==="api"?"Crie uma aplicação Node.js ou uma API.":"Crie seu primeiro site ou página.")}</p>${createButton}</div>`;
 };
 const devProjectCards=q=>{
  const term=String(q||"").trim().toLowerCase();
  const found=sites.filter(s=>!term||[s.name,s.id,s.type,TL[s.type],s.owner].some(v=>String(v||"").toLowerCase().includes(term)));
- return found.length?`<div class="card-grid">${found.map(s=>{const [c,t]=stat(s);return `<article class="card"><div class="card-head"><h3>${esc(s.name)}</h3><span class="badge ${c}">${t}</span></div><p>${TL[s.type]||"Site"} · ${esc(s.id)}</p><span class="m">${fmtBytes(Number(s.storageBytes||0))} usados</span><div class="row"><button class="btn p" data-act="edit" data-id="${esc(s.id)}">Abrir editor</button><button class="btn soft" data-act="srv" data-id="${esc(s.id)}">Detalhes</button></div></article>`}).join("")}</div>`:`<div class="empty-state"><div class="empty-icon">${svgi("search")}</div><h3>${term?"Nenhum projeto encontrado":"Nenhum projeto ainda"}</h3><p>${term?"Tente outro nome, endereço ou tipo de projeto.":"Crie seu primeiro site ou bot para começar."}</p><button class="btn p" data-act="openproject">Criar projeto</button></div>`;
+ return found.length?`<div class="card-grid">${found.map(s=>{const [c,t]=stat(s);return `<article class="card"><div class="card-head"><h3>${esc(s.name)}</h3><span class="badge ${c}">${t}</span></div><p>${TL[s.type]||"Site"} · ${esc(s.id)}</p><span class="m">${fmtBytes(Number(s.storageBytes||0))} usados</span><div class="row"><button class="btn p" data-act="edit" data-id="${esc(s.id)}">Abrir editor</button><button class="btn soft" data-act="srv" data-id="${esc(s.id)}">Detalhes</button></div></article>`}).join("")}</div>`:`<div class="empty-state"><div class="empty-icon">${svgi("search")}</div><h3>${term?"Nenhum projeto encontrado":"Nenhum projeto ainda"}</h3><p>${term?"Tente outro nome, endereço ou tipo de projeto.":"Crie seu primeiro site ou aplicação para começar."}</p><button class="btn p" data-act="openproject">Criar projeto</button></div>`;
 };
 const vDev=()=>{
  const canApi=plan().apiRamMB>0&&plan().apiStorageMB>0;
- return `${sceneHeader("dev","DESENVOLVIMENTO","Área de desenvolvedores","Crie e organize sites, APIs e bots em um só lugar. Abra qualquer projeto para acessar arquivos, editor e console.","Ferramentas de criação")}
+ return `${sceneHeader("dev","DESENVOLVIMENTO","Área de desenvolvedores","Crie e organize sites, APIs e APIs em um só lugar. Abra qualquer projeto para acessar arquivos, editor e console.","Ferramentas de criação")}
  <section class="dev-launcher">
   <div class="dev-launcher-copy"><span class="section-eyebrow">COMECE UM PROJETO</span><h2>O que você quer criar?</h2><p>Escolha um tipo para começar com os arquivos básicos.</p></div>
   <div class="dev-launcher-actions">
    <button class="dev-create-btn" data-act="quickcreate" data-type="static"><span class="dev-create-icon">⌘</span><span><b>Site</b><small>HTML, CSS e JavaScript</small></span><i>＋</i></button>
    <button class="dev-create-btn" data-act="quickcreate" data-type="api" ${canApi?"":"disabled"}><span class="dev-create-icon">{ }</span><span><b>API</b><small>${canApi?"Serviços e integrações":"Recurso não incluído no nível"}</small></span><i>＋</i></button>
-   <button class="dev-create-btn" data-act="quickcreate" data-type="bot" ${canApi?"":"disabled"}><span class="dev-create-icon">◉</span><span><b>Bot WhatsApp</b><small>${canApi?"QR Code e sessão persistente":"Recurso não incluído no nível"}</small></span><i>＋</i></button>
   </div>
  </section>
  <section class="project-workbench">
@@ -1087,7 +1010,7 @@ const vHosting=()=>{
  const webProjects=sites.filter(s=>!isRun(s)),usedWeb=accountBytes("web"),webQuota=quotaBytes("web");
  const webPct=webQuota?Math.min(100,usedWeb/webQuota*100):0;
  const published=webProjects.filter(s=>s.status==="online").length;
- return `${sceneHeader("hosting","HOSPEDAGEM DE SITES","Seus sites, em um só lugar.","Crie páginas, publique seus arquivos e acompanhe cada endereço. Esta área é separada dos programas e bots que ficam executando continuamente.","Sites e páginas")}
+ return `${sceneHeader("hosting","HOSPEDAGEM DE SITES","Seus sites, em um só lugar.","Crie páginas, publique seus arquivos e acompanhe cada endereço. Esta área é separada das aplicações que ficam executando continuamente.","Sites e páginas")}
  <div class="overview-strip">
   <div class="overview-stat"><span>Sites</span><strong>${webProjects.length}</strong><small>Na sua conta</small></div>
   <div class="overview-stat"><span>Publicados</span><strong>${published}</strong><small>Disponíveis na internet</small></div>
@@ -1106,33 +1029,32 @@ const vHosting=()=>{
 const vApps=()=>{
  const appProjects=sites.filter(isRun),used=accountBytes("api"),quota=quotaBytes("api"),pct=quota?Math.min(100,used/quota*100):0;
  const running=appProjects.filter(s=>s.run?.state==="running").length,canApi=plan().apiRamMB>0&&plan().apiStorageMB>0;
- return `${sceneHeader("apps","HOSPEDAGEM DE APLICAÇÕES","Node.js, APIs e bots.","Aqui ficam os projetos que precisam continuar executando, como serviços de dados, integrações e bots de WhatsApp. Sites comuns ficam na área Sites.","Aplicações e bots")}
+ return `${sceneHeader("apps","HOSPEDAGEM DE APLICAÇÕES","Node.js e APIs.","Aqui ficam os projetos que precisam continuar executando, como aplicações web, APIs e serviços de dados. Sites comuns ficam na área Sites.","Aplicações")}
  <div class="overview-strip">
-  <div class="overview-stat"><span>Aplicações e bots</span><strong>${appProjects.length}</strong><small>Na sua conta</small></div>
+  <div class="overview-stat"><span>Aplicações</span><strong>${appProjects.length}</strong><small>Na sua conta</small></div>
   <div class="overview-stat"><span>Em execução</span><strong>${running}</strong><small>Processos ativos</small></div>
   <div class="overview-stat"><span>Espaço usado</span><strong>${fmtBytes(used)}</strong><small>De ${fmtGB(plan().apiStorageMB)}</small></div>
  </div>
  <section class="usage-panel">
   <div class="usage-panel-heading"><div><span class="section-eyebrow">RECURSOS DE APLICAÇÕES</span><h2>Espaço reservado</h2></div><button class="text-link" data-tab="plans">Ver recursos <span>↗</span></button></div>
-  <div class="usage-row"><div class="usage-row-head"><span><i class="usage-dot app-dot"></i>Arquivos de Node.js e bots</span><b>${fmtBytes(used)} <small>/ ${fmtGB(plan().apiStorageMB)}</small></b></div><div class="meter"><i style="width:${pct}%"></i></div></div>
+  <div class="usage-row"><div class="usage-row-head"><span><i class="usage-dot app-dot"></i>Arquivos de Node.js e APIs</span><b>${fmtBytes(used)} <small>/ ${fmtGB(plan().apiStorageMB)}</small></b></div><div class="meter"><i style="width:${pct}%"></i></div></div>
   <p class="m" style="margin-top:9px">Memória disponível na conta: ${fmtGB(plan().apiRamMB)} compartilhados entre os processos ativos.</p>
  </section>
  <section class="project-workbench">
-  <div class="section-line"><div><span class="section-eyebrow">SEUS PROGRAMAS</span><h2>Node.js, APIs e bots</h2><p>Inicie, pare, reinicie e acompanhe o console de cada projeto.</p></div></div>
+  <div class="section-line"><div><span class="section-eyebrow">SEUS PROGRAMAS</span><h2>Node.js e APIs</h2><p>Inicie, pare, reinicie e acompanhe o console de cada projeto.</p></div></div>
   <div class="dev-launcher-actions apps-create-actions">
    <button class="dev-create-btn" data-act="quickcreate" data-type="node" ${canApi?"":"disabled"}><span class="dev-create-icon">JS</span><span><b>Aplicação Node.js</b><small>${canApi?"Programa em execução contínua":"Requer um nível com aplicações"}</small></span><i>＋</i></button>
    <button class="dev-create-btn" data-act="quickcreate" data-type="api" ${canApi?"":"disabled"}><span class="dev-create-icon">{ }</span><span><b>API / serviço de dados</b><small>${canApi?"Integrações e serviços":"Requer um nível com aplicações"}</small></span><i>＋</i></button>
-   <button class="dev-create-btn" data-act="quickcreate" data-type="bot" ${canApi?"":"disabled"}><span class="dev-create-icon">◉</span><span><b>Bot WhatsApp</b><small>${canApi?"Conexão por QR Code":"Requer um nível com aplicações"}</small></span><i>＋</i></button>
   </div>
   ${!canApi?`<div class="panel-help" style="margin-top:13px">Seu nível atual permite hospedar sites, mas não inclui processos contínuos. Consulte <button class="text-link" data-tab="plans">Planos e recursos</button> para comparar os recursos disponíveis.</div>`:""}
-  <input id="appsSearch" class="project-search" type="search" placeholder="Buscar aplicação, API ou bot..." autocomplete="off" spellcheck="false" style="margin-top:18px">
+  <input id="appsSearch" class="project-search" type="search" placeholder="Buscar aplicação ou API..." autocomplete="off" spellcheck="false" style="margin-top:18px">
   <div id="appsProjectList" style="margin-top:14px">${projectCards("","api")}</div>
  </section>`;
 };
 const vSrv=()=>{
  const s=sites.find(x=>x.id===cur);if(!s){cur=null;return tab==="apps"?vApps():vHosting()}
  const n=nodes[s.nodeId],u=siteUrl(s),[c,t]=stat(s),L=logs[s.id]||[[s.created,"Projeto criado"]];
- const backTab=isRun(s)?"apps":"hosting",backLabel=isRun(s)?"Node.js e bots":"Sites";
+ const backTab=isRun(s)?"apps":"hosting",backLabel=isRun(s)?"Aplicações":"Sites";
  return `<button class="btn soft" data-act="back" data-tab-back="${backTab}">← Voltar para ${backLabel}</button>
  <div class="hd ${c==="online"?"on":c}"><span class="big-dot"></span><div style="flex:1;min-width:160px"><h2>${esc(s.name)}</h2><span class="m">${t}${u?" · "+esc(u):""}</span></div>
   <div class="row">${u?`<a class="btn p" href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none">Abrir projeto ↗</a>`:""}<button class="btn" data-act="rs" data-id="${esc(s.id)}">${isRun(s)?"Reiniciar aplicação":"Atualizar publicação"}</button></div></div>
@@ -1143,7 +1065,6 @@ const vSrv=()=>{
  </div>
  <div class="section-line"><div><h2>Arquivos do projeto</h2><p>Edite os arquivos e publique as alterações.</p></div><button class="btn p" data-act="edit" data-id="${esc(s.id)}">Abrir editor</button></div>
  ${isRun(s)?`<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Aplicação em execução</h3><span class="badge ${s.run?.state==="running"?"online":s.run?.state==="crashed"||s.run?.state==="blocked"?"off":"neutral"}">${RS[s.run?.state]||"Aguardando"}</span></div>${s.run?.msg?`<span class="m">${esc(s.run.msg)}</span>`:""}<div class="row"><button class="btn p" data-act="cmd" data-a="start" data-id="${esc(s.id)}">Iniciar</button><button class="btn" data-act="cmd" data-a="stop" data-id="${esc(s.id)}">Parar</button></div><details class="advanced-box"><summary>Ajustes avançados (opcional)</summary><p class="m">Só altere a instrução abaixo quando seu programa precisar de uma forma diferente de iniciar. Para projetos comuns, mantenha o valor preenchido.</p><div class="row"><input id="stc" value="${esc(s.start||"node index.js")}" placeholder="Instrução para iniciar" autocapitalize="none"><button class="btn" data-act="stc" data-id="${esc(s.id)}">Salvar</button></div></details><span class="m">A hospedagem prepara a conexão da aplicação. As informações privadas ficam em um arquivo de configuração separado.</span></div>`:""}
- ${s.type==="bot"?(()=>{const w=s.whatsapp||{},st=w.status||"disconnected",labels={connected:"Conectado",qr:"Aguardando leitura do QR Code",connecting:"Conectando…",reconnecting:"Reconectando…",disconnected:"Desconectado",stopped:"Parado",error:"Erro"},qrOk=typeof w.qrDataUrl==="string"&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(w.qrDataUrl);return `<div class="card" style="margin:14px 0"><div class="card-head"><h3>${svgi("phone","inl")} Conexão do WhatsApp</h3><span class="badge ${st==="connected"?"online":st==="error"?"off":"neutral"}">${labels[st]||"Aguardando"}</span></div><p>${esc(w.message||"Inicie o bot para conectar uma conta pelo WhatsApp.")}</p>${qrOk?`<div style="display:grid;place-items:center;padding:12px;background:#fff;border-radius:14px;width:max-content;max-width:100%;margin:4px auto"><img src="${w.qrDataUrl}" alt="QR Code de conexão do WhatsApp" width="260" height="260" style="display:block;max-width:100%;height:auto"></div><p class="m" style="text-align:center">No celular: WhatsApp → Dispositivos conectados → Conectar dispositivo.</p>`:st==="qr"?'<p class="m">Preparando o QR Code…</p>':'<p class="m">Quando o bot solicitar uma nova conexão, o QR Code aparecerá aqui.</p>'}<div class="row"><button class="btn p" data-act="cmd" data-a="start" data-id="${esc(s.id)}">Iniciar / reconectar</button><button class="btn" data-act="cmd" data-a="stop" data-id="${esc(s.id)}">Parar bot</button></div><p class="m">A sessão é mantida na pasta privada do bot no aparelho de hospedagem; ela não é publicada junto com os arquivos do projeto.</p></div>`})():""}
  <div class="section-line"><div><h2>Console e atividade</h2><p>Mensagens, avisos e erros recentes deste projeto.</p></div>${isRun(s)?`<div class="row"><button class="btn soft" data-act="copylog" data-id="${esc(s.id)}">Copiar console</button><button class="btn soft" data-act="downloadlog" data-id="${esc(s.id)}">Baixar .txt</button></div>`:""}</div>
  <div class="con">${isRun(s)?`<pre id="projectConsole" style="white-space:pre-wrap;font:inherit">${esc(s.logTail||"Nenhuma mensagem ainda.")}</pre>`:L.map(l=>`<div><b>${hm(l[0])}</b> ${esc(l[1])}</div>`).join("")}</div>
  <div class="section-line"><div><h3>Remover projeto</h3><p>Esta ação apaga o projeto e seus arquivos.</p></div><button class="btn d" data-act="del" data-id="${esc(s.id)}">Excluir projeto</button></div>`;
@@ -1152,141 +1073,17 @@ const vPlans=()=>{
  const p=plan(),canApi=p.apiRamMB>0;
  const usedWeb=accountBytes("web"),usedApi=accountBytes("api");
  return `${sceneHeader("plans","Recursos da conta","O que sua conta pode fazer.","Os níveis liberam espaço e recursos diferentes. Eles não são cobrados por site e não aumentam a quantidade de projetos permitidos.",`Seu nível atual: ${p.n}`)}
- <div class="card emphasis"><div class="card-head"><h3>Seu nível: ${esc(p.n)}</h3><span class="badge online">Ativo</span></div><p>Escolha um nível para liberar mais espaço e recursos. Você não paga por projeto: o espaço é compartilhado entre tudo o que criar. A cobrança é mensal no cartão, pelo Mercado Pago, e você cancela quando quiser (o mês pago continua valendo).</p><div class="panel-help">As horas diárias incluídas nos níveis são exclusivas para servidores de jogos. Sites, Node.js, APIs e bots usam suas próprias cotas de armazenamento e memória — não consomem a carteira de horas.</div><div class="card-grid" style="margin-bottom:0"><div class="stat-card"><span>Espaço para sites</span><strong>${fmtGB(p.webStorageMB)}</strong><small>Arquivos, imagens e páginas</small></div><div class="stat-card"><span>Espaço para programas</span><strong>${fmtGB(p.apiStorageMB)}</strong><small>${canApi?"Separado dos seus sites":"Não incluído neste nível"}</small></div><div class="stat-card"><span>Memória para programas</span><strong>${fmtGB(p.apiRamMB)}</strong><small>${canApi?"Dividida entre aplicações ativas":"Não incluída neste nível"}</small></div></div></div>
+ <div class="card emphasis"><div class="card-head"><h3>Seu nível: ${esc(p.n)}</h3><span class="badge online">Ativo</span></div><p>Escolha um nível para liberar mais espaço e recursos. Você não paga por projeto: o espaço é compartilhado entre tudo o que criar. A cobrança é mensal no cartão, pelo Mercado Pago, e você cancela quando quiser (o mês pago continua valendo).</p><div class="panel-help">Os níveis liberam espaço para sites e recursos compartilhados para aplicações e APIs.</div><div class="card-grid" style="margin-bottom:0"><div class="stat-card"><span>Espaço para sites</span><strong>${fmtGB(p.webStorageMB)}</strong><small>Arquivos, imagens e páginas</small></div><div class="stat-card"><span>Espaço para aplicações</span><strong>${fmtGB(p.apiStorageMB)}</strong><small>${canApi?"Separado dos seus sites":"Não incluído neste nível"}</small></div><div class="stat-card"><span>Memória para programas</span><strong>${fmtGB(p.apiRamMB)}</strong><small>${canApi?"Dividida entre aplicações ativas":"Não incluída neste nível"}</small></div></div></div>
  <div class="section-line"><div><h2>Conheça os níveis</h2><p>Assinaturas mensais. Troque de nível ou cancele a qualquer momento.</p></div></div>
  <div class="card-grid">${cards()}</div>
- <div class="section-line"><div><h2>Seu espaço em uso</h2><p>O espaço total é compartilhado entre os projetos da mesma categoria.</p></div></div>
- <div class="card-grid"><article class="card"><div class="card-head"><h3>Arquivos de sites</h3><b>${fmtBytes(usedWeb)} / ${fmtGB(p.webStorageMB)}</b></div><div class="meter"><i style="width:${p.webStorageMB?Math.min(100,usedWeb/(p.webStorageMB*1048576)*100):0}%"></i></div><p>Fotos, páginas, estilos, scripts e demais arquivos enviados aos seus sites.</p></article><article class="card"><div class="card-head"><h3>Aplicações</h3><b>${fmtBytes(usedApi)} / ${fmtGB(p.apiStorageMB)}</b></div><div class="meter"><i style="width:${p.apiStorageMB?Math.min(100,usedApi/(p.apiStorageMB*1048576)*100):0}%"></i></div><p>Arquivos usados por aplicações e bots que ficam funcionando continuamente.</p></article></div>`;
+ <div class="section-line"><div><h2>Seu espaço em uso</h2><p>O espaço total é compartilhado entre os projetos de cada serviço.</p></div></div>
+ <div class="card-grid"><article class="card"><div class="card-head"><h3>Arquivos de sites</h3><b>${fmtBytes(usedWeb)} / ${fmtGB(p.webStorageMB)}</b></div><div class="meter"><i style="width:${p.webStorageMB?Math.min(100,usedWeb/(p.webStorageMB*1048576)*100):0}%"></i></div><p>Fotos, páginas, estilos, scripts e demais arquivos enviados aos seus sites.</p></article><article class="card"><div class="card-head"><h3>Aplicações</h3><b>${fmtBytes(usedApi)} / ${fmtGB(p.apiStorageMB)}</b></div><div class="meter"><i style="width:${p.apiStorageMB?Math.min(100,usedApi/(p.apiStorageMB*1048576)*100):0}%"></i></div><p>Arquivos usados por aplicações e APIs que ficam funcionando continuamente.</p></article></div>`;
 };
-const TSZ={small:"Pequeno",medium:"Médio",large:"Grande"},TS={stopped:"Desligado",starting:"Ligando…",running:"No ar",stopping:"Desligando…",blocked:"Bloqueado",crashed:"Caiu"};
-const TCOST={small:1,medium:2,large:3};
-const TDF={classic:"Clássico",expert:"Expert",master:"Mestre",journey:"Jornada"};
-const nodeVanillaVersions=n=>n?.terrariaVanillaVersions?.length?n.terrariaVanillaVersions:(n?.terrariaVanillaVersion?[n.terrariaVanillaVersion]:[]);
-const hasVanilla=n=>nodeVanillaVersions(n).length>0;
-const verOptions=n=>{const vs=nodeVanillaVersions(n),inst=n?.terrariaVanillaInstalled||[];return vs.map(v=>`<option value="${esc(v)}">${esc(v)}${inst.includes(v)?"":" (baixa na 1ª vez)"}</option>`).join("")};
-const dfOptions=sel=>Object.entries(TDF).map(([k,v])=>`<option value="${k}" ${k===sel?"selected":""}>${v}</option>`).join("");
-const tReason=()=>{const all=Object.values(nodes);if(!all.length)return "Nenhum celular de hospedagem está conectado ao painel ainda.";const up=all.filter(n=>online(n));if(!up.length)return "O celular de hospedagem está sem conexão com o painel. Confira a internet dele e se o Termux está rodando.";if(!up.some(n=>hasVanilla(n)&&n.terrariaReady))return "Nenhum celular online tem o Terraria Vanilla preparado. No Termux do celular que vai hospedar, instale o pacote Vanilla e reconecte o agente.";return "O celular está com o limite de servidores ligados agora. Use Forçar parada ou exclua um servidor antigo e tente de novo."};
-const tNodes=()=>Object.values(nodes).filter(n=>online(n)&&n.terrariaReady&&hasVanilla(n)&&Number(n.terrariaSlots||0)>0);
-const vServers=()=>{
- const n0=tNodes().sort((a,b)=>(Number(b.ramBudgetMB||0)-Number(b.ramReservedMB||0))-(Number(a.ramBudgetMB||0)-Number(a.ramReservedMB||0)))[0],seconds=profileSeconds(me),bal=timeLabel(seconds);
- const list=[...tservers].sort((a,b)=>(b.created||0)-(a.created||0)).map(s=>{
-  const st=s.state||"stopped",on=st==="running"||st==="starting"||st==="stopping",bc=st==="running"?"online":st==="crashed"||st==="blocked"?"off":"neutral";
-  return `<article class="card"><div class="card-head"><h3>${esc(s.name)}</h3><span class="badge ${bc}">${TS[st]||st}</span></div><p>Cobrança por tempo ligado · mundo ${TSZ[s.size]||"Pequeno"} · Vanilla${s.vversion?" "+esc(s.vversion):""} · ${TDF[s.difficulty]||"Clássico"} · até ${Number(s.maxPlayers)||4} jogadores${s.password?" · com senha":""}</p>${s.msg?`<span class="m">${esc(s.msg)}</span>`:""}${on&&(!nodes[s.nodeId]||!online(nodes[s.nodeId]))?`<span class="m">⚠ O celular deste servidor está sem conexão agora. Você pode forçar a parada ou excluir; o celular aplica assim que voltar.</span>`:""}${st==="running"&&s.publicAddr?`<span class="u">${esc(s.publicAddr)}</span><span class="m">No Terraria: Multijogador → Entrar por IP. ${Number(s.serverSecondsUsed)?`Tempo usado nesta sessão: ${timeLabel(s.serverSecondsUsed)}.`:""}</span><div class="row"><button class="btn" data-act="copy" data-v="${esc(s.publicAddr)}">Copiar endereço</button><button class="btn" data-act="tcons" data-id="${esc(s.id)}">Console</button><button class="btn" data-act="tstop" data-id="${esc(s.id)}">Desligar</button></div>`:`<div class="row">${on?`<button class="btn" data-act="tcons" data-id="${esc(s.id)}">Console</button><button class="btn" data-act="tstop" data-id="${esc(s.id)}" ${st==="stopping"?"disabled":""}>Desligar</button>`:`<button class="btn p" data-act="tstart" data-id="${esc(s.id)}">Ligar</button><button class="btn" data-act="tedit" data-id="${esc(s.id)}">Editar</button>`}</div>`}<div class="row">${on?`<button class="btn soft" data-act="tforce" data-id="${esc(s.id)}">Forçar parada</button>`:""}<button class="btn soft" data-act="tdel" data-id="${esc(s.id)}">Excluir</button></div><details class="advanced-box"><summary>Mensagens do servidor</summary><pre style="white-space:pre-wrap;font:inherit;font-size:12px">${esc(s.logTail||"Nenhuma mensagem ainda.")}</pre></details></article>`}).join("");
- return `${sceneHeader("servers","JOGOS · TERRARIA","Seus mundos de Terraria.","Esta categoria é exclusiva para servidores de jogos. Crie um mundo, ligue quando quiser e compartilhe o endereço com seus amigos.","Servidor de jogo")}
- ${n0?"":`<div class="notice"><span class="notice-icon">ⓘ</span><div><b>Nenhum celular com Terraria disponível agora.</b><p>${tReason()}</p></div></div>`}
- <div class="card-grid"><article class="card wallet-card"><div class="card-head"><div><span class="m">TEMPO DISPONÍVEL</span><div class="wallet-balance">${bal}</div><span class="m">${me?.serverHoursUnlimited?"Limite de armazenamento de horas ilimitado":"Limite do seu nível: "+timeLabel(capSecondsOf(me))}</span></div><span class="coin-symbol">${svgi("clock")}</span></div><p>O servidor consome 1 minuto da carteira por minuto real em que fica ligado. O mundo salva e desliga quando o tempo acaba.</p><button class="btn" data-tab="coins">Adicionar horas</button></article><article class="card"><h3>Horas do seu nível</h3><p>Seu nível ${esc(plan().n)} dá +${plan().dailyHours}h para servidores de jogos por dia e guarda até ${plan().hoursCap}h na carteira de jogos. O desempenho do servidor é o mesmo em todos os níveis.</p><p class="m">O ping depende da localização do host e da rota da sua internet.</p></article></div>
- <div class="row" style="margin:14px 0"><button class="btn p" data-act="tnew">Criar servidor de Terraria</button></div>
- ${list?`<div class="card-grid">${list}</div>`:`<div class="empty-state"><div class="empty-icon">${svgi("gamepad")}</div><h3>Nenhum servidor ainda.</h3><p>Crie seu primeiro mundo de Terraria.</p></div>`}`;};
-
-function openTerrariaPanel(){
- const n0=tNodes().sort((a,b)=>(Number(b.ramBudgetMB||0)-Number(b.ramReservedMB||0))-(Number(a.ramBudgetMB||0)-Number(a.ramReservedMB||0)))[0],cap=plan().gameMaxPlayers;
- openPanel("Servidores de jogos","Criar servidor Terraria",`<div class="panel-field"><label for="tn">Nome do mundo</label><input id="tn" maxlength="30" placeholder="Ex.: Mundo dos Patos"></div><div class="panel-field"><label for="tsz">Tamanho do mundo</label><select id="tsz"><option value="small">Pequeno</option><option value="medium">Médio</option><option value="large">Grande</option></select></div><div class="panel-field"><label for="tpl">Máximo de jogadores (até ${cap})</label><input id="tpl" type="number" min="1" max="${cap}" value="${Math.min(4,cap)}"></div><div class="panel-field"><label for="tpw">Senha (opcional)</label><input id="tpw" maxlength="32" placeholder="letras, números, _ e -" autocapitalize="none"></div><div class="panel-field"><label for="tver">Versão do Terraria Vanilla</label><select id="tver" required>${verOptions(n0)}</select><div class="panel-help">Servidor oficial, sem modificações ou plugins. Todos os jogadores precisam usar a mesma versão. A versão é baixada automaticamente na primeira inicialização, caso ainda não esteja instalada.</div></div><div class="panel-field"><label for="tdf">Dificuldade do mundo</label><select id="tdf">${dfOptions("classic")}</select></div><div class="panel-field"><label for="tseed">Semente do mundo (opcional)</label><input id="tseed" maxlength="32" placeholder="letras, números, _ e -" autocapitalize="none"></div><div class="panel-help">O servidor usa sua carteira de horas e aceita até ${cap} jogadores.</div>`,`<button class="btn soft" data-act="panelclose">Cancelar</button><button class="btn p" data-act="tcreate">Criar servidor</button>`);
-}
-let creatingT=false;
-async function createTerraria(){
- if(creatingT)return;
- const name=$("#tn").value.trim(),size=$("#tsz").value,pw=$("#tpw").value.trim();
- let max=Math.floor(Number($("#tpl").value)||4);max=Math.max(1,Math.min(plan().gameMaxPlayers,max));
- if(!name)return toast("Dê um nome ao mundo");
- if(!/^[A-Za-z0-9_-]{0,32}$/.test(pw))return toast("A senha só pode ter letras, números, _ e -");
- const difficulty=$("#tdf").value,seed=$("#tseed").value.trim(),engine="vanilla",vversion=$("#tver")?.value||"";
- if(engine==="vanilla"&&!/^1\.4\.\d{1,2}(\.\d{1,2})?$/.test(vversion))return toast("Escolha a versão do Terraria");
- if(!TDF[difficulty])return toast("Dificuldade inválida");
- if(!/^[A-Za-z0-9_-]{0,32}$/.test(seed))return toast("A semente só pode ter letras, números, _ e -");
- const minRam=plan().gameRamMB,need=x=>Number(x.gameRamOverrideMB)>0?Number(x.gameRamOverrideMB):minRam;
- const n=tNodes().filter(x=>Math.max(0,Number(x.ramBudgetMB||0)-Number(x.ramReservedMB||0))>=need(x)).sort((a,b)=>((Number(b.ramBudgetMB||0)-Number(b.ramReservedMB||0))-(Number(a.ramBudgetMB||0)-Number(a.ramReservedMB||0)))||((Number(b.terrariaSlots)||0)-(Number(a.terrariaSlots)||0)))[0];
- if(!n)return toast("Os celulares estão cheios no momento. Tente de novo em alguns minutos.");
- if(!hasVanilla(n)||!nodeVanillaVersions(n).includes(vversion))return toast("Este celular não tem essa versão do Terraria Vanilla disponível.");
- const btn=document.querySelector('#panelActions [data-act="tcreate"]');
- creatingT=true;if(btn){btn.disabled=true;btn.textContent="Criando..."}
- toast("Criando servidor...");
- try{
-  const ref=doc(collection(db,COL.t));
-  const write=setDoc(ref,{name,ownerUid:me.uid,ownerEmail:me.email||"",nodeId:n.id,mode:"hours",size,maxPlayers:max,password:pw,difficulty,seed,engine,vversion,status:"ready",state:"stopped",created:Date.now(),planAtCreation:me.plan||"free"});
-  // O Firestore só confirma quando o servidor responde; se demorar, não deixa a tela parada.
-  const ok=await Promise.race([write.then(()=>true),new Promise(r=>setTimeout(()=>r(false),10000))]);
-  closePanel();go("servers");draw();
-  if(ok)toast("Servidor criado! Toque em Ligar para iniciar.");
-  else{toast("Servidor salvo. Aguardando a conexão com o banco de dados confirmar.");write.then(()=>toast("Servidor criado! Toque em Ligar para iniciar.")).catch(err=>{console.error(err);toast("Não foi possível criar o servidor: "+(err?.message||err))})}
- }catch(err){
-  console.error("Falha ao criar servidor Terraria:",err);
-  toast("Não foi possível criar o servidor: "+(err?.message||err));
- }finally{
-  creatingT=false;if(btn&&btn.isConnected){btn.disabled=false;btn.textContent="Criar servidor"}
- }
-}
-let consoleId=null;
-function refreshConsole(){
- if(!consoleId)return;
- const el=$("#tcLog");if(!$("#panel")?.open||!el){consoleId=null;return}
- const s=tservers.find(x=>x.id===consoleId);if(!s)return;
- const stick=el.scrollTop+el.clientHeight>=el.scrollHeight-40;
- el.textContent=s.logTail||"Nenhuma mensagem ainda.";if(stick)el.scrollTop=el.scrollHeight;
- const st=$("#tcState");if(st)st.textContent=TS[s.state||"stopped"]||s.state;
-}
-function openTerrariaConsole(id){
- const s=tservers.find(x=>x.id===id);if(!s)return;consoleId=id;
- const q=[["Salvar","save"],["Jogadores","playing"],["Dia","noon"],["Noite","midnight"],["Ajuda","help"]].map(([l,c])=>`<button class="btn soft" data-act="tquick" data-c="${c}">${l}</button>`).join("");
- openPanel("Servidor "+s.name,"Console",`<div class="m">Estado: <b id="tcState"></b></div><pre id="tcLog" style="white-space:pre-wrap;word-break:break-word;font:12px/1.45 monospace;max-height:40vh;overflow:auto;margin:10px 0;padding:10px;border-radius:12px;background:rgba(0,0,0,.35)"></pre><div class="panel-field"><label for="tcIn">Comando (sem a barra)</label><input id="tcIn" maxlength="200" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Ex.: kick Nome, say Olá"></div><div class="row" style="flex-wrap:wrap;gap:6px">${q}</div><div class="panel-help">Servidor Vanilla oficial: use <b>help</b> para consultar os comandos disponíveis no console. Não há plugins nem comandos adicionais de terceiros.</div>`,`<button class="btn soft" data-act="panelclose">Fechar</button><button class="btn p" data-act="tsend">Enviar</button>`);
- refreshConsole();const el=$("#tcLog");if(el)el.scrollTop=el.scrollHeight;
-}
-async function sendTerrariaConsole(text){
- const s=tservers.find(x=>x.id===consoleId);if(!s)return;
- const st=s.state||"stopped";if(st!=="running"&&st!=="starting")return toast("O servidor precisa estar ligado.");
- text=String(text||"").replace(/[\r\n]/g," ").trim().slice(0,200);if(!text)return;
- await updateDoc(doc(db,COL.t,s.id),{console:{t:Date.now(),text}});
- const i=$("#tcIn");if(i){i.value="";i.focus()}
-}
-function openTerrariaEdit(id){
- const s=tservers.find(x=>x.id===id);if(!s)return;
- const cap=plan().gameMaxPlayers;
- openPanel("Servidor "+s.name,"Editar servidor",`<div class="panel-field"><label for="epl">Máximo de jogadores (até ${cap})</label><input id="epl" type="number" min="1" max="${cap}" value="${Math.min(cap,Number(s.maxPlayers)||4)}"></div><div class="panel-field"><label for="epw">Senha (vazio = sem senha)</label><input id="epw" maxlength="32" value="${esc(s.password||"")}" autocapitalize="none"></div><div class="panel-help">Este servidor usa o Terraria Vanilla oficial. Plugins e modificações não são compatíveis.</div><div class="panel-field"><label for="edf">Dificuldade</label><select id="edf">${dfOptions(s.difficulty||"classic")}</select></div><div class="panel-field"><label for="eseed">Semente</label><input id="eseed" maxlength="32" value="${esc(s.seed||"")}" autocapitalize="none"></div><div class="panel-help">Jogadores e senha valem na próxima vez que ligar. Dificuldade e semente só valem para um mundo novo: depois de salvar, toque em <b>Recriar mundo</b> (isso apaga o mundo atual).</div>`,`<button class="btn soft" data-act="panelclose">Cancelar</button><button class="btn soft" data-act="treset" data-id="${esc(id)}">Recriar mundo</button><button class="btn p" data-act="tsave" data-id="${esc(id)}">Salvar</button>`);
-}
-async function saveTerrariaEdit(id){
- const s=tservers.find(x=>x.id===id);if(!s)return;
- const pw=$("#epw").value.trim(),seed=$("#eseed").value.trim(),df=$("#edf").value;
- let max=Math.floor(Number($("#epl").value)||4);max=Math.max(1,Math.min(plan().gameMaxPlayers,max));
- if(!/^[A-Za-z0-9_-]{0,32}$/.test(pw))return toast("A senha só pode ter letras, números, _ e -");
- if(!/^[A-Za-z0-9_-]{0,32}$/.test(seed))return toast("A semente só pode ter letras, números, _ e -");
- if(!TDF[df])return toast("Dificuldade inválida");
- await updateDoc(doc(db,COL.t,id),{maxPlayers:max,password:pw,difficulty:df,seed,engine:"vanilla"});
- closePanel();toast("Alterações salvas.");
-}
-async function resetTerraria(id){
- if(!confirm("Isso apaga o mundo atual (construções e progresso) e cria um novo ao ligar. Continuar?"))return;
- await saveTerrariaEdit(id);
- await updateDoc(doc(db,COL.t,id),{cmd:{a:"reset",t:Date.now()}});
- closePanel();toast("Apagando o mundo…");
-}
-async function terrariaCmd(id,a){
- const s=tservers.find(x=>x.id===id);if(!s)return;
- if(a==="start"){
-  const n=nodes[s.nodeId];if(!n||!online(n)||!n.terrariaReady||!hasVanilla(n))return toast("O celular deste servidor está offline ou sem Terraria Vanilla.");
-  if(profileSeconds(me)<60)return toast("Você precisa de pelo menos 1 minuto na carteira. Resgate sua hora diária ou compre mais tempo.");
-  if(Number(s.maxPlayers)>plan().gameMaxPlayers)return toast("Seu nível atual não permite esse limite de jogadores. Edite o servidor primeiro.");
- }
- const host=nodes[s.nodeId],vversion=s.vversion||(host?.terrariaVanillaVersion)||(host?.terrariaVanillaVersions?.[0])||"";
- if(a==="start"&&(!hasVanilla(host)||!vversion||!nodeVanillaVersions(host).includes(vversion)))return toast("O celular escolhido não tem o Terraria Vanilla preparado. Reinstale o pacote Vanilla nesse celular.");
- await updateDoc(doc(db,COL.t,id),{cmd:{a,t:Date.now()},...(a==="start"?{engine:"vanilla",vversion,state:"starting",msg:"",publicAddr:""}:{})});
- toast(a==="start"?"Ligando o servidor…":"Desligando e salvando o mundo…");
-}
-const vWallet=()=>{
- const seconds=profileSeconds(me),limit=me?.serverHoursUnlimited?"∞":timeLabel(capSecondsOf(me)),daily=dailyReady();
- const inviteCount=Number(me?.referralsCount)||0,refLink=shareReferralLink();
- return `${sceneHeader("coins","JOGOS · CARTEIRA DE TEMPO","Horas para seus servidores de jogos.","Esta carteira é usada somente pelos servidores de jogos. Ela não compra espaço de sites, execução de Node.js, APIs ou bots.","Horas dos jogos")}
- <div class="card-grid"><article class="card wallet-card"><div class="card-head"><div><span class="m">TEMPO DISPONÍVEL</span><div class="wallet-balance">${timeLabel(seconds)}</div><span class="m">Limite de armazenamento: ${limit}</span></div><span class="coin-symbol">${svgi("clock")}</span></div><p>Conta nova começa com 3 horas. Seu nível (${esc(plan().n)}) dá +${plan().dailyHours}h por dia e guarda até ${plan().hoursCap}h. Assinar um nível maior aumenta as horas diárias e o limite. As horas compradas continuam na carteira.</p>${Number(me?.pendingPlanBonusSeconds)>0?`<p class="m">Bônus de plano aguardando espaço: ${timeLabel(me.pendingPlanBonusSeconds)}. Ele será creditado quando houver espaço na carteira.</p>`:""}</article><article class="card"><div class="card-head"><h3>Recompensa diária</h3><span class="badge ${daily?"online":"neutral"}">${daily?"Disponível":"Resgatada hoje"}</span></div><div class="price">+${plan().dailyHours}h</div><p>Resgate uma vez por dia. O saldo não ultrapassa ${plan().hoursCap} horas (limite do seu nível); o que passar do limite não acumula.</p><button class="btn p" data-act="daily" ${daily?"":"disabled"}>${daily?"Resgatar "+plan().dailyHours+"h":"Volte amanhã"}</button></article></div>
- <div class="section-line"><div><h2>Indique um amigo</h2><p>Quando alguém se cadastrar pelo seu link e confirmar o e-mail, você recebe 3 horas.</p></div><span class="badge online">+3h por cadastro válido</span></div>
- <article class="card"><div class="card-head"><h3>Seu convite</h3><span class="badge neutral">${inviteCount} cadastro(s) indicado(s)</span></div><div class="row"><input id="refLink" value="${esc(refLink)}" readonly aria-label="Seu link de convite"><button class="btn p" data-act="copy" data-v="${esc(refLink)}">Copiar link</button></div><p class="m">A recompensa é creditada uma vez por conta indicada. Continua valendo o limite do seu nível; as horas compradas permanecem na carteira.</p></article>
- <div class="section-line"><div><h2>Adicionar horas</h2><p>Compre somente a quantidade exata de que precisa. Cada hora custa R$ 1,00 e o pagamento é exclusivamente via Pix.</p></div></div>
- <article class="card emphasis"><div class="card-head"><h3>Horas individuais</h3><span class="badge online">Somente Pix</span></div><div class="price">R$ 1,00<small> por hora</small></div><p>Sem pacotes, ofertas, descontos por volume ou renovação automática. Você escolhe a quantidade e paga uma única vez pelo Pix.</p><button class="btn p" data-act="hrsbuy">Comprar horas via Pix</button></article>
- <div class="panel-help" style="margin-top:18px">Importante: esta carteira é exclusiva dos servidores de jogos. Ela não tem relação com o espaço dos sites nem com a memória das aplicações e bots. O desempenho do servidor é igual em todos os níveis; o nível muda só as horas diárias e o limite da carteira.</div><div class="row" style="margin-top:14px"><button class="btn soft" data-tab="servers">← Voltar para Terraria</button></div>`;
-};
-// Multiplicadores do preço mensal no Pix (iguais aos PERIODOS da API): 3 meses = 5% off; 12 meses = 2 meses grátis.
 const PIX_PERIODOS={1:1,3:2.85,12:10};
 function openSubPanel(kind,key){
- if(kind!=="plan"||!me?.uid)throw new Error("As horas extras são compradas individualmente e somente via Pix.");
+ if(kind!=="plan"||!me?.uid)throw new Error("Entre na conta para escolher um nível.");
  const item=PLANS[key];if(!item)throw new Error("Plano inválido.");
- const nome=item.n,desc="Libera "+fmtGB(item.webStorageMB)+" para sites"+(item.apiRamMB?", "+fmtGB(item.apiStorageMB)+" para aplicações e +"+item.dailyHours+"h de servidor por dia":"")+".";
+ const nome=item.n,desc="Libera "+fmtGB(item.webStorageMB)+" para sites"+(item.apiRamMB?", "+fmtGB(item.apiStorageMB)+" para aplicações e APIs":"")+".";
  const r2=v=>Math.round(v*100)/100;
  const meses=`<div class="panel-field" id="mesesBox" hidden><label for="payMeses">Quanto tempo no Pix</label><select id="payMeses"><option value="1">1 mês · ${money(r2(item.price))}</option><option value="3">3 meses · ${money(r2(item.price*PIX_PERIODOS[3]))} (5% de desconto)</option><option value="12">12 meses · ${money(r2(item.price*PIX_PERIODOS[12]))} (2 meses grátis)</option></select></div>`;
  openPanel("Pagamento","Escolha como pagar",`<div class="card wallet-card"><span class="m">VOCÊ ESCOLHEU</span><h3>${esc(nome)}</h3><div class="price">${money(item.price)}<small> /mês</small></div><p>${esc(desc)}</p></div><div class="panel-field"><label for="payMethod">Forma de pagamento</label><select id="payMethod"><option value="card">Cartão · renova sozinho todo mês</option><option value="pix">Pix · pagamento único, sem renovação</option></select></div>${meses}<div class="panel-field"><label for="payMail">E-mail da sua conta Mercado Pago</label><input id="payMail" type="email" value="${esc(me.email||"")}" autocapitalize="none"></div><div class="panel-help" id="methodHelp">Você será levado ao Mercado Pago para cadastrar o cartão. A cobrança se repete todo mês e pode ser cancelada aqui no painel. O benefício é liberado automaticamente quando o pagamento for aprovado.</div>`,`<button class="btn soft" data-act="panelclose">Voltar</button><button class="btn p" data-act="subgo" data-kind="plan" data-k="${key}">Continuar</button>`);
@@ -1370,7 +1167,7 @@ function clearPaymentIntentId(slot){
  try{sessionStorage.removeItem(key)}catch{}
 }
 async function startSub(kind,key){
- if(kind!=="plan")throw new Error("Horas extras só podem ser compradas individualmente via Pix.");
+ if(kind!=="plan")throw new Error("Tipo de assinatura inválido.");
  if(!PLANS[key])throw new Error("Plano inválido.");
  if(($("#payMethod")?.value||"card")==="pix")return startPix(kind,key);
  const payerEmail=($("#payMail")?.value||me.email||"").trim();
@@ -1384,35 +1181,23 @@ async function startSub(kind,key){
  setTimeout(()=>{location.href=j.url},400);
 }
 async function cancelSub(kind){
- if(kind!=="plan")throw new Error("Não existem mais assinaturas de horas.");
+ if(kind!=="plan")throw new Error("Tipo de assinatura inválido.");
  if(!confirm("Cancelar a assinatura? Você mantém o nível até o fim do período já pago."))return;
  await payCall("/cancelar",{kind});toast("Assinatura cancelada.");
 }
-const HORA_PRECO=1,HORAS_MAX=10000;
-const horasTotal=h=>Math.round(Math.max(0,Number(h)||0)*HORA_PRECO*100)/100;
-function openHorasPanel(){
- openPanel("Horas individuais","Escolha quantas horas deseja adicionar",`<div class="panel-field"><label for="hrsQty">Quantidade de horas</label><input id="hrsQty" type="number" inputmode="numeric" min="1" max="${HORAS_MAX}" step="1" value="1"></div><div class="card wallet-card"><span class="m">TOTAL NO PIX</span><div class="price" id="hrsTotal">${money(horasTotal(1))}</div><p class="m">R$ 1,00 por hora. Pagamento único, exclusivamente via Pix, sem pacotes ou renovação automática. Máximo de ${HORAS_MAX.toLocaleString("pt-BR")} horas por compra.</p></div><div class="panel-field"><label for="payMail">E-mail para o Pix</label><input id="payMail" type="email" value="${esc(me.email||"")}" autocapitalize="none"></div>`,`<button class="btn soft" data-act="panelclose">Voltar</button><button class="btn p" data-act="hrspix">Gerar Pix</button>`);
-}
-document.addEventListener("input",e=>{
- if(e.target?.id!=="hrsQty")return;
- const h=Number(e.target.value),t=$("#hrsTotal");
- if(t)t.textContent=Number.isInteger(h)&&h>=1&&h<=HORAS_MAX?money(horasTotal(h)):"—";
-});
 let pixPoll=0;
-async function startPix(kind,key,opts={}){
- if(!((kind==="hours"&&key==="avulso")||(kind==="plan"&&PLANS[key])))throw new Error("Compra inválida. Horas extras são individuais e pagas somente via Pix.");
+async function startPix(kind,key){
+ if(!(kind==="plan"&&PLANS[key]))throw new Error("Plano inválido.");
  const payerEmail=($("#payMail")?.value||me.email||"").trim();
- const avulso=key==="avulso",horas=avulso?opts.horas:0;
- if(avulso&&(!Number.isInteger(horas)||!(horas>=1&&horas<=HORAS_MAX)))throw new Error("Escolha uma quantidade inteira entre 1 e "+HORAS_MAX+" horas.");
- const meses=kind==="plan"?Number($("#payMeses")?.value||1):0;
+ const meses=Number($("#payMeses")?.value||1);
  panelNote("Gerando o Pix…");
- const intentSlot="pix:"+kind+":"+key+":"+meses+":"+horas+":"+payerEmail.toLowerCase();
+ const intentSlot="pix:"+kind+":"+key+":"+meses+":"+payerEmail.toLowerCase();
  const requestId=paymentIntentId(intentSlot);
- const j=await payCall("/pix",{kind,item:key,meses,horas,payerEmail,requestId});
+ const j=await payCall("/pix",{kind,item:key,meses,payerEmail,requestId});
  if(!j.id||!j.qr)throw new Error("O Mercado Pago não devolveu os dados completos do Pix. Tente novamente; a mesma tentativa será reutilizada.");
  clearPaymentIntentId(intentSlot);
- const nome=avulso?horas+(horas===1?" hora":" horas"):PLANS[key].n+" · "+meses+(meses===1?" mês":" meses");
- const okTxt=avulso?"+"+horas+(horas===1?" hora foi adicionada":" horas foram adicionadas")+" à sua carteira.":"Seu nível "+PLANS[key].n+" foi liberado.";
+ const nome=PLANS[key].n+" · "+meses+(meses===1?" mês":" meses");
+ const okTxt="Seu nível "+PLANS[key].n+" foi liberado.";
  openPanel("Pix","Pague com Pix",`<div style="text-align:center"><p class="m">${esc(nome)}</p><div class="price">${money(j.valor)}</div>${j.qrBase64?`<img alt="QR Code Pix" src="data:image/png;base64,${j.qrBase64}" style="width:230px;max-width:100%;background:#fff;padding:8px;border-radius:14px;margin:10px auto;display:block">`:""}</div><div class="panel-field"><label for="pixCode">Pix copia e cola</label><input id="pixCode" readonly value="${esc(j.qr)}"></div><div class="panel-help" id="pixStatus">Aguardando o pagamento… Abra o app do seu banco, escolha Pix e leia o QR Code ou cole o código. Quando o Pix cair, esta tela avisa e libera tudo sozinha (confere por até 30 minutos).</div>`,`<button class="btn soft" data-act="panelclose">Fechar</button><button class="btn p" data-act="copy" data-v="${esc(j.qr)}">Copiar código</button>`);
  const my=++pixPoll,t0=Date.now();
  const tick=async()=>{
@@ -1450,28 +1235,13 @@ async function syncSubs(force){
 async function setUserPlanWithBonus(uid,newPlan){
  if(!isAdmin())throw new Error("Somente a administração pode alterar níveis.");
  if(!["free","creator","studio"].includes(newPlan))throw new Error("Nível inválido.");
- const userRef=doc(db,"users",uid);
- const result=await runTransaction(db,async tx=>{
-  const snap=await tx.get(userRef);if(!snap.exists())throw new Error("Conta não encontrada.");
-  const user=snap.data(),already=Array.isArray(user.planBonusPlans)?user.planBonusPlans:[];
-  let seconds=profileSeconds(user),bonus=0,pending=Math.max(0,Math.floor(Number(user.pendingPlanBonusSeconds)||0));
-  if(newPlan!=="free"&&!already.includes(newPlan)){
-   const entitlement=Math.max(0,Number(PLANS[newPlan].hoursBonus)||0)*3600;
-   already.push(newPlan); // registra a concessão para impedir bônus repetido ao alternar níveis
-   const credit=creditHours({...user,serverSeconds:seconds},entitlement/3600);seconds=credit.after;bonus=credit.credited;
-   pending+=Math.max(0,entitlement-bonus);
-  }
-  tx.update(userRef,{plan:newPlan,serverSeconds:seconds,pendingPlanBonusSeconds:pending,planBonusPlans:already,planUpdatedAt:Date.now()});
-  return {bonus,pending};
- });
- toast(result.bonus?`Nível atualizado e ${timeLabel(result.bonus)} de bônus creditado${result.pending?`; ${timeLabel(result.pending)} aguardando espaço na carteira`:"."}`:result.pending?`Nível atualizado. Bônus pendente: ${timeLabel(result.pending)}.`:"Nível atualizado.");
+ await updateDoc(doc(db,"users",uid),{plan:newPlan,planUpdatedAt:Date.now()});
+ toast("Nível de recursos atualizado.");
 }
 
 const vAdmin=()=>`${sceneHeader("admin","Administração","Controle do PatoHost.","Acompanhe os pontos de hospedagem, confirme créditos e ajuste o nível das contas autorizadas.","Área restrita")}
  <div class="section-line"><div><h2>Pontos de hospedagem</h2><p>Informações enviadas pelos ambientes de hospedagem conectados.</p></div></div>
  <div class="card-grid">${Object.values(nodes).map(n=>`<article class="card"><div class="card-head"><h3><i class="dot ${online(n)?"on":""}"></i>${esc(n.name)}</h3><span class="badge ${online(n)?"online":"off"}">${online(n)?"Conectado":"Offline"}</span></div><p>${n.sitesCount||0} projetos acompanhados</p><p class="m">Memória disponível: ${n.ramFreeMB||0} MB · Espaço livre: ${(Number(n.diskFreeMB||0)/1024).toFixed(1)} GB</p></article>`).join("")||'<div class="empty-state"><h3>Nenhum ponto conectado.</h3><p>Quando um ambiente autorizado se conectar, ele aparecerá aqui.</p></div>'}</div>
- <div class="section-line"><div><h2>Pedidos antigos de moedas</h2><p>Área mantida apenas para solicitações do sistema anterior.</p></div></div>
- <div class="card">${reqs.filter(r=>r.kind==="coins"&&r.status!=="approved").map(r=>`<div class="request-item"><span><b>${esc(r.email||"Conta")}</b><br><small class="m">${Number(r.coins||0).toLocaleString("pt-BR")} moedas · R$ ${Number(r.price||0).toFixed(2).replace(".",",")}</small></span><button class="btn p" data-act="coinok" data-id="${esc(r.id)}">Confirmar crédito</button></div>`).join("")||'<p class="m">Nenhum pedido antigo.</p>'}</div>
  <div class="section-line"><div><h2>Contas e níveis</h2><p>Os níveis são atribuídos pela administração.</p></div></div>
  <div class="card">${users.map(u=>`<div class="request-item"><span><b>${esc(u.email||u.id)}</b><br><small class="m">${esc(u.displayName||"")}</small></span><select data-u="${esc(u.uid||u.id)}">${Object.entries(PLANS).filter(([k])=>k!=="duck").map(([k,p])=>`<option value="${k}" ${k===(u.plan||"free")?"selected":""}>${p.n}</option>`).join("")}</select></div>`).join("")||'<p class="m">Nenhuma conta encontrada.</p>'}</div>`;
 
@@ -1486,20 +1256,19 @@ const admSiteRow=s=>{const u=safeUrl(siteUrl(s)),n=nodes[s.nodeId],[c,t]=stat(s)
  <div class="adm-meta"><span>Endereço: <b>${esc(s.id)}</b></span><span>Tipo: <b>${esc(TL[s.type]||TL.static)}</b></span>${run?`<span>Execução: <b>${esc(run)}</b></span>`:""}<span>Dono: <b>${esc(s.owner||"—")}</b></span><span>Ponto: <b>${esc(n?.name||s.nodeId||"—")}</b></span><span>Espaço: <b>${fmtBytes(Number(s.storageBytes||0))}</b></span><span>Criado: <b>${dt(s.created)}</b></span></div>
  ${u?`<a class="u" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a><div class="row">${pingBadge("s:"+s.id)}<button class="btn soft" data-act="admping1" data-k="${esc("s:"+s.id)}">Testar ping</button><button class="btn soft" data-act="copy" data-v="${esc(u)}">Copiar link</button><a class="btn soft" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Abrir site ↗</a></div>`:'<p class="m">Sem link: o ponto de hospedagem não tem domínio nem túnel ativo.</p>'}</article>`};
 const admUserRow=u=>{const k=ownerKey(u),cnt=allSites.filter(s=>s.owner===k).length,adm=u.role==="admin";
- return `<div class="request-item adm-user"><span><b>${esc(u.displayName||u.email||u.id)}</b>${adm?' <span class="badge online">ADM</span>':""}<br><small class="m">${esc(u.email||"")} · ${cnt} site(s) · ${Number(u.coins||0).toLocaleString("pt-BR")} moedas · Entrou: ${dt(u.createdAt)}</small></span>${adm?'<span class="badge neutral">Pato Supremo</span>':`<select data-u="${esc(u.uid||u.id)}" aria-label="Nível da conta">${Object.entries(PLANS).filter(([k2])=>k2!=="duck").map(([k2,p])=>`<option value="${k2}" ${k2===(u.plan||"free")?"selected":""}>${p.n}</option>`).join("")}</select>`}</div>`};
-const admReqRow=r=>{const pend=r.status!=="approved",coin=r.kind==="coins";
- const info=coin?`${Number(r.coins||0).toLocaleString("pt-BR")} moedas · ${money(Number(r.price||0))}`:`Pedido de nível: ${esc(PLANS[r.plan]?.n||r.plan||"—")}`;
- const btn=!pend?'<span class="badge online">Aprovado</span>':coin?`<button class="btn p" data-act="coinok" data-id="${esc(r.id)}">Confirmar crédito</button>`:r.plan?`<button class="btn p" data-act="ok" data-id="${esc(r.id)}">Aprovar nível</button>`:'<span class="badge">Pendente</span>';
- return `<div class="request-item"><span><b>${esc(r.email||"Conta")}</b> <span class="badge ${pend?"":"online"}">${coin?"Moedas":"Nível"}</span><br><small class="m">${info} · ${dt(r.at)}</small></span>${btn}</div>`};
-const admNodeCard=n=>{const on=online(n),cnt=allSites.filter(s=>s.nodeId===n.id).length,tu=safeUrl(n.tunnelUrl),gs=allT.filter(x=>x.nodeId===n.id),gsOn=gs.filter(x=>x.state==="running").length,h=hb(n);
- const known=new Set(["id","name","lastSeen","sitesCount","ramFreeMB","diskFreeMB","baseDomain","tunnelUrl","terrariaReady","terrariaSlots","terrariaEngines","terrariaPlugins","terrariaCost","terrariaFreeMin","terrariaVanillaVersion","terrariaVanillaVersions","terrariaVanillaInstalled"]),skip=/key|token|secret|pass|private|auth|cred/i;
+ return `<div class="request-item adm-user"><span><b>${esc(u.displayName||u.email||u.id)}</b>${adm?' <span class="badge online">ADM</span>':""}<br><small class="m">${esc(u.email||"")} · ${cnt} site(s) · Entrou: ${dt(u.createdAt)}</small></span>${adm?'<span class="badge neutral">Pato Supremo</span>':`<select data-u="${esc(u.uid||u.id)}" aria-label="Nível da conta">${Object.entries(PLANS).filter(([k2])=>k2!=="duck").map(([k2,p])=>`<option value="${k2}" ${k2===(u.plan||"free")?"selected":""}>${p.n}</option>`).join("")}</select>`}</div>`};
+const admReqRow=r=>{const pend=r.status!=="approved",info=`Pedido de nível: ${esc(PLANS[r.plan]?.n||r.plan||"—")}`;
+ const btn=!pend?'<span class="badge online">Aprovado</span>':r.plan?`<button class="btn p" data-act="ok" data-id="${esc(r.id)}">Aprovar nível</button>`:'<span class="badge">Pendente</span>';
+ return `<div class="request-item"><span><b>${esc(r.email||"Conta")}</b> <span class="badge ${pend?"":"online"}">Plano</span><br><small class="m">${info} · ${dt(r.at)}</small></span>${btn}</div>`};
+const admNodeCard=n=>{const on=online(n),cnt=allSites.filter(s=>s.nodeId===n.id).length,tu=safeUrl(n.tunnelUrl),h=hb(n);
+ const known=new Set(["id","name","lastSeen","sitesCount","ramFreeMB","diskFreeMB","baseDomain","tunnelUrl"]),skip=/key|token|secret|pass|private|auth|cred/i;
  const extra=Object.entries(n).filter(([k,v])=>!known.has(k)&&!skip.test(k)&&["string","number","boolean"].includes(typeof v)).slice(0,14);
  const ram=Number(n.ramFreeMB||0),disk=Number(n.diskFreeMB||0)/1024,ramT=Number(n.ramTotalMB||0),diskT=Number(n.diskTotalMB||0)/1024;
  const meters=(ramT?meter("Memória",`${ram} MB livres de ${ramT} MB`,(1-ram/ramT)*100):"")+(diskT?meter("Disco",`${disk.toFixed(1)} GB livres de ${diskT.toFixed(1)} GB`,(1-disk/diskT)*100):"");
  const pk="n:"+n.id,canPing=!!safeUrl(n.tunnelUrl||(n.baseDomain?"https://"+n.baseDomain:""));
  return `<article class="card adm-row"><div class="card-head"><h3><i class="dot ${on?"on":""}"></i>${esc(n.name||n.id)}</h3><span class="badge ${on?"online":"off"}">${on?"Conectado":"Offline"}</span></div>
  <div class="row" style="margin-bottom:8px">${pingBadge(pk)}<span class="ping ${h==null?"na":h<45?"ok":h<90?"mid":"bad"}">Sinal há ${h==null?"—":h+" s"}</span>${canPing?`<button class="btn soft" data-act="admping1" data-k="${esc(pk)}">Testar ping</button>`:""}</div>
- <div class="adm-meta"><span>Visto por último: <b>${n.lastSeen?ago(ms(n.lastSeen)):"nunca"}</b> <small>(${dt(n.lastSeen)})</small></span><span>Sites: <b>${Math.max(cnt,n.sitesCount||0)}</b></span><span>Servidores de jogo: <b>${gsOn} ligado(s) / ${gs.length}</b></span><span>Memória livre: <b>${ram} MB</b></span><span>Disco livre: <b>${disk.toFixed(1)} GB</b></span>${n.terrariaReady?`<span>Terraria: <b>pronto · ${Number(n.terrariaSlots||0)} vaga(s)</b></span>`:`<span>Terraria: <b>não instalado</b></span>`}${hasVanilla(n)?`<span>Terraria: <b>Vanilla ${esc(n.terrariaVanillaVersion||n.terrariaVanillaVersions?.[0]||"")}</b></span>`:""}${n.baseDomain?`<span>Domínio: <b>${esc(n.baseDomain)}</b></span>`:""}<span>ID: <b>${esc(n.id)}</b></span></div>
+ <div class="adm-meta"><span>Visto por último: <b>${n.lastSeen?ago(ms(n.lastSeen)):"nunca"}</b> <small>(${dt(n.lastSeen)})</small></span><span>Sites: <b>${Math.max(cnt,n.sitesCount||0)}</b></span><span>Memória livre: <b>${ram} MB</b></span><span>Disco livre: <b>${disk.toFixed(1)} GB</b></span>${n.baseDomain?`<span>Domínio: <b>${esc(n.baseDomain)}</b></span>`:""}<span>ID: <b>${esc(n.id)}</b></span></div>
  ${meters?`<div class="adm-meters">${meters}</div>`:""}
  ${tu?`<a class="u" href="${esc(tu)}" target="_blank" rel="noopener noreferrer">${esc(tu)}</a>`:""}
  ${extra.length?`<details class="advanced-box"><summary>Mais detalhes do aparelho</summary><div class="adm-meta">${extra.map(([k,v])=>`<span>${esc(k)}: <b>${esc(String(v).slice(0,80))}</b></span>`).join("")}</div></details>`:""}</article>`};
@@ -1526,31 +1295,21 @@ async function pingAll(quiet){
 }
 const hb=n=>n.lastSeen?Math.max(0,Math.round((Date.now()-ms(n.lastSeen))/1000)):null;
 const meter=(label,txt,pct)=>`<div><small><span>${label}</span><b>${txt}</b></small><div class="meter"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></div></div>`;
-const admTRow=s=>{const n=nodes[s.nodeId],st=s.state||"stopped",bc=st==="running"?"online":st==="crashed"||st==="blocked"?"off":"neutral",on=st==="running";
- const known=new Set(["id","name","ownerUid","ownerEmail","nodeId","mode","size","maxPlayers","password","difficulty","seed","engine","vversion","plugins","status","state","created","msg","publicAddr","logTail","console","cmd","coinsSpent","minutesRun"]),skip=/key|token|secret|pass|private|auth|cred/i;
- const extra=Object.entries(s).filter(([k,v])=>!known.has(k)&&!skip.test(k)&&["string","number","boolean"].includes(typeof v)).slice(0,12);
- return `<article class="card adm-row"><div class="card-head"><h3><i class="dot ${on?"on":""}"></i>${esc(s.name||s.id)}</h3><span class="badge ${bc}">${esc(TS[st]||st)}</span></div>
- <div class="adm-meta"><span>Dono: <b>${esc(s.ownerEmail||s.ownerUid||"—")}</b></span><span>Aparelho: <b>${esc(n?.name||s.nodeId||"—")}${n&&!online(n)?" (offline)":""}</b></span><span>Servidor: <b>Terraria Vanilla${s.vversion?" "+esc(s.vversion):""}</b></span><span>Modo: <b>Carteira de horas</b></span><span>Mundo: <b>${esc(TSZ[s.size]||"Pequeno")}</b></span><span>Dificuldade: <b>${esc(TDF[s.difficulty]||"Clássico")}</b></span><span>Jogadores (máx.): <b>${Number(s.maxPlayers)||4}</b></span><span>Senha: <b>${s.password?"sim":"não"}</b></span>${s.minutesRun!=null?`<span>Tempo ligado: <b>${Number(s.minutesRun)||0} min</b></span>`:""}${s.coinsSpent!=null?`<span>Moedas gastas: <b>${Number(s.coinsSpent)||0}</b></span>`:""}<span>Criado: <b>${dt(s.created)}</b></span><span>ID: <b>${esc(s.id)}</b></span></div>
- ${on&&s.publicAddr?`<span class="u">${esc(s.publicAddr)}</span><div class="row"><button class="btn soft" data-act="copy" data-v="${esc(s.publicAddr)}">Copiar endereço</button></div>`:""}
- ${s.msg?`<p class="m">${esc(s.msg)}</p>`:""}
- ${extra.length?`<details class="advanced-box"><summary>Mais detalhes</summary><div class="adm-meta">${extra.map(([k,v])=>`<span>${esc(k)}: <b>${esc(String(v).slice(0,80))}</b></span>`).join("")}</div></details>`:""}
- ${s.logTail?`<details class="advanced-box"><summary>Últimas linhas do console</summary><pre class="adm-log">${esc(String(s.logTail).slice(-2500))}</pre></details>`:""}</article>`};
 function admBody(){
- const q=admQ.trim().toLowerCase(),has=o=>!q||JSON.stringify(o).toLowerCase().includes(q),N=Object.values(nodes),admRequests=reqs.filter(r=>r.kind!=="hours");
+ const q=admQ.trim().toLowerCase(),has=o=>!q||JSON.stringify(o).toLowerCase().includes(q),N=Object.values(nodes),admRequests=reqs;
  const empty=t=>`<div class="empty-state"><div class="empty-icon" style="width:auto;height:auto;background:none;border:0;font-size:32px;margin-bottom:10px">🦆</div><p>${t}</p></div>`;
  if(admSec==="sites"){const l=allSites.filter(has).sort((a,b)=>ms(b.created)-ms(a.created));return `<p class="m adm-count">${l.length} de ${allSites.length} site(s)</p><div class="adm-list">${l.map(admSiteRow).join("")||empty(q?"Nenhum site encontrado para essa busca.":"Nenhum site cadastrado ainda.")}</div>`}
  if(admSec==="pessoas"){const l=users.filter(has).sort((a,b)=>String(a.email||"").localeCompare(String(b.email||"")));return `<p class="m adm-count">${l.length} de ${users.length} pessoa(s)</p><div class="card adm-list">${l.map(admUserRow).join("")||empty("Nenhuma conta encontrada.")}</div>`}
  if(admSec==="pedidos"){const l=admRequests.filter(has).sort((a,b)=>(b.status!=="approved")-(a.status!=="approved")||ms(b.at)-ms(a.at));return `<p class="m adm-count">${l.filter(r=>r.status!=="approved").length} aguardando · ${l.length} no total</p><div class="card adm-list">${l.map(admReqRow).join("")||empty("Nenhum pedido por aqui.")}</div>`}
- if(admSec==="servidores"){const l=allT.filter(has).sort((a,b)=>((b.state==="running")-(a.state==="running"))||(b.created||0)-(a.created||0));return `${admTErr?'<div class="notice"><span class="notice-icon">⚠️</span><div><b>Não consegui ler os servidores.</b><p>As regras do Firestore precisam permitir que a conta de administração leia a coleção terraria_v1.</p></div></div>':""}<p class="m adm-count">${allT.filter(x=>x.state==="running").length} no ar · ${l.length} de ${allT.length} servidor(es)</p><div class="adm-list">${l.map(admTRow).join("")||empty(q?"Nenhum servidor encontrado para essa busca.":"Nenhum servidor de jogo criado ainda.")}</div>`}
  if(admSec==="aparelhos"){const l=N.filter(has).sort((a,b)=>online(b)-online(a));return `<div class="adm-bar"><p class="m adm-count" style="margin:0">${N.filter(online).length} conectado(s) de ${N.length}</p><button class="btn p" data-act="admpingall">Testar ping de tudo</button></div><div class="adm-list">${l.map(admNodeCard).join("")||empty("Nenhum aparelho conectado. Quando um ambiente autorizado se conectar, ele aparece aqui.")}</div>`}
- const S=allSites,st=[["Pessoas",users.length],["Sites",S.length],["Sites no ar",S.filter(x=>x.status==="online").length],["Aparelhos online",N.filter(online).length+" / "+N.length],["Pedidos aguardando",admRequests.filter(r=>r.status!=="approved").length],["Moedas em contas",users.reduce((n,u)=>n+(Number(u.coins)||0),0).toLocaleString("pt-BR")],["Espaço usado",fmtBytes(S.reduce((n,x)=>n+Number(x.storageBytes||0),0))],["Sites com problema",S.filter(x=>stat(x)[0]==="off").length],["Servidores de jogo no ar",allT.filter(x=>x.state==="running").length+" / "+allT.length],["Vagas de Terraria",N.filter(online).reduce((n,x)=>n+(Number(x.terrariaSlots)||0),0)],["Aparelhos offline",N.length-N.filter(online).length],["Ping médio",(()=>{const v=Object.values(pings).filter(p=>p.ok);return v.length?Math.round(v.reduce((a,p)=>a+p.ms,0)/v.length)+" ms":"—"})()]];
+ const S=allSites,st=[["Pessoas",users.length],["Sites",S.length],["Sites no ar",S.filter(x=>x.status==="online").length],["Aparelhos online",N.filter(online).length+" / "+N.length],["Pedidos aguardando",admRequests.filter(r=>r.status!=="approved").length],["Espaço usado",fmtBytes(S.reduce((n,x)=>n+Number(x.storageBytes||0),0))],["Sites com problema",S.filter(x=>stat(x)[0]==="off").length],["Aparelhos offline",N.length-N.filter(online).length],["Ping médio",(()=>{const v=Object.values(pings).filter(p=>p.ok);return v.length?Math.round(v.reduce((a,p)=>a+p.ms,0)/v.length)+" ms":"—"})()]];
  const rs=[...S].sort((a,b)=>ms(b.created)-ms(a.created)).slice(0,5),rr=admRequests.filter(r=>r.status!=="approved").slice(0,5);
  return `<div class="adm-stats">${st.map(([a,b])=>`<div class="stat-card"><span>${a}</span><strong>${b}</strong></div>`).join("")}</div>
  <div class="section-line"><div><h2>Últimos sites</h2><p>Os 5 criados mais recentemente.</p></div></div><div class="adm-list">${rs.map(admSiteRow).join("")||empty("Nenhum site ainda.")}</div>
  <div class="section-line"><div><h2>Pedidos aguardando</h2><p>Confira antes de liberar.</p></div></div><div class="card adm-list">${rr.map(admReqRow).join("")||'<p class="m">Nenhum pedido aguardando.</p>'}</div>`;
 }
-const vAdm=()=>{const N=Object.keys(nodes).length,P=reqs.filter(r=>r.kind!=="hours"&&r.status!=="approved").length,
- secs=[["resumo",svgi("chart"),"Resumo",""],["sites",svgi("globe"),"Sites",allSites.length],["servidores",svgi("gamepad"),"Servidores",allT.length],["pessoas",svgi("users"),"Pessoas",users.length],["pedidos",svgi("receipt"),"Pedidos",P],["aparelhos",svgi("server"),"Aparelhos",N]];
+const vAdm=()=>{const N=Object.keys(nodes).length,P=reqs.filter(r=>r.status!=="approved").length,
+ secs=[["resumo",svgi("chart"),"Resumo",""],["sites",svgi("globe"),"Sites",allSites.length],["pessoas",svgi("users"),"Pessoas",users.length],["pedidos",svgi("receipt"),"Pedidos",P],["aparelhos",svgi("server"),"Aparelhos",N]];
  return `${sceneHeader("admin","Central ADM","Tudo da rede em um só lugar.","Sites e links, pessoas, pedidos e os aparelhos conectados, atualizados ao vivo.","Área restrita")}
  ${admErr?'<div class="notice"><span class="notice-icon">⚠️</span><div><b>Não consegui ler todos os sites.</b><p>As regras do Firestore precisam permitir que a conta de administração leia a coleção de sites. Enquanto isso, a lista de sites pode aparecer vazia.</p></div></div>':""}
  <div class="adm-tabs" role="tablist">${secs.map(([k,i,l,c])=>`<button class="adm-tab ${k===admSec?"on":""}" role="tab" data-act="admsec" data-s="${k}"><span aria-hidden="true">${i}</span> ${l}${c!==""?` <small>${c}</small>`:""}</button>`).join("")}</div>
@@ -1563,85 +1322,23 @@ function openProjectPanel(){
  const isWebsite=nt==="static";
  const choices=isWebsite
   ?`<option value="static" selected>Site ou página</option>`
-  :`<option value="node" ${nt==="node"?"selected":""}>Aplicação Node.js</option><option value="api" ${nt==="api"?"selected":""}>API / serviço de dados</option><option value="bot" ${nt==="bot"?"selected":""}>Bot para WhatsApp</option>`;
- const heading=isWebsite?"Criar site ou página":"Criar aplicação ou bot";
- openPanel(isWebsite?"Hospedagem de sites":"Hospedagem de aplicações",heading,`<div class="panel-field"><label for="nty">Tipo de projeto</label><select id="nty">${choices}</select></div><div class="panel-field"><label for="nn">Nome do projeto</label><input id="nn" maxlength="60" placeholder="Ex.: ${isWebsite?"Meu portfólio":(nt==="bot"?"Meu bot WhatsApp":"Minha aplicação")}"></div><div class="panel-field"><label for="ns">Endereço do projeto</label><input id="ns" maxlength="30" placeholder="meu-projeto" autocapitalize="none"></div><div class="panel-help">O endereço é sugerido a partir do nome. Você pode ajustá-lo; use de 3 a 30 letras minúsculas, números ou hífen. Os arquivos e o console ficam disponíveis no editor do projeto.</div>`,`<button class="btn soft" data-act="panelclose">Cancelar</button><button class="btn p" data-act="create">Criar projeto</button>`);
-}
-function openCoinPanel(packId){
- const pack=COIN_PACKS[packId];if(!pack)return;
- selectedCoinPack=packId;
- openPanel("Carteira de moedas","Confirmar pacote",`<div class="card wallet-card"><span class="m">PACOTE SELECIONADO</span><h3>${pack.name}</h3><div class="price">R$ ${pack.price.toFixed(2).replace(".",",")}</div><p>Crédito após aprovação: <b style="color:var(--lime)">${pack.coins.toLocaleString("pt-BR")} moedas</b></p></div><div class="panel-help">Ao continuar, vamos registrar seu pedido. Esta página não recebe o pagamento automaticamente. A administração confere o pagamento e libera as moedas quando estiver tudo certo.</div>`,`<button class="btn soft" data-act="panelclose">Voltar</button><button class="btn p" data-act="coinconfirm" data-k="${packId}">Registrar pedido</button>`);
-}
+  :`<option value="node" ${nt==="node"?"selected":""}>Aplicação Node.js</option><option value="api" ${nt==="api"?"selected":""}>API / serviço de dados</option>`;
 
+ const heading=isWebsite?"Criar site ou página":"Criar aplicação";
+ openPanel(isWebsite?"Hospedagem de sites":"Hospedagem de aplicações",heading,`<div class="panel-field"><label for="nty">Tipo de projeto</label><select id="nty">${choices}</select></div><div class="panel-field"><label for="nn">Nome do projeto</label><input id="nn" maxlength="60" placeholder="Ex.: ${isWebsite?"Meu portfólio":"Minha aplicação"}"></div><div class="panel-field"><label for="ns">Endereço do projeto</label><input id="ns" maxlength="30" placeholder="meu-projeto" autocapitalize="none"></div><div class="panel-help">O endereço é sugerido a partir do nome. Você pode ajustá-lo; use de 3 a 30 letras minúsculas, números ou hífen. Os arquivos e o console ficam disponíveis no editor do projeto.</div>`,`<button class="btn soft" data-act="panelclose">Cancelar</button><button class="btn p" data-act="create">Criar projeto</button>`);
+}
 /* ---------- criar / reiniciar sites ---------- */
 const slugify=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30);
 const TPL={
-bot:n=>({"package.json":JSON.stringify({name:"bot-whatsapp",version:"1.0.0",type:"module",scripts:{start:"node index.js"},dependencies:{"@whiskeysockets/baileys":"7.0.0-rc14","qrcode":"1.5.4"}},null,2),"index.js":`import makeWASocket, { DisconnectReason, useMultiFileAuthState } from "@whiskeysockets/baileys";
-import QRCode from "qrcode";
-import fs from "node:fs/promises";
-import path from "node:path";
-
-const PROJECT_DIR = path.resolve(process.env.HOME || process.cwd());
-const AUTH_ROOT = path.resolve(PROJECT_DIR, "..", ".patohost-whatsapp-sessions");
-const AUTH_DIR = path.join(AUTH_ROOT, path.basename(PROJECT_DIR));
-let stopping = false, retryDelay = 2000, reconnectTimer = null, socket = null;
-const status = (state, message = "") => console.log("[PATOHOST_WA_STATUS]" + state + "|" + message);
-async function protectSession(){
-  await fs.mkdir(AUTH_DIR,{recursive:true,mode:0o700});
-  try{await fs.chmod(AUTH_ROOT,0o700)}catch{}
-  try{await fs.chmod(AUTH_DIR,0o700)}catch{}
-  for(const name of await fs.readdir(AUTH_DIR)){
-    const file=path.join(AUTH_DIR,name);
-    try{if((await fs.stat(file)).isFile())await fs.chmod(file,0o600)}catch{}
-  }
-}
-async function connect(){
-  if(stopping)return;
-  status("connecting","Abrindo conexão com o WhatsApp…");
-  process.umask(0o077);
-  await protectSession();
-  const {state,saveCreds}=await useMultiFileAuthState(AUTH_DIR);
-  socket=makeWASocket({auth:state,markOnlineOnConnect:false,syncFullHistory:false});
-  socket.ev.on("creds.update",async()=>{try{await saveCreds();await protectSession()}catch(error){console.error("Falha ao salvar a sessão:",error.message)}});
-  socket.ev.on("connection.update",async({connection,qr,lastDisconnect})=>{
-    if(qr){try{const data=await QRCode.toDataURL(qr,{width:320,margin:2});console.log("[PATOHOST_WA_QR]"+data);status("qr","Escaneie o QR Code pelo menu Dispositivos conectados do WhatsApp.")}catch(error){console.error("Não consegui gerar o QR Code:",error.message)}}
-    if(connection==="open"){retryDelay=2000;status("connected","WhatsApp conectado. A sessão será reutilizada quando o agente reiniciar.");console.log("Bot WhatsApp pronto")}
-    if(connection==="close"){
-      const code=lastDisconnect?.error?.output?.statusCode;
-      if(code===DisconnectReason.loggedOut){
-        status("disconnected","A sessão foi encerrada. Limpando credenciais antigas para solicitar um novo QR Code…");
-        try{await fs.rm(AUTH_DIR,{recursive:true,force:true})}catch(error){console.error("Não consegui limpar a sessão encerrada:",error.message)}
-        if(!stopping){status("reconnecting","Preparando uma nova conexão. Um novo QR Code será exibido em instantes.");clearTimeout(reconnectTimer);reconnectTimer=setTimeout(()=>connect().catch(error=>{console.error("Falha ao reiniciar o vínculo:",error);status("error",error.message)}),1200)}
-        return;
-      }
-      if(stopping)return;
-      status("reconnecting","Conexão interrompida. Nova tentativa em "+Math.round(retryDelay/1000)+" s.");
-      clearTimeout(reconnectTimer);const wait=retryDelay;retryDelay=Math.min(30000,retryDelay*2);
-      reconnectTimer=setTimeout(()=>connect().catch(error=>{console.error("Falha ao reconectar:",error);status("error",error.message)}),wait);
-    }
-  });
-  socket.ev.on("messages.upsert",async({messages,type})=>{
-    if(type!=="notify")return;
-    for(const message of messages){
-      if(!message.message||message.key.fromMe||message.key.remoteJid==="status@broadcast")continue;
-      const text=message.message.conversation||message.message.extendedTextMessage?.text||"";
-      if(text.trim().toLowerCase()==="!ping")await socket.sendMessage(message.key.remoteJid,{text:"Pong! 🦆"});
-    }
-  });
-}
-process.on("SIGINT",()=>{stopping=true;clearTimeout(reconnectTimer);try{socket?.end(new Error("Processo encerrado"))}catch{}process.exit(0)});
-process.on("SIGTERM",()=>{stopping=true;clearTimeout(reconnectTimer);try{socket?.end(new Error("Processo encerrado"))}catch{}process.exit(0)});
-connect().catch(error=>{console.error("Não foi possível iniciar o WhatsApp:",error);status("error",error.message);process.exitCode=1});
-`}),
 node:n=>({"package.json":JSON.stringify({name:"app",version:"1.0.0",scripts:{start:"node index.js"}},null,2),"index.js":`const http=require("http");\nhttp.createServer((q,r)=>{\n  r.setHeader("content-type","text/html; charset=utf-8");\n  r.end("<h1>"+${JSON.stringify(esc(n))}+"</h1><p>Node.js rodando no PatoHost 🦆</p>");\n}).listen(process.env.PORT,()=>console.log("ligado na porta",process.env.PORT));\n`}),
 api:n=>({"package.json":JSON.stringify({name:"api",version:"1.0.0",scripts:{start:"node index.js"}},null,2),"index.js":`const http=require("http");\nconst items=[{id:1,nome:"Pato"}];\nhttp.createServer((q,r)=>{\n  const j=(c,d)=>{r.writeHead(c,{"content-type":"application/json","access-control-allow-origin":"*"});r.end(JSON.stringify(d))};\n  if(q.url==="/")return j(200,{ok:true,api:${JSON.stringify(n)}});\n  if(q.url==="/items")return j(200,items);\n  j(404,{erro:"rota não existe"});\n}).listen(process.env.PORT,()=>console.log("API na porta",process.env.PORT));\n`})};
 async function create(){
  const name=$("#nn").value.trim(),slug=$("#ns").value.trim().toLowerCase();
  if(!name||!/^[a-z0-9-]{3,30}$/.test(slug))return toast("Informe o nome e um endereço de 3 a 30 letras minúsculas, números ou hífen");
- if(nt!=="static"&&(!plan().apiRamMB||!plan().apiStorageMB))return toast("Seu nível atual não inclui aplicações e bots em funcionamento contínuo.");
+ if(nt!=="static"&&(!plan().apiRamMB||!plan().apiStorageMB))return toast("Seu nível atual não inclui aplicações em funcionamento contínuo.");
  const kind=nt==="static"?"web":"api";
  const limitBytes=quotaBytes(kind);
- if(accountBytes(kind)+ (nt==="static"?300:1800)>limitBytes)return toast("A cota de armazenamento desta categoria foi atingida");
+ if(accountBytes(kind)+ (nt==="static"?300:1800)>limitBytes)return toast("O limite de armazenamento deste serviço foi atingido");
  const n=Object.values(nodes).filter(x=>online(x)&&(nt==="static"||x.allowNode&&Math.max(0,Number(x.ramBudgetMB||0)-Number(x.ramReservedMB||0))>=Math.min(plan().apiPerProcessMB,1024))).sort((a,b)=>(Number(b.ramFreeMB)||0)-(Number(a.ramFreeMB)||0))[0];
  if(!n)return toast("Nenhum ponto de hospedagem disponível agora. Tente novamente mais tarde.");
  const ref=doc(db,COL.s,slug);
@@ -1710,18 +1407,34 @@ const total=()=>bytesFromFiles(ed.files);
 // Arquivos do projeto já baixados nesta sessão, por revisão: reabrir o editor não lê tudo de novo.
 const filesCache=new Map();
 const cacheFiles=(id,rev)=>{try{filesCache.set(id,{rev,files:Object.fromEntries(Object.entries(ed.files).map(([p,f])=>[p,{path:f.path,content:f.content,enc:f.enc}]))})}catch{}};
+function setTransfer(title,detail="",done=null,total=null,kind="info"){
+ const el=$("#fileTransfer");if(!el)return;
+ if(!title){el.hidden=true;el.innerHTML="";el.classList.remove("indeterminate");return}
+ el.hidden=false;el.classList.toggle("indeterminate",done===null||total===null);
+ const pct=done!==null&&total!==null&&total>0?Math.max(0,Math.min(100,done/total*100)):0;
+ const count=done!==null&&total!==null?`${done} / ${total}`:"";
+ el.innerHTML=`<div class="ft-head"><span>${esc(title)}</span><span>${count}</span></div><span class="ft-detail">${esc(detail)}</span><div class="ft-track"><div class="ft-fill" style="width:${pct}%"></div></div>`;
+ el.dataset.kind=kind;
+}
 async function edit(id,restore=null){
  const site=sites.find(x=>x.id===id),hit=filesCache.get(id),saved=restore||(ls.get(editorStateKey())||{});
  ed={id,files:{},cur:"",open:new Set(),pick:new Set(),dir:"",v:"files",search:""};
- if(hit&&site&&hit.rev===site.rev){for(const[p,f]of Object.entries(hit.files))ed.files[p]={...f}}
+ $("#prev").hidden=true;$("#ed").classList.remove("pv");$("#ed").hidden=false;
+ setTransfer("Carregando arquivos do projeto","Consultando a lista de pastas e arquivos…");
+ drawEd();
+ if(hit&&site&&hit.rev===site.rev){for(const[p,f]of Object.entries(hit.files))ed.files[p]={...f};}
  else{
-  const s=await getDocs(collection(db,COL.s,id,"files"));
-  s.forEach(d=>{const f=d.data();ed.files[f.path]=f});
-  if(site)cacheFiles(id,site.rev);
+  try{
+   const snap=await getDocs(collection(db,COL.s,id,"files"));
+   snap.forEach(d=>{const f=d.data();if(f&&typeof f.path==="string")ed.files[f.path]=f});
+   if(site)cacheFiles(id,site.rev);
+  }catch(error){setTransfer("Não foi possível carregar os arquivos",error?.message||"Confira a conexão e as permissões do projeto.",null,null,"error");throw error;}
  }
  ed.cur=ed.files["index.html"]?"index.html":Object.keys(ed.files).find(p=>!p.endsWith(".keep"))||"";
  if(saved&&saved.id===id){if(typeof saved.dir==="string"&&(!saved.dir||okPath(saved.dir)))ed.dir=saved.dir||"";if(saved.cur&&ed.files[saved.cur])ed.cur=saved.cur;if(["files","code"].includes(saved.v))ed.v=saved.v;ed.search=String(saved.search||"").slice(0,120)}
- $("#prev").hidden=true;$("#ed").classList.remove("pv");$("#ed").hidden=false;drawEd();
+ setTransfer(hit&&site&&hit.rev===site.rev?"Arquivos carregados do cache":"Arquivos carregados",`${Object.keys(ed.files).length} arquivo(s) disponível(is).`,1,1,"success");
+ drawEd();
+ setTimeout(()=>{if(ed?.id===id)setTransfer()},1800);
 }
 function drawEd(){
  const f=ed.files[ed.cur],t=$("#edt"),code=ed.v==="code";
@@ -1731,7 +1444,7 @@ function drawEd(){
  t.placeholder=f&&f.enc!=="text"?"Arquivo binário (imagem ou mídia). Para trocar, envie de novo com o mesmo nome.":"Crie ou envie um arquivo para começar.";
   $("#edtitle").textContent=code&&ed.cur?ed.cur.split("/").pop():ed.id;$("#edSearch").value=ed.search||"";sz();persistEditorState();
 }
-const sz=()=>{const site=sites.find(x=>x.id===ed?.id),kind=site?siteCategory(site):"web",quota=kind==="web"?plan().webStorageMB:plan().apiStorageMB;$("#edsize").textContent=fmtBytes(total())+" · cota da categoria "+fmtGB(quota)};
+const sz=()=>{const site=sites.find(x=>x.id===ed?.id),kind=site?siteCategory(site):"web",quota=kind==="web"?plan().webStorageMB:plan().apiStorageMB;$("#edsize").textContent=fmtBytes(total())+" · limite de armazenamento "+fmtGB(quota)};
 const pv=()=>{const f=ed.files["index.html"];$("#prev").srcdoc=f&&f.enc==="text"?f.content:"<p style='font-family:system-ui'>Este site ainda não tem index.html</p>"};
  $("#edt").oninput=e=>{const f=ed.files[ed.cur];if(f){f.content=e.target.value;f.dirty=true;sz();persistEditorState();if(!$("#prev").hidden){clearTimeout(pv.t);pv.t=setTimeout(pv,400)}}};
  $("#edSearch").oninput=e=>{if(!ed)return;ed.search=e.target.value;$("#edfiles").innerHTML=list();persistEditorState()};
@@ -1760,32 +1473,62 @@ function downloadSelected(){
  downloadZip(entries,"PatoHost-"+ed.id+"-selecao.zip");if(hasEnv&&!includeEnv)toast("Seleção baixada sem os arquivos .env por segurança.");
 }
 async function save(){
- const currentSite=sites.find(x=>x.id===ed.id),kind=currentSite?siteCategory(currentSite):"web",quota=quotaBytes(kind),projected=accountBytes(kind,ed.id)+total();
- if(projected>quota)return toast("Cota excedida: "+fmtBytes(projected)+" usados de "+fmtGB(kind==="web"?plan().webStorageMB:plan().apiStorageMB)+" nesta categoria");
+ if(!ed||saveBusy)return;
+ const projectId=ed.id,currentSite=sites.find(x=>x.id===projectId),kind=currentSite?siteCategory(currentSite):"web",quota=quotaBytes(kind),projected=accountBytes(kind,projectId)+total();
+ if(projected>quota)return toast("Limite excedido: "+fmtBytes(projected)+" usados de "+fmtGB(kind==="web"?plan().webStorageMB:plan().apiStorageMB));
  const dirty=Object.values(ed.files).filter(f=>f.dirty);
- for(let i=0;i<dirty.length;i+=450){
-  const batch=writeBatch(db);
-  for(const f of dirty.slice(i,i+450))batch.set(doc(db,COL.s,ed.id,"files",fid(f.path)),{path:f.path,content:f.content,enc:f.enc,size:f.content.length});
-  await batch.commit();
- }
- dirty.forEach(f=>f.dirty=false);
  if(!dirty.length){toast("Nada para salvar.");return}
- const rev=Date.now();
- await updateDoc(doc(db,COL.s,ed.id),{rev,status:"pending",storageBytes:total(),category:kind,...(isRun(currentSite)?{cmd:{a:"start",t:rev}}:{})});
- cacheFiles(ed.id,rev);
- log(ed.id,"Arquivos salvos, publicando...");drawEd();toast("Arquivos salvos. Publicando...");
+ saveBusy=true;
+ const buttons=document.querySelectorAll('#ed [data-act="save"],#ed [data-act="publish"]');buttons.forEach(b=>b.disabled=true);
+ try{
+  const batches=Math.ceil(dirty.length/450);
+  for(let i=0;i<dirty.length;i+=450){
+   const batch=writeBatch(db),slice=dirty.slice(i,i+450),batchNo=Math.floor(i/450)+1;
+   slice.forEach(f=>batch.set(doc(db,COL.s,projectId,"files",fid(f.path)),{path:f.path,content:f.content,enc:f.enc,size:f.content.length}));
+   setTransfer("Salvando arquivos",`Lote ${batchNo} de ${batches} · ${slice.length} arquivo(s) · ${slice[0]?.path||""}`,Math.min(i+slice.length,dirty.length),dirty.length);
+   await batch.commit();
+  }
+  const rev=Date.now();
+  setTransfer("Publicando alterações","Atualizando a versão do projeto e avisando o ponto de hospedagem…",dirty.length,dirty.length);
+  await updateDoc(doc(db,COL.s,projectId),{rev,status:"pending",storageBytes:total(),category:kind,...(isRun(currentSite)?{cmd:{a:"start",t:rev}}:{})});
+  dirty.forEach(f=>f.dirty=false);
+  cacheFiles(projectId,rev);
+  log(projectId,"Arquivos salvos, publicação iniciada.");drawEd();
+  setTransfer("Publicação solicitada",`${dirty.length} arquivo(s) enviado(s). O ponto de hospedagem está aplicando as alterações.`,1,1,"success");
+  toast("Arquivos salvos. Publicação solicitada.");
+  setTimeout(()=>{if(ed?.id===projectId)setTransfer()},3200);
+ }catch(error){
+  setTransfer("Falha ao salvar/publicar",error?.message||"Tente novamente. Seus arquivos continuam no editor.",null,null,"error");
+  toast("Não foi possível concluir o salvamento: "+(error?.message||error));
+  throw error;
+ }finally{saveBusy=false;buttons.forEach(b=>b.disabled=false)}
 }
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"&&ed&&!$("#ed").hidden){e.preventDefault();save().catch(err=>toast(err.message||String(err)))}else if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==="f"&&ed&&!$("#ed").hidden){e.preventDefault();$("#edSearch").focus()}});
 $("#fup").onchange=async e=>{
- for(const fl of e.target.files){
+ const chosen=Array.from(e.target.files||[]);e.target.value="";
+ if(!ed||!chosen.length)return;
+ const files=chosen.filter(fl=>{
+  const rel=fl.webkitRelativePath?fl.webkitRelativePath.split("/").slice(1).join("/"):fl.name;
+  return rel&&!/(^|\/)(node_modules|\.git)(\/|$)/.test(rel)&&!/(^|\/)\.DS_Store$/.test(rel)&&!fl.name.startsWith("._");
+ });
+ if(!files.length)return toast("Nenhum arquivo válido foi selecionado.");
+ let index=0,done=0,added=0,skipped=0;const totalFiles=files.length,projectId=ed.id;
+ setTransfer("Lendo arquivos selecionados",files[0].webkitRelativePath||files[0].name,0,totalFiles);
+ const readFile=async fl=>{
   const rel=fl.webkitRelativePath?fl.webkitRelativePath.split("/").slice(1).join("/"):fl.name,nm=selDir()+rel;
-  if(/(^|\/)(node_modules|\.git)\//.test(rel))continue;
-  const txt=/\.(html?|css|js|mjs|cjs|json|txt|svg|md|xml|env|yml|yaml|ts|sh)$/i.test(fl.name);
-  const content=txt?await fl.text():await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(",")[1]);x.readAsDataURL(fl)});
-  if(content.length>900000){toast(fl.name+" é grande demais (máximo de uns 650 KB por arquivo)");continue}
-  ed.files[nm]={path:nm,content,enc:txt?"text":"b64",dirty:true};ed.cur=nm;
- }
- e.target.value="";drawEd();
+  if(!rel||!okPath(nm)){skipped++;return}
+  if(fl.size>900000){skipped++;toast(fl.name+" é grande demais (limite aproximado de 650 KB por arquivo)");return}
+  const txt=/\.(html?|css|js|mjs|cjs|json|txt|svg|md|xml|env|yml|yaml|ts|sh|toml|php|py|sql)$/i.test(fl.name);
+  let content,enc;
+  if(txt){content=await fl.text();enc="text"}
+  else{content=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");reader.onerror=()=>reject(reader.error||new Error("Falha ao ler "+fl.name));reader.readAsDataURL(fl)});enc="b64"}
+  if(content.length>900000){skipped++;return}
+  ed.files[nm]={path:nm,content,enc,dirty:true};if(!ed.cur)ed.cur=nm;added++;
+ };
+ const worker=async()=>{while(true){const pos=index++;if(pos>=files.length)return;const fl=files[pos];try{await readFile(fl)}catch(err){skipped++;console.warn("Falha ao importar arquivo",fl.name,err)}finally{done++;const rel=fl.webkitRelativePath||fl.name;setTransfer("Importando pastas e arquivos",rel,done,totalFiles);if(done%4===0||done===totalFiles)drawEd()}}};
+ await Promise.all(Array.from({length:Math.min(4,totalFiles)},()=>worker()));
+ drawEd();setTransfer("Importação concluída",`${added} arquivo(s) adicionado(s) · ${skipped} ignorado(s). Revise a árvore e toque em Salvar/publicar.`,1,1,"success");
+ toast(`${added} arquivo(s) importado(s). Salve para publicar.`);
 };
 $("#fupd").onchange=$("#fup").onchange;
 
@@ -1844,7 +1587,7 @@ document.addEventListener("input",e=>{
  else if(e.target.id==="ns")e.target.dataset.t=1;
 });
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset?.act==="srv"){e.preventDefault();e.target.click()}});
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target?.id==="tcIn"){e.preventDefault();sendTerrariaConsole(e.target.value)}});
+
 document.addEventListener("click",async e=>{
  const b=e.target.closest("[data-act],[data-tab]");if(!b)return;
  try{
@@ -1870,19 +1613,6 @@ document.addEventListener("click",async e=>{
   }
   else if(a==="view"){const nv=document.documentElement.dataset.v==="pc"?"mob":"pc";nv===auto()?ls.del("view"):ls.set("view",nv);setV()}
   else if(a==="out")await logout();
-  else if(a==="servermode"){serverMode="terraria";draw()}
-  else if(a==="tnew"){if(!tNodes().length)toast(tReason());else openTerrariaPanel()}
-  else if(a==="tcreate")await createTerraria();
-  else if(a==="tstart")await terrariaCmd(id,"start");
-  else if(a==="tstop")await terrariaCmd(id,"stop");
-  else if(a==="tforce"){if(confirm("Forçar a parada agora? O mundo pode perder o progresso desde o último salvamento.")){updateDoc(doc(db,COL.t,id),{cmd:{a:"forcestop",t:Date.now()},state:"stopped",msg:"Parada forçada por você.",publicAddr:""}).catch(err=>toast("Não foi possível forçar a parada: "+(err?.message||err)));toast("Parada forçada enviada. O servidor foi marcado como parado.")}}
-  else if(a==="tcons")openTerrariaConsole(id);
-  else if(a==="tedit")openTerrariaEdit(id);
-  else if(a==="tsave")await saveTerrariaEdit(id);
-  else if(a==="treset")await resetTerraria(id);
-  else if(a==="tsend")await sendTerrariaConsole($("#tcIn")?.value);
-  else if(a==="tquick")await sendTerrariaConsole(b.dataset.c);
-  else if(a==="tdel"){if(confirm("Excluir este servidor e o mundo? Se estiver ligado, ele será desligado. Isso não dá pra desfazer.")){updateDoc(doc(db,COL.t,id),{status:"deleting"}).catch(err=>toast("Não foi possível excluir: "+(err?.message||err)));toast("Servidor excluído")}}
   else if(a==="create")await create();
   else if(a==="srv"){const project=sites.find(x=>x.id===id);go(isRun(project)?"apps":"hosting",id);draw()}
   else if(a==="back"){const project=sites.find(x=>x.id===cur);go(b.dataset.tabBack||(isRun(project)?"apps":"hosting"));draw()}
@@ -1900,15 +1630,9 @@ document.addEventListener("click",async e=>{
   else if(a==="download")downloadProject();
   else if(a==="downloadsel")downloadSelected();
   else if(a==="del"){if(confirm("Excluir "+id+"? Isso não dá pra desfazer.")){const project=sites.find(x=>x.id===id);await updateDoc(doc(db,COL.s,id),{status:"deleting"});go(isRun(project)?"apps":"hosting");draw();toast("Projeto excluído")}}
-  else if(a==="daily")await claimDailyHours();
-  else if(a==="hrsbuy")openHorasPanel();
-  else if(a==="hrspix")await startPix("hours","avulso",{horas:Number($("#hrsQty")?.value)});
   else if(a==="planbuy")openSubPanel("plan",b.dataset.k);
   else if(a==="subgo")await startSub(b.dataset.kind,b.dataset.k);
   else if(a==="subcancel")await cancelSub(b.dataset.kind);
-  else if(a==="coinbuy")openCoinPanel(b.dataset.k);
-  else if(a==="coinconfirm"){const key=b.dataset.k||selectedCoinPack,pack=COIN_PACKS[key];if(!pack||!me?.uid)throw new Error("Pacote ou conta inválida");const rid="coin_"+me.uid+"_"+Date.now();await setDoc(doc(db,"requests",rid),{kind:"coins",status:"pending",uid:me.uid,email:me.email,name:me.displayName||"",packId:key,coins:pack.coins,price:pack.price,at:Date.now()});closePanel();selectedCoinPack="";toast("Pedido registrado. O saldo será liberado após a confirmação da administração.")}
-  else if(a==="coinok"){if(!isAdmin())throw new Error("Somente a administração pode creditar moedas");const requestRef=doc(db,"requests",id);await runTransaction(db,async tx=>{const rq=await tx.get(requestRef);if(!rq.exists()||rq.data().status==="approved")throw new Error("Este pedido já foi processado ou não existe");const data=rq.data(),pack=COIN_PACKS[data.packId];if(data.kind!=="coins"||!data.uid||!pack||Number(data.coins)!==pack.coins||Number(data.price)!==pack.price)throw new Error("Pedido de moedas inválido ou alterado; confira o pacote antes de aprovar");const userRef=doc(db,"users",data.uid),us=await tx.get(userRef);if(!us.exists())throw new Error("Conta do pedido não encontrada");tx.update(userRef,{coins:Math.max(0,Number(us.data().coins)||0)+pack.coins,coinsUpdatedAt:Date.now()});tx.update(requestRef,{status:"approved",processedAt:Date.now(),processedBy:me.uid})});toast("Moedas creditadas com sucesso")}
   else if(a==="ok"){if(!isAdmin())throw new Error("Somente a administração pode alterar níveis");const r=reqs.find(x=>x.id===id);if(!r?.uid)throw new Error("Pedido sem UID válido.");await updateDoc(doc(db,"users",r.uid),{plan:r.plan});await deleteDoc(doc(db,"requests",id));toast("Nível de recursos atualizado") }
   else if(a==="it"){const p=b.dataset.p;if(lp){lp=0;return}if(ed.search){ed.search="";$("#edSearch").value="";ed.dir=p.slice(0,p.lastIndexOf("/")+1);persistEditorState()}
    if(ed.pick.size)pick(p);else if(p.endsWith("/")){ed.dir=p;drawEd()}else{ed.cur=p;ed.v="code";$("#prev").hidden=true;$("#ed").classList.remove("pv");drawEd()}}
