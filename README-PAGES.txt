@@ -1,16 +1,9 @@
-PATOHOST — FRONTEND WEB
-=======================
+PATOHOST 5.3.0 — CÓDIGO-FONTE DO PAINEL
 
-index.html contém a interface web da PatoHost. A identidade visual original foi
-preservada, com abas independentes para Sites, VPS Linux/Termux (workspace isolado),
-Node.js, Bots Discord e Bots WhatsApp.
+Esta pasta contém somente o painel web estático (HTML/CSS/JavaScript) para versionamento no GitHub.
 
-.nojekyll desativa o processamento Jekyll padrão do GitHub Pages.
+ATENÇÃO: não publique o painel comercial da PatoHost pelo GitHub Pages. A política oficial do GitHub Pages não permite usar o Pages como hospedagem gratuita para operar negócio online ou software comercial como serviço (SaaS). Use uma hospedagem apropriada para o produto, como Cloudflare Pages/Workers, mantendo o código-fonte aqui no GitHub.
 
-Este repositório contém somente o frontend. O GitHub Pages não executa Node.js,
-processos de bots ou o agente. O backend continua em ~/PatoHost no Termux, e os
-arquivos de serviços são mantidos em ~/patohost-sites.
+O painel usa Firebase Authentication/Firestore. Não envie Config/, Dados/, tokens, service-account JSON, pagamentos.env ou host.env para este repositório. Revise as regras de segurança do Firestore junto do adendo fornecido no pacote do backend.
 
-ATENÇÃO: confira os termos atuais do GitHub Pages antes de usá-lo como site de uma
-plataforma comercial. Para operar um SaaS comercial, publique o frontend em um serviço
-que permita expressamente esse uso.
+Backend: repositório separado. A arquitetura usa um celular Principal (único com acesso ao Firestore e credenciais privadas de pagamentos) e dispositivos Hoster (sem Firebase/Pix, autenticados por token individual limitado). Todos hospedam somente sites estáticos; código de clientes não é executado. A Firebase Web API key embutida no painel é configuração pública; nunca publique service account, tokens privados ou pagamentos.env.

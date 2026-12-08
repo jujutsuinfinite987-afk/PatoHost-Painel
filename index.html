@@ -504,6 +504,18 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
 #fileTransfer.indeterminate .ft-fill{width:34%;animation:ftmove 1.15s ease-in-out infinite}
 @keyframes ftmove{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
 @media(prefers-reduced-motion:reduce){#fileTransfer .ft-fill{transition:none;animation:none}}
+
+.funding-mount{width:min(1180px,calc(100% - 28px));margin:10px auto 14px}
+.funding-goal{border:1px solid #29463a;border-radius:14px;background:linear-gradient(110deg,#10251d,#0d1d17);padding:10px 13px;color:#e5f1e8}
+.funding-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px}
+.funding-top strong{font-size:13px}.funding-muted{color:#9cb5a5;font-size:11px}
+.funding-track{height:8px;margin:10px 0 8px;border-radius:99px;background:#263d32;position:relative;overflow:visible}
+.funding-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#8fd6ee,#d7f27b);width:0;transition:width .35s ease;position:relative;z-index:1}
+.funding-marker{position:absolute;top:-3px;width:2px;height:14px;background:#d9e7d9;z-index:2}.funding-marker.m50{left:50%}.funding-marker.m100{right:0}
+.funding-steps{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#a8bcae;font-size:10px}.funding-step.done{color:#d7f27b;font-weight:750}
+.funding-step b{color:#e8f2e9}.funding-goal .funding-state{color:#a8bcae}.funding-goal[data-state="error"]{border-color:#72544a}
+.home-bar{margin-bottom:0}
+@media(max-width:700px){.funding-mount{width:calc(100% - 20px);margin:8px auto}.funding-top{align-items:flex-start}.funding-steps{font-size:9px}}
 </style>
 </head>
 
@@ -515,36 +527,37 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
    <button class="btn soft" data-act="auth" data-m="login">Entrar</button>
    <button class="btn p" data-act="auth" data-m="reg">Criar conta</button>
   </header>
+  <div id="homeFunding" class="funding-mount" aria-live="polite"></div>
   <section class="home-hero">
    <div class="home-visual"><canvas id="homeCanvas" class="home-canvas" aria-hidden="true"></canvas></div>
    <div class="home-copy">
-    <span class="kicker">Sites, aplicações e serviços web no mesmo painel</span>
-    <h1>Crie, publique e acompanhe seus projetos.</h1>
-    <p>Crie, publique e gerencie sites e aplicações web em um só lugar. Comece grátis e amplie seus recursos quando seu projeto crescer.</p>
+    <span class="kicker">Hospedagem de sites em um painel simples</span>
+    <h1>Crie e publique seus sites.</h1>
+    <p>Hospede sites estáticos, envie arquivos, organize pastas e acompanhe cada publicação. Comece grátis e amplie seu espaço quando precisar.</p>
     <div class="home-actions"><button class="btn p big" data-act="auth" data-m="reg">Começar grátis <span aria-hidden="true">↗</span></button><button class="btn big soft" data-act="auth" data-m="login">Já tenho uma conta</button></div>
    </div>
   </section>
   <div class="brand-strip" aria-label="PatoHost, seu espaço para criar e publicar">
    <span class="brand-strip-emoji" role="img" aria-label="Pato">🦆</span>
-   <div class="brand-strip-copy"><strong>PatoHost</strong><span>Seu espaço para criar, organizar e publicar.</span></div>
+   <div class="brand-strip-copy"><strong>PatoHost</strong><span>Hospedagem de sites simples e organizada.</span></div>
   </div>
 
   <section class="home-section">
-   <div class="section-intro"><span class="kicker">Tudo no lugar certo</span><h2>Um espaço organizado para cada serviço.</h2><p class="m">Sites, aplicações e APIs ficam em áreas próprias. Assim você encontra seus arquivos, configurações e publicações sem complicação.</p></div>
+   <div class="section-intro"><span class="kicker">Tudo no lugar certo</span><h2>Tudo para seus sites, em um só lugar.</h2><p class="m">Crie sites, gerencie arquivos e acompanhe publicações sem precisar lidar com ferramentas de servidor.</p></div>
    <div class="home-feature-grid">
-    <article class="home-feature"><span class="feature-icon" style="--tone:#8fd6ee"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></span><h3>Sites e arquivos</h3><p>Crie sites, envie pastas, edite arquivos e acompanhe suas publicações em uma área própria.</p></article>
-    <article class="home-feature"><span class="feature-icon" style="--tone:#8fe0a8"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4C6 4 6 6 6 8s0 3-2 4c2 1 2 2 2 4s0 4 2.5 4M15.5 4C18 4 18 6 18 8s0 3 2 4c-2 1-2 2-2 4s0 4-2.5 4"/></svg></span><h3>Aplicações Node.js</h3><p>Execute aplicações web com arquivos, console e controle pelo painel.</p></article>
-    <article class="home-feature"><span class="feature-icon" style="--tone:#ffd978"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg></span><h3>APIs e serviços</h3><p>Organize APIs e integrações com publicação e acompanhamento em um só lugar.</p></article>
+    <article class="home-feature"><span class="feature-icon" style="--tone:#8fd6ee"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></span><h3>Hospedagem estática</h3><p>Publique páginas HTML, CSS, JavaScript, imagens e outros arquivos do seu site.</p></article>
+    <article class="home-feature"><span class="feature-icon" style="--tone:#8fe0a8"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9v10H3z"/><path d="M3 7V5h7l2 2"/></svg></span><h3>Arquivos organizados</h3><p>Envie pastas, edite arquivos e acompanhe o progresso das alterações.</p></article>
+    <article class="home-feature"><span class="feature-icon" style="--tone:#ffd978"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 1 2.4 5.7"/><path d="M4 18v-5h5M12 7v5l3 2"/></svg></span><h3>Publicação acompanhada</h3><p>Veja quando o site foi sincronizado e quando a versão mais recente entrou no ar.</p></article>
    </div>
   </section>
 
   <section class="home-section">
-   <div class="section-intro"><span class="kicker">Planos simples</span><h2>Comece grátis. Evolua quando precisar.</h2><p class="m">Todos começam com o Pato Base. Os planos pagos ampliam o espaço para seus sites e os recursos para aplicações e APIs. Não cobramos por quantidade de projetos.</p></div>
+   <div class="section-intro"><span class="kicker">Planos simples</span><h2>Comece grátis. Evolua quando precisar.</h2><p class="m">Todos começam no Pato Base. Os planos pagos ampliam o espaço total disponível para os arquivos dos seus sites. Não cobramos por quantidade de sites.</p></div>
    <div id="hp"></div>
    <p class="m" style="margin-top:12px">Os novos valores valem para novas compras. Assinaturas já ativas continuam com o preço contratado.</p>
   </section>
 
-  <aside class="home-note"><div><strong>🦆 Sem pagar antes de precisar.</strong><p class="m">Crie sua conta grátis, conheça o painel e escolha um plano quando precisar de mais espaço ou recursos.</p></div><span class="badge neutral">PatoHost</span></aside>
+  <aside class="home-note"><div><strong>🦆 Sem pagar antes de precisar.</strong><p class="m">Crie sua conta grátis e escolha um plano quando precisar de mais espaço para seus sites.</p></div><span class="badge neutral">PatoHost</span></aside>
   <footer class="home-foot"><span>PatoHost · feito por patindopato</span><button class="btn soft" data-act="view"></button></footer>
  </div>
 </div>
@@ -559,27 +572,24 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
    <div class="account-chip"><span class="av" id="av"></span><span class="account-copy"><b id="who"></b><small>Minha conta</small></span></div>
    <button class="btn soft logout-btn" data-act="out">Sair</button>
   </header>
+  <div id="appFunding" class="funding-mount" aria-live="polite"></div>
   <div class="workspace">
    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
     <div class="sidebar-brand">
      <span class="logo-mark">🦆</span>
-     <span class="sidebar-brand-copy"><b>Pato<span>Host</span></b><small>HOSPEDAGEM WEB</small></span>
+     <span class="sidebar-brand-copy"><b>Pato<span>Host</span></b><small>SITES E ARQUIVOS</small></span>
      <button class="sidebar-close" data-act="navclose" aria-label="Fechar menu">×</button>
     </div>
-    <div class="side-title">SERVIÇOS</div>
+    <div class="side-title">HOSPEDAGEM</div>
     <button class="nav-item" data-tab="hosting" style="--tone:#8fd6ee"><span class="nav-icon">🌐</span><span>Sites</span></button>
-    <button class="nav-item" data-tab="vps" style="--tone:#b7c9e8"><span class="nav-icon">▤</span><span>VPS Linux / Termux</span></button>
-    <button class="nav-item" data-tab="node" style="--tone:#d7f27b"><span class="nav-icon">{ }</span><span>Node.js</span></button>
-    <button class="nav-item" data-tab="discord" style="--tone:#b4a6ff"><span class="nav-icon">◉</span><span>Bots Discord</span></button>
-    <button class="nav-item" data-tab="whatsapp" style="--tone:#8fe0a8"><span class="nav-icon">☏</span><span>Bots WhatsApp</span></button>
 
-    <div class="side-title">SUA CONTA</div>
-    <button class="nav-item" data-tab="plans" style="--tone:#9de3bd"><span class="nav-icon"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 12l-9 9-9-9z"/><path d="m12 8 4 4-4 4-4-4z"/></svg></span><span>Planos e recursos</span></button>
+    <div class="side-title">MINHA CONTA</div>
+    <button class="nav-item" data-tab="plans" style="--tone:#9de3bd"><span class="nav-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 12l-9 9-9-9z"/><path d="m12 8 4 4-4 4-4-4z"/></svg></span><span>Planos e armazenamento</span></button>
     <div class="side-title side-title-admin" hidden>ADMINISTRAÇÃO</div>
     <button class="nav-item admtab" data-tab="adm" style="--tone:#f0c987" hidden><span class="nav-icon"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span><span>Central ADM</span></button>
     <button class="nav-item" data-tab="admin" id="tabadmin" style="--tone:#cfd8d2" hidden><span class="nav-icon"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span>Configurações ADM</span></button>
     <div class="sidebar-spacer"></div>
-    <div class="sidebar-footer"><span class="sidebar-footer-mark">?</span><span><b>Precisa de ajuda?</b><small>Encontre cada recurso na sua própria área.</small></span></div>
+    <div class="sidebar-footer"><span class="sidebar-footer-mark">?</span><span><b>Precisa de ajuda?</b><small>Gerencie seus sites em um só lugar.</small></span></div>
    </aside>
    <button class="sidebar-backdrop" id="sidebarBackdrop" data-act="navclose" aria-label="Fechar menu" hidden></button>
    <main class="main-area"><div id="view"></div></main>
@@ -644,10 +654,11 @@ import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmai
 const CFG={apiKey:"AIzaSyCgKxuZqyMLTdyY4cYUUZ22hkbni1TYwos",authDomain:"patohost-ad2ac.firebaseapp.com",projectId:"patohost-ad2ac",storageBucket:"patohost-ad2ac.firebasestorage.app",messagingSenderId:"252211991320",appId:"1:252211991320:web:c379cc51d6df04f862846d",measurementId:"G-XWC7ZNZVL1"};
 // Planos de hospedagem web: preços e cotas existentes foram preservados.
 const PLANS={
- free:{n:"Pato Base",price:0,webStorageMB:512,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["Sites estáticos e editor online","512 MB para arquivos de sites"]},
- creator:{n:"Pato Criador",price:9.9,webStorageMB:5120,apiStorageMB:1024,apiRamMB:512,apiPerProcessMB:256,features:["5 GB para arquivos de sites","1 GB separado para aplicações","512 MB de memória compartilhada"]},
- studio:{n:"Pato Studio",price:19.9,webStorageMB:20480,apiStorageMB:5120,apiRamMB:1536,apiPerProcessMB:512,features:["20 GB para arquivos de sites","5 GB separado para aplicações","1,5 GB de memória compartilhada"]},
- duck:{n:"Pato Supremo",webStorageMB:Number.MAX_SAFE_INTEGER,apiStorageMB:Number.MAX_SAFE_INTEGER,apiRamMB:Number.MAX_SAFE_INTEGER,apiPerProcessMB:Number.MAX_SAFE_INTEGER,features:["Cotas da conta ilimitadas*","Recursos físicos dependem do ponto de hospedagem"],vip:1}};
+ free:{n:"Pato Base",price:0,webStorageMB:512,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["Hospedagem de sites estáticos","512 MB para arquivos dos sites","Editor e publicação pelo painel"]},
+ starter:{n:"Pato Start",price:4.9,webStorageMB:2048,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["2 GB para arquivos dos sites","Editor e publicação pelo painel","Para sites pessoais e páginas leves"]},
+ creator:{n:"Pato Criador",price:9.9,webStorageMB:8192,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["8 GB para arquivos dos sites","Mais espaço para imagens e páginas","Sem cobrança por quantidade de sites"]},
+ studio:{n:"Pato Studio",price:19.9,webStorageMB:20480,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["20 GB para arquivos dos sites","Para sites maiores e vários projetos","Sem cobrança por quantidade de sites"],vip:1},
+ adm:{n:"Plano ADM",price:0,webStorageMB:Number.MAX_SAFE_INTEGER,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["Sem cota comercial de armazenamento por conta","Reservado a contas com função administrativa","Sujeito ao disco físico, Firebase e políticas do provedor"],vip:1}};
 // ===== PAGAMENTOS =====
 /* ================== */
 const COL={n:"nodeAgents_v2",s:"sites_v2"};   // precisam ser iguais a NODES_COLLECTION / SITES_COLLECTION do agent.mjs
@@ -666,19 +677,36 @@ const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{r
 
 let pings={},me=null,nodes={},sites=[],allSites=[],admErr=false,users=[],reqs=[],unsubs=[],admUnsubs=[],reqUnsub=null,admOn=false,paused=false,pauseT=0,amode="login",ed=null,logs={};
 let authAction=false,authTransition=0,activeUid=null,saveBusy=false;
-let ui=ls.get("ui")||{tab:"hosting",cur:null},tab=(ui.tab==="sites"?"hosting":(ui.tab==="apps"?"node":(["hosting","vps","node","discord","whatsapp","plans","admin","adm"].includes(ui.tab)?ui.tab:"hosting"))),cur=ui.cur;
-const SERVICE_TABS=["hosting","vps","node","discord","whatsapp"];
-const go=(t,c=null)=>{tab=[...SERVICE_TABS,"plans","admin","adm"].includes(t)?t:"hosting";cur=c;ls.set("ui",{tab,cur})};
+let ui=ls.get("ui")||{tab:"hosting",cur:null},tab=(["hosting","plans","admin","adm"].includes(ui.tab)?ui.tab:"hosting"),cur=ui.cur;
+const SERVICE_TABS=["hosting"];
+const go=(t,c=null)=>{tab=[...SERVICE_TABS,"plans","admin","adm"].includes(t)?t:"hosting";cur=tab==="hosting"?c:null;ls.set("ui",{tab,cur})};
 
 const toast=m=>{const t=$("#toast"),dg=document.querySelector("dialog[open]");(dg||document.body).appendChild(t);t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),3400)};
+let fundingData={totalCents:0,paymentsCount:0,updatedAt:0,loaded:false,error:false};
+const brl=c=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format((Number(c)||0)/100);
+function fundingMarkup(){
+ const amount=Math.max(0,Number(fundingData.totalCents)||0)/100, pct=Math.max(0,Math.min(100,amount));
+ const nodeDone=amount>=50,vpsDone=amount>=100;
+ const state=fundingData.error?"error":fundingData.loaded?"ok":"loading";
+ const summary=fundingData.error?"Arrecadação indisponível no momento":fundingData.loaded?`${brl(fundingData.totalCents)} confirmados`:`Carregando arrecadação…`;
+ return `<section class="funding-goal" data-state="${state}" aria-label="Metas públicas da PatoHost"><div class="funding-top"><strong>🦆 Próximas etapas da PatoHost</strong><span class="funding-state">${summary} · ${brl(10000)} de meta total</span></div><div class="funding-track" role="progressbar" aria-label="Arrecadação confirmada" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i class="funding-fill" style="width:${pct}%"></i><i class="funding-marker m50"></i><i class="funding-marker m100"></i></div><div class="funding-steps"><span class="funding-step ${nodeDone?"done":""}"><b>R$ 50</b> · ${nodeDone?"Meta alcançada — Node.js em preparação":"Meta para Node.js"}</span><span class="funding-step ${vpsDone?"done":""}"><b>R$ 100</b> · ${vpsDone?"Meta alcançada — VPS em preparação":"Meta para VPS Linux"}</span></div><div class="funding-muted">Soma valores brutos de compras confirmadas pelo Mercado Pago; não representa lucro líquido. Atingir a meta inicia a preparação, não ativa serviços automaticamente.</div></section>`;
+}
+function renderFunding(){for(const id of ["homeFunding","appFunding"]){const el=document.getElementById(id);if(el)el.innerHTML=fundingMarkup()}}
+function watchFunding(){
+ try{onSnapshot(doc(db,"platform_metrics","funding"),snap=>{const d=snap.exists()?snap.data():{};fundingData={totalCents:Math.max(0,Number(d.totalCents)||0),paymentsCount:Math.max(0,Number(d.paymentsCount)||0),updatedAt:Number(d.updatedAt)||0,loaded:true,error:false};renderFunding()},err=>{console.warn("Metas de arrecadação indisponíveis:",err?.code||err?.message||err);fundingData={...fundingData,loaded:false,error:true};renderFunding()})}catch(e){fundingData.error=true;renderFunding()}
+ renderFunding();
+}
+
 // A aba administrativa exige um perfil previamente autorizado no Firestore.
 // Não conceda role="admin" a partir de um formulário público.
 const isAdmin=()=>!!me&&me.role==="admin";
-const plan=()=>{const k=String(me?.plan||"").trim().toLowerCase().replace(/[\s_]+/g,"-");return isAdmin()||["duck","supremo","supreme","pato-supremo","pato-supreme","unlimited"].includes(k)?PLANS.duck:(PLANS[k]||PLANS.free)};
-const isRun=s=>s&&["node","api","discord","whatsapp"].includes(String(s.type||"").toLowerCase());
-const isSupportedSite=s=>!s?.type||["static","node","api","discord","whatsapp","termux"].includes(String(s.type).toLowerCase());
-const siteCategory=s=>(!s?.type||s.type==="static")?"web":"api";
-const serviceTabFor=s=>!s||!s.type||s.type==="static"?"hosting":s.type==="termux"?"vps":s.type==="discord"?"discord":s.type==="whatsapp"?"whatsapp":"node";
+const planKeyFor=value=>{const k=String(value||"free").trim().toLowerCase().replace(/[\s_]+/g,"-");if(["pro","adm","duck","supremo","supreme","pato-supremo","pato-supreme","unlimited"].includes(k))return "studio";return Object.hasOwn(PLANS,k)&&k!=="adm"?k:"free"};
+const planKey=()=>isAdmin()?"adm":planKeyFor(me?.plan);
+const plan=()=>PLANS[planKey()];
+const isRun=()=>false;
+const isSupportedSite=s=>!s?.type||String(s.type).toLowerCase()==="static";
+const siteCategory=()=>"web";
+const serviceTabFor=()=>"hosting";
 const bytesFromFiles=files=>Object.values(files||{}).reduce((n,f)=>n+(f.enc==="b64"?Math.floor(String(f.content||"").length*.75):new Blob([String(f.content||"")]).size),0);
 const accountBytes=(kind,excludeId=null)=>sites.filter(s=>s.id!==excludeId&&siteCategory(s)===kind).reduce((n,s)=>n+Number(s.storageBytes||0),0);
 const quotaBytes=kind=>{const mb=Number(kind==="web"?plan().webStorageMB:plan().apiStorageMB)||0;return mb>=Number.MAX_SAFE_INTEGER/2?Infinity:mb*1048576};
@@ -693,7 +721,7 @@ const siteUrl=s=>{
  return n.baseDomain?`https://${s.id}.${n.baseDomain}`:n.tunnelUrl?`${n.tunnelUrl}/${s.id}/`:"";
 };
 let nt="static";
-const TL={static:"Site",node:"Node.js",api:"API / serviço web",discord:"Bot Discord",whatsapp:"Bot WhatsApp",termux:"Workspace Termux isolado"},RS={starting:"Iniciando",installing:"Instalando dependências",running:"Em execução",stopped:"Parado",crashed:"Falhou",restarting:"Reiniciando",blocked:"Precisa de configuração"};
+const TL={static:"Site"},RS={};
 const money=p=>p?"R$ "+p.toFixed(2).replace(".",","):"Grátis";
 const ago=t=>{if(!t)return"agora há pouco";const s=(Date.now()-t)/1000;return s<60?"agora":s<3600?Math.floor(s/60)+" min atrás":s<86400?Math.floor(s/3600)+" h atrás":Math.floor(s/86400)+" d atrás"};
 const hm=t=>new Date(t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -715,7 +743,7 @@ const fmtGB=mb=>!Number.isFinite(Number(mb))||Number(mb)>=Number.MAX_SAFE_INTEGE
 const subOf=k=>me?.subs?.[k]||null;
 const planBtn=(k,p,current)=>{
  if(k!=="free"&&!me?.uid)return `<button class="btn ${k==="creator"?"p":""}" data-act="auth" data-m="reg">Criar conta para escolher</button>`;
- if(k==="duck")return '<button class="btn soft" disabled>Nível administrativo</button>';
+ if(k==="adm")return '<button class="btn soft" disabled>Concedido pela função ADM</button>';
  if(k==="free"){return `<button class="btn soft" disabled>${current?"Nível atual":"Incluído grátis"}</button>`}
  const sp=subOf("plan"),mine=sp&&sp.item===k&&["authorized","cancelling"].includes(sp.status);
  if(mine){return sp.status==="cancelling"
@@ -724,10 +752,12 @@ const planBtn=(k,p,current)=>{
  const pixOn=Number(me?.planPixAte)>Date.now()&&current;
  return `<button class="btn ${k==="creator"?"p":""}" data-act="planbuy" data-k="${k}">${pixOn?"Renovar · Pix ativo até "+new Date(me.planPixAte).toLocaleDateString("pt-BR"):current?"Assinar este nível":(sp&&["authorized"].includes(sp.status)?"Trocar para este":"Assinar a partir de "+money(p.price)+"/mês")}</button>`;
 };
-const cards=()=>Object.entries(PLANS).filter(([k])=>k!=="duck"||isAdmin()).map(([k,p])=>{
- const current=k===(me?.plan||"free"),expl={free:"Para colocar sites simples no ar e organizar seus arquivos.",creator:"Para quem também precisa manter aplicações web funcionando.",studio:"Para projetos maiores, com mais espaço e recursos para aplicações.",duck:"Nível reservado à administração."}[k];
- const bullets={free:p.features,creator:p.features,studio:p.features,duck:p.features};
- return `<article class="card pl ${current?"cur":""} ${k==="studio"?"vip":""}"><div class="card-head"><h3>${p.n}</h3><span class="badge ${current?"online":(k==="creator"?"online":"neutral")}">${current?"Seu nível":(k==="creator"?"Mais escolhido":"Nível da conta")}</span></div><p>${expl}</p>${k!=="duck"?`<div class="price">${p.price?money(p.price):"Grátis"}<small>${p.price?" /mês":""}</small></div>`:""}<p class="m"><b>${fmtGB(p.webStorageMB)}</b> para arquivos de sites</p><ul class="feature-list">${bullets[k].map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="m">${p.apiRamMB?`Aplicações: ${fmtGB(p.apiStorageMB)} de espaço e ${fmtGB(p.apiRamMB)} de memória compartilhada.`:"Aplicações Node.js e APIs não incluídas neste nível."}</p>${planBtn(k,p,current)}</article>`;
+const cards=()=>Object.entries(PLANS).filter(([k])=>k!=="adm"||isAdmin()).map(([k,item])=>{
+ const current=k===planKey();
+ const expl={free:"Para publicar um site simples e começar sem custo.",starter:"Para sites pessoais, páginas de apresentação e projetos pequenos.",creator:"Para quem precisa de mais espaço para imagens, páginas e arquivos.",studio:"Para quem administra vários sites ou projetos maiores.",adm:"Acesso administrativo especial, reservado à equipe PatoHost."}[k];
+ const label=current?"Seu plano":k==="creator"?"Mais escolhido":k==="adm"?"Acesso restrito":"Plano de sites";
+ const action=k==="adm"?'<button class="btn soft" disabled>Concedido pela função ADM</button>':planBtn(k,item,current);
+ return `<article class="card pl ${current?"cur":""} ${k==="studio"?"vip":""}"><div class="card-head"><h3>${item.n}</h3><span class="badge ${current?"online":(k==="creator"?"online":"neutral")}">${label}</span></div><p>${expl}</p>${k!=="adm"?`<div class="price">${item.price?money(item.price):"Grátis"}<small>${item.price?" /mês":""}</small></div>`:""}<p class="m"><b>${k==="adm"?"Sem cota comercial*":fmtGB(item.webStorageMB)}</b> para arquivos de sites</p><ul class="feature-list">${item.features.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${k==="adm"?'<p class="m">*Não remove os limites físicos do aparelho, do Firebase ou dos provedores.</p>':""}${action}</article>`;
 }).join("");
 $("#hp").innerHTML=cards();
 
@@ -823,7 +853,7 @@ async function ensureUserProfileOnce(user){
  const data=snap.exists()?(snap.data()||{}):{};
  const email=emailKey(user.email||data.email);
  const name=(data.displayName||user.displayName||displayFromEmail(email)).trim().slice(0,60)||"Usuário";
- const legacyPlanMap={starter:"creator",pro:"studio"};
+ const legacyPlanMap={pro:"studio"};
  const normalizedPlan=legacyPlanMap[data.plan]||data.plan||defaultPlan;
  const profile={uid:user.uid,email:user.email||data.email||"",emailLower:email,displayName:name,emailVerified:!!user.emailVerified,plan:normalizedPlan,role:data.role||"user",created:data.created||Date.now(),provider:user.providerData?.[0]?.providerId||data.provider||"password"};
  if(!snap.exists())await setDoc(ref,profile);
@@ -989,70 +1019,35 @@ function draw(){
  $("#who").textContent=(me.displayName||me.email)+" · "+plan().n;
  $("#av").textContent=(me.displayName||me.email||"P").trim().charAt(0).toUpperCase();
  $("#tabadmin").hidden=!isAdmin();document.querySelectorAll(".admtab").forEach(b=>b.hidden=!isAdmin());
- const currentProject=SERVICE_TABS.includes(tab)&&cur?sites.find(x=>x.id===cur):null;
- const title=currentProject?(currentProject.name||"Projeto"):({hosting:"Sites",vps:"VPS Linux / Termux",node:"Node.js",apps:"Node.js",discord:"Bots Discord",whatsapp:"Bots WhatsApp",dev:"Área de devs",plans:"Planos e recursos",admin:"Configurações ADM",adm:"Central ADM"}[tab]||"Sites");
+ const currentProject=tab==="hosting"&&cur?sites.find(x=>x.id===cur):null;
+ const title=currentProject?(currentProject.name||"Site"):({hosting:"Sites",plans:"Planos e armazenamento",admin:"Configurações ADM",adm:"Central ADM"}[tab]||"Sites");
  const pageTitle=$("#pageTitle");if(pageTitle)pageTitle.textContent=title;
  const adminLabel=$(".side-title-admin");if(adminLabel)adminLabel.hidden=!isAdmin();
  document.querySelectorAll("#sidebar [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
- const renderers={hosting:()=>cur?vSrv():vHosting(),vps:()=>cur?vSrv():vVps(),node:()=>cur?vSrv():vNode(),apps:()=>cur?vSrv():vNode(),discord:()=>cur?vSrv():vDiscord(),whatsapp:()=>cur?vSrv():vWhatsApp(),dev:vDev,plans:vPlans,admin:isAdmin()?vAdmin:vHosting,adm:isAdmin()?vAdm:vHosting};
+ const renderers={hosting:()=>cur?vSrv():vHosting(),plans:vPlans,admin:isAdmin()?vAdmin:vHosting,adm:isAdmin()?vAdm:vHosting};
  if((tab==="admin"||tab==="adm")&&!isAdmin())go("hosting");
  $("#view").innerHTML=(renderers[tab]||renderers.hosting)();
  const canvas=$("#view .scene-canvas");if(canvas)mountScene(canvas,canvas.dataset.scene||tab);
 }
 const stat=s=>{
  const n=nodes[s.nodeId];
- if(isRun(s)){
-  const state=s.run?.state||"stopped";
-  if(state==="blocked"||s.status==="blocked")return["off","Precisa de atenção"];
-  if(state==="crashed")return["off","Falhou"];
-  if(state==="running")return["online","Em execução"];
-  if(state==="installing")return["neutral","Preparando dependências"];
-  if(state==="starting"||state==="restarting")return["neutral","Iniciando"];
-  return["neutral","Parado"];
- }
  if(s.status==="blocked"||s.syncError||s.resourceError)return["off","Falha na publicação"];
  if(!n||!online(n))return["off","Ponto offline"];
  if(n.tunnelReady===false)return["off","Túnel desconectado"];
- if(s.status==="online"&&Number(s.publishedRev)===Number(s.rev))return["online","Publicado"];
+ if(s.status==="online"&&Number(s.publishedRev)===Number(s.rev)&&Boolean(s.lastSyncAt||s.syncedAt))return["online","Publicado"];
  const age=Date.now()-Number(s.rev||s.created||Date.now());
- return age>120000?["off","Publicação sem confirmação"]:["neutral","Preparando"];
+ return age>120000?["off","Publicação sem confirmação"]:["neutral","Preparando publicação"];
 };
-const projectCards=(q,kind="all")=>{
+const projectCards=(q)=>{
  const term=String(q||"").trim().toLowerCase();
- const matches=s=>kind==="all"||(kind==="web"?(!s.type||s.type==="static"):kind==="node"?["node","api"].includes(s.type):s.type===kind);
- const found=sites.filter(s=>matches(s)&&(!term||[s.name,s.id,s.type,TL[s.type],s.owner].some(v=>String(v||"").toLowerCase().includes(term))));
- const createTypes={web:["static","Criar site"],node:["node","Criar aplicação Node.js"],discord:["discord","Criar bot Discord"],whatsapp:["whatsapp","Criar bot WhatsApp"],termux:["termux","Criar ambiente isolado"]};
- const choice=createTypes[kind]||createTypes.web;
- const gated=["node","discord","whatsapp","termux"].includes(kind)&&!(plan().apiRamMB>0&&plan().apiStorageMB>0);
- const createButton=gated?`<button class="btn" data-tab="plans">Ver planos e recursos</button>`:`<button class="btn p" data-act="quickcreate" data-type="${choice[0]}">${choice[1]}</button>`;
- return found.length?`<div class="card-grid">${found.map(s=>{const u=siteUrl(s),n=nodes[s.nodeId],[c,t]=stat(s),published=Number(s.publishedRev)===Number(s.rev)&&Boolean(s.lastSyncAt||s.syncedAt);return `<article class="card go" tabindex="0" data-act="srv" data-id="${esc(s.id)}"><div class="card-head"><h3>${esc(s.name)}</h3><span class="badge ${c}">${t}</span></div><p>${TL[s.type]||"Site"} · ${esc(s.id)}</p><span class="m">${fmtBytes(Number(s.storageBytes||0))} usados · ${n?esc(n.name):"Aguardando hospedagem"}</span><span class="m">${published?"Versão publicada":"Publicação pendente"} · ${(s.lastSyncAt||s.syncedAt)?"Atualizado "+ago(s.lastSyncAt||s.syncedAt):"Aguardando primeira sincronização"}</span>${s.syncError||s.resourceError?`<span class="m" style="color:var(--danger,#d66)">Detalhe: ${esc(s.syncError||s.resourceError)}</span>`:""}${u?`<span class="u">${esc(u)}</span>`:""}<span class="m">Abrir detalhes <b aria-hidden="true">↗</b></span></article>`}).join("")}</div>`:`<div class="empty-state"><div class="empty-icon">${svgi("search")}</div><h3>${term?"Nenhum serviço encontrado":({web:"Nenhum site ainda",node:"Nenhuma aplicação Node.js ainda",discord:"Nenhum bot Discord ainda",whatsapp:"Nenhum bot WhatsApp ainda",termux:"Nenhum ambiente Termux ainda"}[kind]||"Nenhum serviço ainda")}</h3><p>${term?"Tente outro nome ou endereço.":({web:"Crie seu primeiro site ou página.",node:"Crie um projeto Node.js independente dos sites.",discord:"Crie um bot Discord com discord.js.",whatsapp:"Crie um bot usando a API oficial do WhatsApp Business.",termux:"Crie uma área de arquivos separada na interface, sem terminal geral. Não é uma VM de segurança."}[kind]||"Crie seu primeiro serviço.")}</p>${createButton}</div>`;
-};
-const devProjectCards=q=>{
- const term=String(q||"").trim().toLowerCase();
- const found=sites.filter(s=>!term||[s.name,s.id,s.type,TL[s.type],s.owner].some(v=>String(v||"").toLowerCase().includes(term)));
- return found.length?`<div class="card-grid">${found.map(s=>{const [c,t]=stat(s);return `<article class="card"><div class="card-head"><h3>${esc(s.name)}</h3><span class="badge ${c}">${t}</span></div><p>${TL[s.type]||"Site"} · ${esc(s.id)}</p><span class="m">${fmtBytes(Number(s.storageBytes||0))} usados</span><div class="row"><button class="btn p" data-act="edit" data-id="${esc(s.id)}">Abrir editor</button><button class="btn soft" data-act="srv" data-id="${esc(s.id)}">Detalhes</button></div></article>`}).join("")}</div>`:`<div class="empty-state"><div class="empty-icon">${svgi("search")}</div><h3>${term?"Nenhum projeto encontrado":"Nenhum projeto ainda"}</h3><p>${term?"Tente outro nome, endereço ou tipo de projeto.":"Crie seu primeiro site ou aplicação para começar."}</p><button class="btn p" data-act="openproject">Criar projeto</button></div>`;
-};
-const vDev=()=>{
- const canApi=plan().apiRamMB>0&&plan().apiStorageMB>0;
- return `${sceneHeader("dev","DESENVOLVIMENTO","Área de desenvolvedores","Acesse ferramentas e projetos de desenvolvimento. Abra qualquer projeto para acessar arquivos, editor e console.","Ferramentas de criação")}
- <section class="dev-launcher">
-  <div class="dev-launcher-copy"><span class="section-eyebrow">COMECE UM PROJETO</span><h2>O que você quer criar?</h2><p>Escolha um tipo para começar com os arquivos básicos.</p></div>
-  <div class="dev-launcher-actions">
-   <button class="dev-create-btn" data-act="quickcreate" data-type="static"><span class="dev-create-icon">⌘</span><span><b>Site</b><small>HTML, CSS e JavaScript</small></span><i>＋</i></button>
-   <button class="dev-create-btn" data-act="quickcreate" data-type="api" ${canApi?"":"disabled"}><span class="dev-create-icon">{ }</span><span><b>API</b><small>${canApi?"Serviços e integrações":"Recurso não incluído no nível"}</small></span><i>＋</i></button>
-  </div>
- </section>
- <section class="project-workbench">
-  <div class="section-line"><div><span class="section-eyebrow">SEU TRABALHO</span><h2>Seus projetos</h2><p>Pesquise e abra o editor sem navegar por várias telas.</p></div><span class="project-count">${sites.length} ${sites.length===1?"projeto":"projetos"}</span></div>
-  <input id="devSearch" class="project-search" type="search" placeholder="Buscar por nome, endereço ou tipo..." autocomplete="off" spellcheck="false">
-  <div id="devProjectList" style="margin-top:14px">${devProjectCards("")}</div>
- </section>`;
+ const found=sites.filter(s=>(!s.type||s.type==="static")&&(!term||[s.name,s.id,s.owner].some(v=>String(v||"").toLowerCase().includes(term))));
+ return found.length?`<div class="card-grid">${found.map(s=>{const u=siteUrl(s),n=nodes[s.nodeId],[c,t]=stat(s),published=Number(s.publishedRev)===Number(s.rev)&&Boolean(s.lastSyncAt||s.syncedAt);return `<article class="card go" tabindex="0" data-act="srv" data-id="${esc(s.id)}"><div class="card-head"><h3>${esc(s.name)}</h3><span class="badge ${c}">${t}</span></div><p>Site estático · ${esc(s.id)}</p><span class="m">${fmtBytes(Number(s.storageBytes||0))} usados · ${n?esc(n.name):"Aguardando hospedagem"}</span><span class="m">${published?"Versão publicada":"Publicação pendente"} · ${(s.lastSyncAt||s.syncedAt)?"Atualizado "+ago(s.lastSyncAt||s.syncedAt):"Aguardando primeira sincronização"}</span>${s.syncError||s.resourceError?`<span class="m" style="color:var(--danger,#d66)">Detalhe: ${esc(s.syncError||s.resourceError)}</span>`:""}${u?`<span class="u">${esc(u)}</span>`:""}<span class="m">Abrir detalhes <b aria-hidden="true">↗</b></span></article>`}).join("")}</div>`:`<div class="empty-state"><div class="empty-icon">${svgi("search")}</div><h3>${term?"Nenhum site encontrado":"Nenhum site ainda"}</h3><p>${term?"Tente outro nome ou endereço.":"Crie seu primeiro site para começar."}</p><button class="btn p" data-act="openproject">Criar primeiro site</button></div>`;
 };
 const vHosting=()=>{
  const webProjects=sites.filter(s=>!s.type||s.type==="static"),usedWeb=accountBytes("web"),webQuota=quotaBytes("web");
  const webPct=webQuota?Math.min(100,usedWeb/webQuota*100):0;
- const published=webProjects.filter(s=>s.status==="online").length;
- return `${sceneHeader("hosting","HOSPEDAGEM DE SITES","Seus sites, em um só lugar.","Crie páginas, publique seus arquivos e acompanhe cada endereço. Esta área é separada das aplicações que ficam executando continuamente.","Sites e páginas")}
+ const published=webProjects.filter(s=>s.status==="online"&&Number(s.publishedRev)===Number(s.rev)&&Boolean(s.lastSyncAt||s.syncedAt)).length;
+ return `${sceneHeader("hosting","HOSPEDAGEM DE SITES","Seus sites, em um só lugar.","Crie páginas, envie seus arquivos, publique e acompanhe cada endereço. Esta plataforma está focada exclusivamente em sites estáticos.","Sites e páginas")}
  <div class="overview-strip">
   <div class="overview-stat"><span>Sites</span><strong>${webProjects.length}</strong><small>Na sua conta</small></div>
   <div class="overview-stat"><span>Publicados</span><strong>${published}</strong><small>Disponíveis na internet</small></div>
@@ -1060,105 +1055,37 @@ const vHosting=()=>{
  </div>
  <section class="usage-panel">
   <div class="usage-panel-heading"><div><span class="section-eyebrow">ARMAZENAMENTO DE SITES</span><h2>Espaço em uso</h2></div><button class="text-link" data-tab="plans">Ver recursos <span>↗</span></button></div>
-  <div class="usage-row"><div class="usage-row-head"><span><i class="usage-dot web-dot"></i>Arquivos dos seus sites</span><b>${fmtBytes(usedWeb)} <small>/ ${fmtGB(plan().webStorageMB)}</small></b></div><div class="meter"><i style="width:${webPct}%"></i></div><small class="m">No Pato Supremo não há cota por conta; o armazenamento físico do ponto e as cotas do Firebase continuam valendo.</small></div>
+  <div class="usage-row"><div class="usage-row-head"><span><i class="usage-dot web-dot"></i>Arquivos dos seus sites</span><b>${fmtBytes(usedWeb)} <small>/ ${fmtGB(plan().webStorageMB)}</small></b></div><div class="meter"><i style="width:${webPct}%"></i></div><small class="m">O plano ADM não possui cota comercial; a capacidade física e os limites do Firebase continuam valendo.</small></div>
  </section>
  <section class="project-workbench">
   <div class="section-line"><div><span class="section-eyebrow">SEUS SITES</span><h2>Sites e páginas</h2><p>Abra um site para editar arquivos ou atualizar a publicação.</p></div><button class="btn p" data-act="quickcreate" data-type="static">＋ Criar site</button></div>
   <input id="siteSearch" class="project-search" type="search" placeholder="Buscar site por nome ou endereço..." autocomplete="off" spellcheck="false">
-  <div id="projectList" style="margin-top:14px">${projectCards("","web")}</div>
- </section>`;
-};
-const vNode=()=>{
- const list=sites.filter(s=>["node","api"].includes(s.type)),running=list.filter(s=>s.run?.state==="running").length,can=plan().apiRamMB>0&&plan().apiStorageMB>0;
- return `${sceneHeader("apps","APLICAÇÕES","Node.js","Projetos Node.js e APIs ficam separados dos sites estáticos. Cada aplicação tem arquivos, dependências, console e estado próprios.","Runtime Node.js")}
- <div class="overview-strip"><div class="overview-stat"><span>Aplicações</span><strong>${list.length}</strong><small>Nesta conta</small></div><div class="overview-stat"><span>Em execução</span><strong>${running}</strong><small>Processos ativos</small></div><div class="overview-stat"><span>Com falha ou bloqueio</span><strong>${list.filter(s=>["crashed","blocked"].includes(s.run?.state)||s.status==="blocked").length}</strong><small>Precisam de atenção</small></div></div>
- <section class="project-workbench"><div class="section-line"><div><span class="section-eyebrow">SEUS PROJETOS NODE.JS</span><h2>Aplicações Node.js</h2><p>Sites não podem ser criados nesta aba e aplicações não aparecem na aba Sites.</p></div><button class="btn p" data-act="quickcreate" data-type="node" ${can?"":"disabled"}>＋ Nova aplicação</button></div>
- ${!can?`<div class="panel-help">Seu nível atual não inclui processos contínuos. Consulte <button class="text-link" data-tab="plans">Planos e recursos</button>.</div>`:""}
- <input id="nodeSearch" class="project-search" type="search" placeholder="Buscar aplicação Node.js..." autocomplete="off"><div id="nodeProjectList" style="margin-top:14px">${projectCards("","node")}</div></section>`;
-};
-const vDiscord=()=>{
- const list=sites.filter(s=>s.type==="discord"),running=list.filter(s=>s.run?.state==="running").length,can=plan().apiRamMB>0&&plan().apiStorageMB>0;
- return `${sceneHeader("discord","AUTOMAÇÃO","Bots Discord","Crie bots independentes com discord.js. As dependências são instaladas pelo agente e cada bot tem seu próprio processo e console.","Bots Discord")}
- <div class="overview-strip"><div class="overview-stat"><span>Bots</span><strong>${list.length}</strong><small>Na sua conta</small></div><div class="overview-stat"><span>Conectados</span><strong>${running}</strong><small>Gateway Discord</small></div><div class="overview-stat"><span>Com atenção</span><strong>${list.filter(s=>s.run?.state==="blocked"||s.run?.state==="crashed").length}</strong><small>Token ou processo</small></div></div>
- <section class="project-workbench"><div class="section-line"><div><span class="section-eyebrow">SEUS BOTS</span><h2>Bots Discord</h2><p>Cada bot é independente dos seus sites e aplicações Node.js.</p></div><button class="btn p" data-act="quickcreate" data-type="discord" ${can?"":"disabled"}>＋ Criar bot</button></div><div class="panel-help">O template usa discord.js e comandos /ping e /help. Depois de criar, configure o token local em .env no Termux. O segredo não é enviado ao GitHub nem ao Firestore.</div><input id="discordSearch" class="project-search" type="search" placeholder="Buscar bot Discord..." autocomplete="off"><div id="discordProjectList" style="margin-top:14px">${projectCards("","discord")}</div></section>`;
-};
-const vWhatsApp=()=>{
- const list=sites.filter(s=>s.type==="whatsapp"),running=list.filter(s=>s.run?.state==="running").length,can=plan().apiRamMB>0&&plan().apiStorageMB>0;
- return `${sceneHeader("whatsapp","AUTOMAÇÃO","Bots WhatsApp","Bots baseados na WhatsApp Business Cloud API oficial, com webhook verificado e resposta automática de exemplo.","WhatsApp Business")}
- <div class="overview-strip"><div class="overview-stat"><span>Bots</span><strong>${list.length}</strong><small>Na sua conta</small></div><div class="overview-stat"><span>Webhook ativo</span><strong>${running}</strong><small>Processos conectados</small></div><div class="overview-stat"><span>Com atenção</span><strong>${list.filter(s=>s.run?.state==="blocked"||s.run?.state==="crashed").length}</strong><small>Credenciais ou processo</small></div></div>
- <section class="project-workbench"><div class="section-line"><div><span class="section-eyebrow">SEUS BOTS</span><h2>Bots WhatsApp</h2><p>Área separada de Sites, Node.js e Discord.</p></div><button class="btn p" data-act="quickcreate" data-type="whatsapp" ${can?"":"disabled"}>＋ Criar bot</button></div><div class="panel-help">Usa a API oficial da Meta (Graph API v27.0). Requer configuração de app, webhook e credenciais comerciais; configure os segredos somente no arquivo .env local.</div><input id="whatsappSearch" class="project-search" type="search" placeholder="Buscar bot WhatsApp..." autocomplete="off"><div id="whatsappProjectList" style="margin-top:14px">${projectCards("","whatsapp")}</div></section>`;
-};
-const vVps=()=>{
- const list=sites.filter(s=>s.type==="termux"),onlineCount=list.filter(s=>s.status==="online").length,can=plan().apiRamMB>0&&plan().apiStorageMB>0;
- return `${sceneHeader("vps","AMBIENTE ISOLADO","VPS Linux / Termux","Gerencie uma área de arquivos separada da interface da PatoHost. O editor só mostra o workspace deste projeto e não oferece um terminal geral nem acesso por interface ao restante do aparelho.","Termux isolado")}
- <div class="overview-strip"><div class="overview-stat"><span>Ambientes</span><strong>${list.length}</strong><small>Criados nesta conta</small></div><div class="overview-stat"><span>Sincronizados</span><strong>${onlineCount}</strong><small>Pastas atualizadas no host</small></div><div class="overview-stat"><span>Armazenamento</span><strong>${fmtBytes(list.reduce((n,s)=>n+Number(s.storageBytes||0),0))}</strong><small>Somente arquivos do workspace</small></div></div>
- <section class="project-workbench"><div class="section-line"><div><span class="section-eyebrow">AMBIENTES PARTICULARES</span><h2>Áreas Linux / Termux</h2><p>Pastas independentes, editor e publicação de arquivos.</p></div><button class="btn p" data-act="quickcreate" data-type="termux" ${can?"":"disabled"}>＋ Criar ambiente</button></div>
- <div class="panel-help"><b>Limite técnico:</b> isto é um workspace de arquivos, não uma VPS/VM nem um terminal Linux. O painel só expõe a pasta deste projeto. Atenção: processos Node.js/Bots executam sob o mesmo usuário Android do Termux; por isso, não execute código enviado por desconhecidos neste aparelho. Para hospedagem multiusuário de código arbitrário, use um servidor com isolamento real por container/usuário.</div>
- <input id="termuxSearch" class="project-search" type="search" placeholder="Buscar ambiente..." autocomplete="off"><div id="termuxProjectList" style="margin-top:14px">${projectCards("","termux")}</div></section>`;
-};
-
-const vApps=()=>{
- const appProjects=sites.filter(isRun),used=accountBytes("api"),quota=quotaBytes("api"),pct=quota?Math.min(100,used/quota*100):0;
- const running=appProjects.filter(s=>s.run?.state==="running").length,canApi=plan().apiRamMB>0&&plan().apiStorageMB>0;
- return `${sceneHeader("apps","HOSPEDAGEM DE APLICAÇÕES","Node.js e APIs.","Aqui ficam os projetos que precisam continuar executando, como aplicações web, APIs e serviços de dados. Sites comuns ficam na área Sites.","Aplicações")}
- <div class="overview-strip">
-  <div class="overview-stat"><span>Aplicações</span><strong>${appProjects.length}</strong><small>Na sua conta</small></div>
-  <div class="overview-stat"><span>Em execução</span><strong>${running}</strong><small>Processos ativos</small></div>
-  <div class="overview-stat"><span>Espaço usado</span><strong>${fmtBytes(used)}</strong><small>De ${fmtGB(plan().apiStorageMB)}</small></div>
- </div>
- <section class="usage-panel">
-  <div class="usage-panel-heading"><div><span class="section-eyebrow">RECURSOS DE APLICAÇÕES</span><h2>Espaço reservado</h2></div><button class="text-link" data-tab="plans">Ver recursos <span>↗</span></button></div>
-  <div class="usage-row"><div class="usage-row-head"><span><i class="usage-dot app-dot"></i>Arquivos de Node.js e APIs</span><b>${fmtBytes(used)} <small>/ ${fmtGB(plan().apiStorageMB)}</small></b></div><div class="meter"><i style="width:${pct}%"></i></div></div>
-  <p class="m" style="margin-top:9px">Memória disponível na conta: ${fmtGB(plan().apiRamMB)} compartilhados entre os processos ativos.</p>
- </section>
- <section class="project-workbench">
-  <div class="section-line"><div><span class="section-eyebrow">SEUS PROGRAMAS</span><h2>Node.js e APIs</h2><p>Inicie, pare, reinicie e acompanhe o console de cada projeto.</p></div></div>
-  <div class="dev-launcher-actions apps-create-actions">
-   <button class="dev-create-btn" data-act="quickcreate" data-type="node" ${canApi?"":"disabled"}><span class="dev-create-icon">JS</span><span><b>Aplicação Node.js</b><small>${canApi?"Programa em execução contínua":"Requer um nível com aplicações"}</small></span><i>＋</i></button>
-   <button class="dev-create-btn" data-act="quickcreate" data-type="node" ${canApi?"":"disabled"}><span class="dev-create-icon">JS</span><span><b>Node.js</b><small>${canApi?"Integrações e serviços":"Requer um nível com aplicações"}</small></span><i>＋</i></button>
-  </div>
-  ${!canApi?`<div class="panel-help" style="margin-top:13px">Seu nível atual permite hospedar sites, mas não inclui processos contínuos. Consulte <button class="text-link" data-tab="plans">Planos e recursos</button> para comparar os recursos disponíveis.</div>`:""}
-  <input id="appsSearch" class="project-search" type="search" placeholder="Buscar aplicação ou API..." autocomplete="off" spellcheck="false" style="margin-top:18px">
-  <div id="appsProjectList" style="margin-top:14px">${projectCards("","api")}</div>
+  <div id="projectList" style="margin-top:14px">${projectCards("")}</div>
  </section>`;
 };
 const vSrv=()=>{
- const s=sites.find(x=>x.id===cur);if(!s){cur=null;return ({hosting:vHosting,vps:vVps,node:vNode,apps:vNode,discord:vDiscord,whatsapp:vWhatsApp}[tab]||vHosting)()}
- const n=nodes[s.nodeId],u=siteUrl(s),[c,t]=stat(s),L=logs[s.id]||[[s.created,"Projeto criado"]];
- const backTab=serviceTabFor(s),backLabel=({hosting:"Sites",vps:"VPS Linux / Termux",node:"Node.js",discord:"Bots Discord",whatsapp:"Bots WhatsApp"}[backTab]||"Serviços");
- return `<button class="btn soft" data-act="back" data-tab-back="${backTab}">← Voltar para ${backLabel}</button>
- <div class="hd ${c==="online"?"on":c}"><span class="big-dot"></span><div style="flex:1;min-width:160px"><h2>${esc(s.name)}</h2><span class="m">${t}${u?" · "+esc(u):""}</span></div>
-  <div class="row">${u?`<a class="btn p" href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none">Abrir projeto ↗</a>`:""}<button class="btn" data-act="rs" data-id="${esc(s.id)}">${isRun(s)?(s.type==="discord"||s.type==="whatsapp"?"Reiniciar bot":"Reiniciar aplicação"):"Atualizar publicação"}</button></div></div>
- <div class="card-grid">
-  <div class="card"><span class="m">Ponto de hospedagem</span><b><i class="dot ${n&&online(n)?"on":""}"></i>${n?esc(n.name):"Aguardando conexão"}</b></div>
-  <div class="card"><span class="m">Endereço do projeto</span><b style="overflow-wrap:anywhere">${u?esc(u):"Ainda não disponível"}</b>${u?`<button class="btn soft" data-act="copy" data-v="${esc(u)}">Copiar endereço</button>`:`<span class="m">O link será liberado quando a revisão estiver publicada e o túnel estiver conectado.</span>`}</div>
-  <div class="card"><span class="m">Última alteração</span><b>${ago(s.rev)}</b><span class="m">Criado ${ago(s.created)}</span></div>
-  <div class="card"><span class="m">Publicação no host</span><b>${Number(s.publishedRev)===Number(s.rev)&&s.lastSyncAt?"Atualizado":"Aguardando atualização"}</b><span class="m">${s.lastSyncAt?"Última sincronização "+ago(s.lastSyncAt):"Ainda não sincronizado"}</span>${s.syncError||s.resourceError?`<span class="m" style="color:var(--danger,#d66)">Último erro: ${esc(s.syncError||s.resourceError)}</span>`:""}<span class="m">Revisão ${esc(String(s.publishedRev??"—"))} / ${esc(String(s.rev??"—"))}</span></div>
- </div>
- ${s.type==="termux"?`<div class="panel-help"><b>Workspace isolado:</b> arquivos em TermuxWorkspaces/${esc(s.id)}. Não há terminal irrestrito e nenhuma pasta pessoal do aparelho é montada.</div>`:""}
- ${s.type==="discord"?`<div class="panel-help"><b>Configuração local:</b> crie o arquivo .env dentro da pasta DiscordBots/${esc(s.id)} com DISCORD_TOKEN e DISCORD_CLIENT_ID. Depois reinicie o bot. Nunca envie o token pelo editor ou GitHub.</div>`:""}
- ${s.type==="whatsapp"?`<div class="panel-help"><b>Configuração local:</b> crie .env dentro de WhatsAppBots/${esc(s.id)} com WHATSAPP_TOKEN, PHONE_NUMBER_ID, VERIFY_TOKEN e WHATSAPP_APP_SECRET. Configure o webhook em ${esc(u?u+"/webhook":"URL do projeto + /webhook")}. Nunca envie segredos pelo editor ou GitHub.</div>`:""}
- <div class="section-line"><div><h2>Arquivos do projeto</h2><p>Edite os arquivos e publique as alterações.</p></div><button class="btn p" data-act="edit" data-id="${esc(s.id)}">Abrir editor</button></div>
- ${isRun(s)?`<div class="card" style="margin-bottom:16px"><div class="card-head"><h3>Aplicação em execução</h3><span class="badge ${s.run?.state==="running"?"online":s.run?.state==="crashed"||s.run?.state==="blocked"?"off":"neutral"}">${RS[s.run?.state]||"Aguardando"}</span></div>${s.run?.msg?`<span class="m">${esc(s.run.msg)}</span>`:""}<div class="row"><button class="btn p" data-act="cmd" data-a="start" data-id="${esc(s.id)}">Iniciar</button><button class="btn" data-act="cmd" data-a="stop" data-id="${esc(s.id)}">Parar</button></div><details class="advanced-box"><summary>Ajustes avançados (opcional)</summary><p class="m">Informe somente um arquivo JavaScript dentro do projeto. Formato aceito: node index.js ou node src/app.mjs. Comandos de terminal não são executados.</p><div class="row"><input id="stc" value="${esc(s.start||"node index.js")}" placeholder="node index.js" autocapitalize="none"><button class="btn" data-act="stc" data-id="${esc(s.id)}">Salvar</button></div></details><span class="m">A inicialização aceita somente um arquivo Node.js do projeto (sem comandos de shell). Ainda assim, código executado no Termux compartilha o usuário do aplicativo; execute apenas código confiável neste aparelho.</span></div>`:""}
- <div class="section-line"><div><h2>Console e atividade</h2><p>Mensagens, avisos e erros recentes deste projeto.</p></div>${isRun(s)?`<div class="row"><button class="btn soft" data-act="copylog" data-id="${esc(s.id)}">Copiar console</button><button class="btn soft" data-act="downloadlog" data-id="${esc(s.id)}">Baixar .txt</button></div>`:""}</div>
- <div class="con">${isRun(s)?`<pre id="projectConsole" style="white-space:pre-wrap;font:inherit">${esc(s.logTail||"Nenhuma mensagem ainda.")}</pre>`:L.map(l=>`<div><b>${hm(l[0])}</b> ${esc(l[1])}</div>`).join("")}</div>
- <div class="section-line"><div><h3>Remover projeto</h3><p>Esta ação apaga o projeto e seus arquivos.</p></div><button class="btn d" data-act="del" data-id="${esc(s.id)}">Excluir projeto</button></div>`;
+ const s=sites.find(x=>x.id===cur);if(!s){cur=null;return vHosting()}
+ const n=nodes[s.nodeId],u=siteUrl(s),[c,t]=stat(s),L=logs[s.id]||[[s.created,"Site criado"]];
+ return `<button class="btn soft" data-act="back" data-tab-back="hosting">← Voltar para Sites</button>
+ <div class="hd ${c==="online"?"on":c}"><span class="big-dot"></span><div style="flex:1;min-width:160px"><h2>${esc(s.name)}</h2><span class="m">${t}${u?" · "+esc(u):""}</span></div><div class="row">${u?`<a class="btn p" href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Abrir site ↗</a>`:""}<button class="btn" data-act="rs" data-id="${esc(s.id)}">Atualizar publicação</button></div></div>
+ <div class="card-grid"><div class="card"><span class="m">Ponto de hospedagem</span><b><i class="dot ${n&&online(n)?"on":""}"></i>${n?esc(n.name):"Aguardando conexão"}</b></div><div class="card"><span class="m">Endereço do site</span><b style="overflow-wrap:anywhere">${u?esc(u):"Ainda não disponível"}</b>${u?`<button class="btn soft" data-act="copy" data-v="${esc(u)}">Copiar endereço</button>`:`<span class="m">O link será liberado após sincronização e conexão do host.</span>`}</div><div class="card"><span class="m">Última alteração</span><b>${ago(s.rev)}</b><span class="m">Criado ${ago(s.created)}</span></div><div class="card"><span class="m">Publicação</span><b>${Number(s.publishedRev)===Number(s.rev)&&s.lastSyncAt?"Atualizado":"Aguardando atualização"}</b><span class="m">${s.lastSyncAt?"Última sincronização "+ago(s.lastSyncAt):"Ainda não sincronizado"}</span>${s.syncError||s.resourceError?`<span class="m" style="color:var(--danger,#d66)">Último erro: ${esc(s.syncError||s.resourceError)}</span>`:""}<span class="m">Revisão ${esc(String(s.publishedRev??"—"))} / ${esc(String(s.rev??"—"))}</span></div></div>
+ <div class="section-line"><div><h2>Arquivos do site</h2><p>Edite os arquivos e publique as alterações.</p></div><button class="btn p" data-act="edit" data-id="${esc(s.id)}">Abrir editor</button></div>
+ <div class="section-line"><div><h3>Atividade recente</h3><p>Mensagens, avisos e alterações deste site.</p></div></div><div class="con">${L.map(l=>`<div><b>${hm(l[0])}</b> ${esc(l[1])}</div>`).join("")}</div>
+ <div class="section-line"><div><h3>Remover site</h3><p>Esta ação apaga o site e seus arquivos associados.</p></div><button class="btn d" data-act="del" data-id="${esc(s.id)}">Excluir site</button></div>`;
 };
 const vPlans=()=>{
- const p=plan(),canApi=p.apiRamMB>0;
- const usedWeb=accountBytes("web"),usedApi=accountBytes("api");
- return `${sceneHeader("plans","Recursos da conta","O que sua conta pode fazer.","Os níveis liberam espaço e recursos diferentes. Eles não são cobrados por site e não aumentam a quantidade de projetos permitidos.",`Seu nível atual: ${p.n}`)}
- <div class="card emphasis"><div class="card-head"><h3>Seu nível: ${esc(p.n)}</h3><span class="badge online">Ativo</span></div><p>Escolha um nível para liberar mais espaço e recursos. Você não paga por projeto: o espaço é compartilhado entre tudo o que criar. A cobrança é mensal no cartão, pelo Mercado Pago, e você cancela quando quiser (o mês pago continua valendo).</p><div class="panel-help">O Pato Supremo não aplica cotas por conta. *A disponibilidade continua limitada ao espaço físico do nó, à memória do aparelho e às cotas/billing do Firebase e da rede.</div><div class="card-grid" style="margin-bottom:0"><div class="stat-card"><span>Espaço para sites</span><strong>${fmtGB(p.webStorageMB)}</strong><small>Arquivos, imagens e páginas</small></div><div class="stat-card"><span>Espaço para aplicações</span><strong>${fmtGB(p.apiStorageMB)}</strong><small>${canApi?"Separado dos seus sites":"Não incluído neste nível"}</small></div><div class="stat-card"><span>Memória para programas</span><strong>${fmtGB(p.apiRamMB)}</strong><small>${canApi?"Dividida entre aplicações ativas":"Não incluída neste nível"}</small></div></div></div>
- <div class="section-line"><div><h2>Conheça os níveis</h2><p>Assinaturas mensais. Troque de nível ou cancele a qualquer momento.</p></div></div>
- <div class="card-grid">${cards()}</div>
- <div class="section-line"><div><h2>Seu espaço em uso</h2><p>O espaço total é compartilhado entre os projetos de cada serviço.</p></div></div>
- <div class="card-grid"><article class="card"><div class="card-head"><h3>Arquivos de sites</h3><b>${fmtBytes(usedWeb)} / ${fmtGB(p.webStorageMB)}</b></div><div class="meter"><i style="width:${p.webStorageMB?Math.min(100,usedWeb/(p.webStorageMB*1048576)*100):0}%"></i></div><p>Fotos, páginas, estilos, scripts e demais arquivos enviados aos seus sites.</p></article><article class="card"><div class="card-head"><h3>Aplicações</h3><b>${fmtBytes(usedApi)} / ${fmtGB(p.apiStorageMB)}</b></div><div class="meter"><i style="width:${p.apiStorageMB?Math.min(100,usedApi/(p.apiStorageMB*1048576)*100):0}%"></i></div><p>Arquivos usados por aplicações e APIs que ficam funcionando continuamente.</p></article></div>`;
+ const current=plan(),used=accountBytes("web"),quota=quotaBytes("web"),pct=Number.isFinite(quota)&&quota>0?Math.min(100,used/quota*100):0;
+ return `${sceneHeader("plans","PLANOS DE HOSPEDAGEM","Escolha o espaço para seus sites.","Todos os planos são dedicados exclusivamente à hospedagem de sites estáticos.",`Plano atual: ${current.n}`)}
+ <div class="card emphasis"><div class="card-head"><h3>Seu plano: ${esc(current.n)}</h3><span class="badge online">${isAdmin()?"Equipe":"Ativo"}</span></div><p>O espaço contratado é compartilhado entre todos os seus sites. Não cobramos por quantidade de sites; cada projeto continua sujeito aos limites técnicos e às regras de uso.</p><div class="panel-help">O plano ADM não é vendido: é concedido apenas pela função administrativa. Mesmo sem cota comercial, o armazenamento continua sujeito à capacidade do aparelho, às cotas e ao faturamento do Firebase e às regras dos provedores.</div><div class="usage-row"><div class="usage-row-head"><span>Armazenamento utilizado</span><b>${fmtBytes(used)} / ${isAdmin()?"Sem cota comercial*":fmtGB(current.webStorageMB)}</b></div><div class="meter"><i style="width:${pct}%"></i></div></div></div>
+ <div class="section-line"><div><h2>Planos disponíveis</h2><p>Recursos exclusivamente para sites e arquivos estáticos.</p></div></div>
+ <div class="panel-help">As capacidades exibidas são cotas comerciais por conta. A capacidade efetiva depende do armazenamento disponível e do plano de faturamento/cotas do Firebase e dos provedores; a PatoHost não promete espaço físico ilimitado.</div><div class="card-grid">${cards()}</div>`;
 };
 const PIX_PERIODOS={1:1,3:2.85,12:10};
 function openSubPanel(kind,key){
  if(kind!=="plan"||!me?.uid)throw new Error("Entre na conta para escolher um nível.");
  const item=PLANS[key];if(!item)throw new Error("Plano inválido.");
- const nome=item.n,desc="Libera "+fmtGB(item.webStorageMB)+" para sites"+(item.apiRamMB?", "+fmtGB(item.apiStorageMB)+" para aplicações e APIs":"")+".";
+ if(key==="adm"||isAdmin())throw new Error("O plano ADM é reservado à equipe e não pode ser comprado.");
+ const nome=item.n,desc="Libera "+fmtGB(item.webStorageMB)+" para arquivos dos seus sites.";
  const r2=v=>Math.round(v*100)/100;
  const meses=`<div class="panel-field" id="mesesBox" hidden><label for="payMeses">Quanto tempo no Pix</label><select id="payMeses"><option value="1">1 mês · ${money(r2(item.price))}</option><option value="3">3 meses · ${money(r2(item.price*PIX_PERIODOS[3]))} (5% de desconto)</option><option value="12">12 meses · ${money(r2(item.price*PIX_PERIODOS[12]))} (2 meses grátis)</option></select></div>`;
  openPanel("Pagamento","Escolha como pagar",`<div class="card wallet-card"><span class="m">VOCÊ ESCOLHEU</span><h3>${esc(nome)}</h3><div class="price">${money(item.price)}<small> /mês</small></div><p>${esc(desc)}</p></div><div class="panel-field"><label for="payMethod">Forma de pagamento</label><select id="payMethod"><option value="card">Cartão · renova sozinho todo mês</option><option value="pix">Pix · pagamento único, sem renovação</option></select></div>${meses}<div class="panel-field"><label for="payMail">E-mail da sua conta Mercado Pago</label><input id="payMail" type="email" value="${esc(me.email||"")}" autocapitalize="none"></div><div class="panel-help" id="methodHelp">Você será levado ao Mercado Pago para cadastrar o cartão. A cobrança se repete todo mês e pode ser cancelada aqui no painel. O benefício é liberado automaticamente quando o pagamento for aprovado.</div>`,`<button class="btn soft" data-act="panelclose">Voltar</button><button class="btn p" data-act="subgo" data-kind="plan" data-k="${key}">Continuar</button>`);
@@ -1243,7 +1170,7 @@ function clearPaymentIntentId(slot){
 }
 async function startSub(kind,key){
  if(kind!=="plan")throw new Error("Tipo de assinatura inválido.");
- if(!PLANS[key])throw new Error("Plano inválido.");
+ if(!PLANS[key]||key==="adm"||isAdmin())throw new Error("Plano inválido ou reservado à administração.");
  if(($("#payMethod")?.value||"card")==="pix")return startPix(kind,key);
  const payerEmail=($("#payMail")?.value||me.email||"").trim();
  panelNote("Abrindo o Mercado Pago…");
@@ -1309,16 +1236,16 @@ async function syncSubs(force){
 }
 async function setUserPlanWithBonus(uid,newPlan){
  if(!isAdmin())throw new Error("Somente a administração pode alterar níveis.");
- if(!["free","creator","studio"].includes(newPlan))throw new Error("Nível inválido.");
- await updateDoc(doc(db,"users",uid),{plan:newPlan,planUpdatedAt:Date.now()});
- toast("Nível de recursos atualizado.");
+ if(!["free","starter","creator","studio"].includes(newPlan))throw new Error("Nível inválido.");
+ await payCall("/admin/plan",{uid,plan:newPlan});
+ toast("Nível de hospedagem atualizado pelo servidor.");
 }
 
-const vAdmin=()=>`${sceneHeader("admin","Administração","Controle do PatoHost.","Acompanhe os pontos de hospedagem, confirme créditos e ajuste o nível das contas autorizadas.","Área restrita")}
+const vAdmin=()=>`${sceneHeader("admin","Administração","Controle do PatoHost.","Acompanhe os sites, contas, arrecadação e os pontos de hospedagem.","Área restrita")}
  <div class="section-line"><div><h2>Pontos de hospedagem</h2><p>Informações enviadas pelos ambientes de hospedagem conectados.</p></div></div>
  <div class="card-grid">${Object.values(nodes).map(n=>`<article class="card"><div class="card-head"><h3><i class="dot ${online(n)?"on":""}"></i>${esc(n.name)}</h3><span class="badge ${online(n)?"online":"off"}">${online(n)?"Conectado":"Offline"}</span></div><p>${n.sitesCount||0} projetos acompanhados</p><p class="m">Memória disponível: ${n.ramFreeMB||0} MB · Espaço livre: ${(Number(n.diskFreeMB||0)/1024).toFixed(1)} GB</p></article>`).join("")||'<div class="empty-state"><h3>Nenhum ponto conectado.</h3><p>Quando um ambiente autorizado se conectar, ele aparecerá aqui.</p></div>'}</div>
  <div class="section-line"><div><h2>Contas e níveis</h2><p>Os níveis são atribuídos pela administração.</p></div></div>
- <div class="card">${users.map(u=>`<div class="request-item"><span><b>${esc(u.email||u.id)}</b><br><small class="m">${esc(u.displayName||"")}</small></span><select data-u="${esc(u.uid||u.id)}">${Object.entries(PLANS).filter(([k])=>k!=="duck").map(([k,p])=>`<option value="${k}" ${k===(u.plan||"free")?"selected":""}>${p.n}</option>`).join("")}</select></div>`).join("")||'<p class="m">Nenhuma conta encontrada.</p>'}</div>`;
+ <div class="card">${users.map(u=>`<div class="request-item"><span><b>${esc(u.email||u.id)}</b><br><small class="m">${esc(u.displayName||"")}</small></span><select data-u="${esc(u.uid||u.id)}">${Object.entries(PLANS).filter(([k])=>k!=="adm").map(([k,p])=>`<option value="${k}" ${k===planKeyFor(u.plan)?"selected":""}>${p.n}</option>`).join("")}</select></div>`).join("")||'<p class="m">Nenhuma conta encontrada.</p>'}</div>`;
 
 /* ---------- Central ADM (aba separada, somente leitura + ações já existentes) ---------- */
 let admSec="resumo",admQ="";
@@ -1331,7 +1258,7 @@ const admSiteRow=s=>{const u=safeUrl(siteUrl(s)),n=nodes[s.nodeId],[c,t]=stat(s)
  <div class="adm-meta"><span>Endereço: <b>${esc(s.id)}</b></span><span>Tipo: <b>${esc(TL[s.type]||TL.static)}</b></span>${run?`<span>Execução: <b>${esc(run)}</b></span>`:""}<span>Dono: <b>${esc(s.owner||"—")}</b></span><span>Ponto: <b>${esc(n?.name||s.nodeId||"—")}</b></span><span>Espaço: <b>${fmtBytes(Number(s.storageBytes||0))}</b></span><span>Criado: <b>${dt(s.created)}</b></span></div>
  ${u?`<a class="u" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a><div class="row">${pingBadge("s:"+s.id)}<button class="btn soft" data-act="admping1" data-k="${esc("s:"+s.id)}">Testar ping</button><button class="btn soft" data-act="copy" data-v="${esc(u)}">Copiar link</button><a class="btn soft" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Abrir site ↗</a></div>`:'<p class="m">Sem link: o ponto de hospedagem não tem domínio nem túnel ativo.</p>'}</article>`};
 const admUserRow=u=>{const k=ownerKey(u),cnt=allSites.filter(s=>s.owner===k).length,adm=u.role==="admin";
- return `<div class="request-item adm-user"><span><b>${esc(u.displayName||u.email||u.id)}</b>${adm?' <span class="badge online">ADM</span>':""}<br><small class="m">${esc(u.email||"")} · ${cnt} site(s) · Entrou: ${dt(u.createdAt)}</small></span>${adm?'<span class="badge neutral">Pato Supremo</span>':`<select data-u="${esc(u.uid||u.id)}" aria-label="Nível da conta">${Object.entries(PLANS).filter(([k2])=>k2!=="duck").map(([k2,p])=>`<option value="${k2}" ${k2===(u.plan||"free")?"selected":""}>${p.n}</option>`).join("")}</select>`}</div>`};
+ return `<div class="request-item adm-user"><span><b>${esc(u.displayName||u.email||u.id)}</b>${adm?' <span class="badge online">ADM</span>':""}<br><small class="m">${esc(u.email||"")} · ${cnt} site(s) · Entrou: ${dt(u.createdAt)}</small></span>${adm?'<span class="badge neutral">Plano ADM</span>':`<select data-u="${esc(u.uid||u.id)}" aria-label="Nível da conta">${Object.entries(PLANS).filter(([k2])=>k2!=="adm").map(([k2,p])=>`<option value="${k2}" ${k2===planKeyFor(u.plan)?"selected":""}>${p.n}</option>`).join("")}</select>`}</div>`};
 const admReqRow=r=>{const pend=r.status!=="approved",info=`Pedido de nível: ${esc(PLANS[r.plan]?.n||r.plan||"—")}`;
  const btn=!pend?'<span class="badge online">Aprovado</span>':r.plan?`<button class="btn p" data-act="ok" data-id="${esc(r.id)}">Aprovar nível</button>`:'<span class="badge">Pendente</span>';
  return `<div class="request-item"><span><b>${esc(r.email||"Conta")}</b> <span class="badge ${pend?"":"online"}">Plano</span><br><small class="m">${info} · ${dt(r.at)}</small></span>${btn}</div>`};
@@ -1392,65 +1319,20 @@ const vAdm=()=>{const N=Object.keys(nodes).length,P=reqs.filter(r=>r.status!=="a
  <div id="admbody">${admBody()}</div>`};
 
 function openProjectPanel(){
- const labels={static:["Hospedagem de sites","Criar site ou página","HTML, CSS e JavaScript"],node:["Node.js","Criar aplicação Node.js","Aplicação Node.js com processo separado"],api:["Node.js","Criar API","API / serviço web"],discord:["Bots Discord","Criar bot Discord","Bot discord.js com comandos /ping e /help"],whatsapp:["Bots WhatsApp","Criar bot WhatsApp","Webhook oficial WhatsApp Business Cloud API"],termux:["VPS Linux / Termux","Criar ambiente isolado","Workspace de arquivos Termux isolado, sem terminal geral"]};
- const [section,heading,desc]=labels[nt]||labels.static;
- const needsRuntime=nt!=="static";
- if(needsRuntime&&(!plan().apiRamMB||!plan().apiStorageMB))return toast("Seu nível atual não inclui ambientes e processos contínuos.");
- openPanel(section,heading,`<div class="panel-field"><label for="nty">Serviço</label><input id="nty" value="${esc(desc)}" readonly></div><div class="panel-field"><label for="nn">Nome</label><input id="nn" maxlength="60" placeholder="Ex.: ${esc(heading)}"></div><div class="panel-field"><label for="ns">Identificador</label><input id="ns" maxlength="30" placeholder="meu-projeto" autocapitalize="none"></div><div class="panel-help">Este item será criado somente na aba ${esc(section)} e terá diretório, arquivos, processo e indicadores próprios. Não será criado como site.</div>`,`<button class="btn soft" data-act="panelclose">Cancelar</button><button class="btn p" data-act="create">Criar ${nt==="static"?"site":nt==="termux"?"ambiente":"serviço"}</button>`);
+ nt="static";
+ openPanel("Hospedagem de sites","Criar site ou página",`<div class="panel-field"><label for="nty">Serviço</label><input id="nty" value="Hospedagem de site estático" readonly></div><div class="panel-field"><label for="nn">Nome do site</label><input id="nn" maxlength="60" placeholder="Ex.: Meu portfólio"></div><div class="panel-field"><label for="ns">Endereço</label><input id="ns" maxlength="30" placeholder="meu-site" autocapitalize="none"></div><div class="panel-help">Será criado um site estático com pasta e arquivos próprios. A conta poderá publicar HTML, CSS, JavaScript, imagens e outros arquivos públicos.</div>`,`<button class="btn soft" data-act="panelclose">Cancelar</button><button class="btn p" data-act="create">Criar site</button>`);
 }
 /* ---------- criar / reiniciar sites ---------- */
 const slugify=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30);
-const TPL={
-node:n=>({"package.json":JSON.stringify({name:"app",version:"1.0.0",scripts:{start:"node index.js"}},null,2),"index.js":`const http=require("node:http");
-http.createServer((req,res)=>{res.writeHead(200,{"content-type":"text/html; charset=utf-8"});res.end("<h1>${esc(n)}</h1><p>Node.js ativo no PatoHost.</p>")}).listen(process.env.PORT,()=>console.log("Aplicação ativa na porta",process.env.PORT));
-`}),
-api:n=>({"package.json":JSON.stringify({name:"api",version:"1.0.0",scripts:{start:"node index.js"}},null,2),"index.js":`const http=require("node:http");
-const items=[{id:1,nome:"Pato"}];
-http.createServer((req,res)=>{const json=(code,data)=>{res.writeHead(code,{"content-type":"application/json"});res.end(JSON.stringify(data))};if(req.url==="/")return json(200,{ok:true,api:${JSON.stringify(n)}});if(req.url==="/items")return json(200,items);return json(404,{error:"not found"})}).listen(process.env.PORT,()=>console.log("API ativa na porta",process.env.PORT));
-`}),
-discord:n=>({
- "package.json":JSON.stringify({name:"discord-bot",version:"1.0.0",private:true,scripts:{start:"node index.js"},dependencies:{"discord.js":"^14.28.1"}},null,2),
- "env.example":"DISCORD_TOKEN=TOKEN_DO_BOT\nDISCORD_CLIENT_ID=ID_DA_APLICACAO\nDISCORD_GUILD_ID=ID_DO_SERVIDOR_PARA_TESTES_OPCIONAL\n",
- "index.js":`const {Client,GatewayIntentBits,REST,Routes,SlashCommandBuilder}=require("discord.js");
-const token=process.env.DISCORD_TOKEN,clientId=process.env.DISCORD_CLIENT_ID,guildId=process.env.DISCORD_GUILD_ID;
-if(!token||!clientId)throw new Error("Configure DISCORD_TOKEN e DISCORD_CLIENT_ID no .env local.");
-const commands=[new SlashCommandBuilder().setName("ping").setDescription("Verifica a latência do bot"),new SlashCommandBuilder().setName("help").setDescription("Mostra os comandos disponíveis")].map(x=>x.toJSON());
-(async()=>{const rest=new REST({version:"10"}).setToken(token);const route=guildId?Routes.applicationGuildCommands(clientId,guildId):Routes.applicationCommands(clientId);await rest.put(route,{body:commands});console.log("Comandos /ping e /help registrados.");})();
-const client=new Client({intents:[GatewayIntentBits.Guilds]});
-client.once("ready",()=>console.log("Discord conectado como "+client.user.tag));
-client.on("interactionCreate",async interaction=>{if(!interaction.isChatInputCommand())return;if(interaction.commandName==="ping")await interaction.reply("Pong! PatoHost 🦆 "+Math.round(client.ws.ping)+" ms");if(interaction.commandName==="help")await interaction.reply("Comandos: /ping e /help")});
-client.login(token).catch(error=>{console.error("Falha ao conectar Discord:",error.message);process.exit(1)});
-`
-}),
-whatsapp:n=>({
- "package.json":JSON.stringify({name:"whatsapp-cloud-bot",version:"1.0.0",private:true,scripts:{start:"node index.js"}},null,2),
- "env.example":"WHATSAPP_TOKEN=TOKEN_DA_META\nPHONE_NUMBER_ID=ID_DO_NUMERO\nVERIFY_TOKEN=SEGREDO_DE_VERIFICACAO\nWHATSAPP_APP_SECRET=APP_SECRET_DA_META\nWHATSAPP_GRAPH_VERSION=v27.0\n",
- "index.js":`const http=require("node:http"),crypto=require("node:crypto");
-const {WHATSAPP_TOKEN:token,PHONE_NUMBER_ID:phoneId,VERIFY_TOKEN:verifyToken,WHATSAPP_APP_SECRET:appSecret}=process.env,version=process.env.WHATSAPP_GRAPH_VERSION||"v27.0";
-if(!token||!phoneId||!verifyToken||!appSecret)throw new Error("Configure WHATSAPP_TOKEN, PHONE_NUMBER_ID, VERIFY_TOKEN e WHATSAPP_APP_SECRET no .env local.");
-function readBody(req){return new Promise((resolve,reject)=>{let data="";req.on("data",chunk=>{data+=chunk;if(data.length>1000000)reject(new Error("payload acima de 1 MB"))});req.on("end",()=>resolve(data));req.on("error",reject)})}
-async function sendText(to,text){const r=await fetch("https://graph.facebook.com/"+version+"/"+phoneId+"/messages",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({messaging_product:"whatsapp",to,type:"text",text:{body:text}})});if(!r.ok)throw new Error("Meta Graph API HTTP "+r.status+": "+(await r.text()).slice(0,300))}
-const server=http.createServer(async(req,res)=>{const url=new URL(req.url,"http://localhost");if(req.method==="GET"&&url.pathname==="/health"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({ok:true,service:"whatsapp-cloud-bot"}))}if(req.method==="GET"&&url.pathname==="/webhook"){if(url.searchParams.get("hub.mode")==="subscribe"&&url.searchParams.get("hub.verify_token")==verifyToken){res.writeHead(200);return res.end(url.searchParams.get("hub.challenge")||"")}res.writeHead(403);return res.end("forbidden")}if(req.method==="POST"&&url.pathname==="/webhook"){try{const raw=await readBody(req),sig=String(req.headers["x-hub-signature-256"]||""),expected="sha256="+crypto.createHmac("sha256",appSecret).update(raw).digest("hex"),a=Buffer.from(sig),b=Buffer.from(expected);if(a.length!==b.length||!crypto.timingSafeEqual(a,b)){res.writeHead(401);return res.end("invalid signature")}const data=JSON.parse(raw);for(const entry of data.entry||[])for(const change of entry.changes||[])for(const message of change.value?.messages||[]){if(message.type==="text"&&message.from)await sendText(message.from,"Recebi sua mensagem: "+String(message.text?.body||"").slice(0,800))}res.writeHead(200);return res.end("EVENT_RECEIVED")}catch(error){console.error("Webhook:",error.message);res.writeHead(400);return res.end("bad request")}}res.writeHead(404);res.end("not found")});
-server.listen(process.env.PORT,()=>console.log("WhatsApp webhook ativo na porta "+process.env.PORT+" em /webhook"));
-`
-}),
-termux:n=>({"README-ACESSO.txt":`AMBIENTE TERMUX ISOLADO - ${n}
-
-Pasta própria: TermuxWorkspaces/${slugify(n)}
-Este workspace guarda somente os arquivos deste projeto na interface PatoHost.
-Não é uma máquina virtual Linux nem um terminal.
-Atenção: aplicações e bots executados no Termux compartilham o usuário Android do aplicativo.
-Não execute código de terceiros neste aparelho. Use o editor para gerenciar este workspace.
-`})
-};
+const TPL={};
 async function create(){
  const name=$("#nn").value.trim(),slug=$("#ns").value.trim().toLowerCase();
  if(!name||!/^[a-z0-9-]{3,30}$/.test(slug))return toast("Informe o nome e um endereço de 3 a 30 letras minúsculas, números ou hífen");
- if(nt!=="static"&&(!plan().apiRamMB||!plan().apiStorageMB))return toast("Seu nível atual não inclui aplicações em funcionamento contínuo.");
- const kind=nt==="static"?"web":"api";
+ if(nt!=="static")return toast("A PatoHost está limitada à hospedagem de sites estáticos.");
+ const kind="web";
  const limitBytes=quotaBytes(kind);
  if(accountBytes(kind)+ (nt==="static"?300:1800)>limitBytes)return toast("O limite de armazenamento deste serviço foi atingido");
- const n=Object.values(nodes).filter(x=>online(x)&&(nt==="static"||x.allowNode&&Math.max(0,Number(x.ramBudgetMB||0)-Number(x.ramReservedMB||0))>=Math.min(plan().apiPerProcessMB,1024))).sort((a,b)=>(Number(b.ramFreeMB)||0)-(Number(a.ramFreeMB)||0))[0];
+ const n=Object.values(nodes).filter(x=>online(x)&&x.tunnelReady===true&&Boolean(x.tunnelUrl||x.baseDomain)).sort((a,b)=>(Number(b.diskFreeMB)||0)-(Number(a.diskFreeMB)||0))[0];
  if(!n)return toast("Nenhum ponto de hospedagem disponível agora. Tente novamente mais tarde.");
  const ref=doc(db,COL.s,slug);
  if((await getDoc(ref)).exists())return toast("Esse endereço já está em uso");
@@ -1458,14 +1340,14 @@ async function create(){
 </style></head><body><div><h1>${esc(name)}</h1><p>Hospedado no PatoHost 🦆</p></div></body></html>`;
  const F=nt==="static"?{"index.html":html}:TPL[nt](name);
  const now=Date.now();
- const category=nt==="static"?"web":"api";
- const ex=nt==="static"?{}:{type:nt,...(nt==="termux"?{}:{start:"node index.js"})};
+ const category="web";
+ const ex={type:"static"};
  const fileBatch=writeBatch(db);
  for(const[p,c]of Object.entries(F))fileBatch.set(doc(db,COL.s,slug,"files",fid(p)),{path:p,content:c,enc:"text",size:c.length});
  fileBatch.set(ref,{name,owner:me.emailLower,ownerEmail:me.email,ownerUid:me.uid,ownerName:me.displayName||"",category,storageBytes:Object.values(F).reduce((a,c)=>a+new Blob([c]).size,0),nodeId:n.id,status:"pending",rev:now,created:now,...ex});
  await fileBatch.commit();
  sites.push({id:slug,name,owner:me.emailLower,ownerEmail:me.email,ownerUid:me.uid,category,storageBytes:Object.values(F).reduce((a,c)=>a+new Blob([c]).size,0),nodeId:n.id,status:"pending",rev:now,created:now,...ex});
- const createdType=nt;closePanel();log(slug,createdType==="static"?"Site criado":"Serviço criado");log(slug,createdType==="termux"?"Sincronizando workspace isolado...":createdType==="static"?"Publicando...":"Preparando dependências e execução...");go(serviceTabFor({type:createdType}),slug);draw();toast(createdType==="static"?"Site criado. A publicação está sendo preparada.":createdType==="termux"?"Workspace isolado criado.":"Serviço criado. O agente vai preparar as dependências e a execução.");
+ closePanel();log(slug,"Site criado");log(slug,"Enviando arquivos para publicação...");go("hosting",slug);draw();toast("Site criado. A publicação está sendo preparada.");
 }
 
 /* ---------- editor de arquivos ---------- */
@@ -1718,7 +1600,7 @@ async function restoreEditorIfNeeded(authoritative=false){
  if(!project){if(authoritative){ls.del(k);restoredEditorUid=me.uid}else restoredEditorUid=null;return}
  restoredEditorUid=me.uid;
  try{await edit(saved.id,saved);toast("Editor restaurado no último projeto.")}
- catch(error){restoredEditorUid=null;console.warn("Não consegui restaurar o editor:",error);toast("Não foi possível reabrir o último editor. Tente novamente pela área de desenvolvedores.")}
+ catch(error){restoredEditorUid=null;console.warn("Não consegui restaurar o editor:",error);toast("Não foi possível reabrir o último editor. Abra o site pela lista e tente novamente.")}
 }
 const dlg=$("#dlg");
 function setFieldsEnabled(container,enabled){container.querySelectorAll("input,select,textarea,button").forEach(el=>{if(el.dataset.act!=="togglepass")el.disabled=!enabled;});}
@@ -1755,12 +1637,6 @@ onAuthStateChanged(auth,user=>{
 getRedirectResult(auth).then(result=>{if(result?.user&&!authAction)applyAuthUser(result.user).catch(showAuthError)}).catch(showAuthError);
 document.addEventListener("input",e=>{
  if(e.target.id==="siteSearch"){const list=$("#projectList");if(list)list.innerHTML=projectCards(e.target.value,"web")}
- else if(e.target.id==="appsSearch"){const list=$("#appsProjectList");if(list)list.innerHTML=projectCards(e.target.value,"node")}
- else if(e.target.id==="nodeSearch"){const list=$("#nodeProjectList");if(list)list.innerHTML=projectCards(e.target.value,"node")}
- else if(e.target.id==="discordSearch"){const list=$("#discordProjectList");if(list)list.innerHTML=projectCards(e.target.value,"discord")}
- else if(e.target.id==="whatsappSearch"){const list=$("#whatsappProjectList");if(list)list.innerHTML=projectCards(e.target.value,"whatsapp")}
- else if(e.target.id==="termuxSearch"){const list=$("#termuxProjectList");if(list)list.innerHTML=projectCards(e.target.value,"termux")}
- else if(e.target.id==="devSearch"){const list=$("#devProjectList");if(list)list.innerHTML=devProjectCards(e.target.value)}
  else if(e.target.id==="admq"){admQ=e.target.value;const bx=$("#admbody");if(bx)bx.innerHTML=admBody()}
  else if(e.target.id==="nn"){const input=$("#ns");if(!input.dataset.t)input.value=slugify(e.target.value)}
  else if(e.target.id==="ns")e.target.dataset.t=1;
@@ -1781,7 +1657,7 @@ document.addEventListener("click",async e=>{
   else if(a==="authclose")dlg.close();
   else if(a==="panelclose")closePanel();
   else if(a==="openproject"){nt="static";openProjectPanel()}
-  else if(a==="quickcreate"){nt=["static","node","api","discord","whatsapp","termux"].includes(b.dataset.type)?b.dataset.type:"static";openProjectPanel()}
+  else if(a==="quickcreate"){nt="static";openProjectPanel()}
   else if(a==="swap")setMode(amode==="reg"?"login":"reg");
   else if(a==="togglepass"){const input=document.getElementById(b.dataset.target);if(input){const show=input.type==="password";input.type=show?"text":"password";b.textContent=show?"Ocultar":"Mostrar"}}
   else if(a==="google")await loginGoogle();
@@ -1796,8 +1672,6 @@ document.addEventListener("click",async e=>{
   else if(a==="srv"){const project=sites.find(x=>x.id===id);go(serviceTabFor(project),id);draw()}
   else if(a==="back"){const project=sites.find(x=>x.id===cur);go(b.dataset.tabBack||serviceTabFor(project));draw()}
   else if(a==="copy"){await copyText(b.dataset.v);toast("Copiado")}
-  else if(a==="copylog"){const sx=sites.find(x=>x.id===id);await copyText(sx?.logTail||"Nenhuma mensagem ainda.");toast("Console copiado")}
-  else if(a==="downloadlog"){const sx=sites.find(x=>x.id===id);downloadText(sx?.logTail||"Nenhuma mensagem ainda.","console-"+id+".txt");toast("Console baixado") }
   else if(a==="rs"){
    const sx=sites.find(x=>x.id===id);
    if(isRun(sx))await updateDoc(doc(db,COL.s,id),{cmd:{a:"start",t:Date.now()}});
@@ -1812,7 +1686,7 @@ document.addEventListener("click",async e=>{
   else if(a==="planbuy")openSubPanel("plan",b.dataset.k);
   else if(a==="subgo")await startSub(b.dataset.kind,b.dataset.k);
   else if(a==="subcancel")await cancelSub(b.dataset.kind);
-  else if(a==="ok"){if(!isAdmin())throw new Error("Somente a administração pode alterar níveis");const r=reqs.find(x=>x.id===id);if(!r?.uid)throw new Error("Pedido sem UID válido.");await updateDoc(doc(db,"users",r.uid),{plan:r.plan});await deleteDoc(doc(db,"requests",id));toast("Nível de recursos atualizado") }
+  else if(a==="ok"){if(!isAdmin())throw new Error("Somente a administração pode alterar níveis");const r=reqs.find(x=>x.id===id);if(!r?.uid)throw new Error("Pedido sem UID válido.");await payCall("/admin/plan",{uid:r.uid,plan:r.plan});await deleteDoc(doc(db,"requests",id));toast("Nível de hospedagem atualizado") }
   else if(a==="it"){const p=b.dataset.p;if(lp){lp=0;return}if(ed.search){ed.search="";$("#edSearch").value="";ed.dir=p.slice(0,p.lastIndexOf("/")+1);persistEditorState()}
    if(ed.pick.size)pick(p);else if(p.endsWith("/")){ed.dir=p;drawEd()}else{ed.cur=p;ed.v="code";$("#prev").hidden=true;$("#ed").classList.remove("pv");drawEd()}}
   else if(a==="go"){ed.dir=b.dataset.p;ed.pick.clear();drawEd()}
@@ -1828,8 +1702,6 @@ document.addEventListener("click",async e=>{
   }
   else if(a==="ren")await ren();
   else if(a==="upd")$("#fupd").click();
-  else if(a==="cmd"){await updateDoc(doc(db,COL.s,id),{cmd:{a:b.dataset.a,t:Date.now()}});toast(b.dataset.a==="stop"?"Parando...":"Iniciando...")}
-  else if(a==="stc"){const value=$("#stc").value.trim()||"node index.js";if(!/^node\s+[A-Za-z0-9._/-]+\.(?:js|mjs|cjs)$/.test(value)){toast("Use apenas: node caminho/arquivo.js");return}await updateDoc(doc(db,COL.s,id),{start:value});toast("Salvo. Clique em Reiniciar para aplicar.")}
   else if(a==="newf"){
    const raw=(prompt("Nome do arquivo (digite só o nome para criar na pasta atual; use /nome para criar na raiz)","")||"").trim();if(!raw)return;
    const root=raw.startsWith("/"),input=raw.replace(/^\/+/,"");let p=root?input:(input.includes("/")?input:selDir()+input);
@@ -1844,11 +1716,11 @@ document.addEventListener("click",async e=>{
  }catch(err){const msg=err.message||String(err);if($("#panel")?.open)panelNote(msg,true,err.code||"");else toast(msg)}
 });
 document.addEventListener("change",async e=>{
- if(e.target.id==="nty")nt=e.target.value;
  if(e.target.dataset.u){try{await setUserPlanWithBonus(e.target.dataset.u,e.target.value)}catch(err){toast(String(err))}}
 });
 
 // O Firebase restaura a sessão autenticada automaticamente ao carregar a página.
+watchFunding();
 ls.del("ph");ls.del("pc");setMode("login");
 </script>
 </body>
