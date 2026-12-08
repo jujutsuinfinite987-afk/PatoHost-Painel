@@ -492,9 +492,6 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
 @media(max-width:700px){.soon-hero{grid-template-columns:1fr;padding:24px 20px;gap:22px}.soon-art{width:140px;font-size:62px;margin:0 auto}.soon-copy{text-align:left}.soon-copy .row .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){.soon-ring,.soon-tag b{animation:none}}
 
-.duck-tag{position:fixed;right:18px;bottom:18px;z-index:1000;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#fff7d6,#f1c94f);border:1px solid #d8ae35;box-shadow:0 8px 28px #0003;font-size:27px;text-decoration:none;transition:transform .18s,opacity .18s}
-.duck-tag:hover{transform:translateY(-3px) scale(1.04)}
-.duck-tag[hidden]{display:none!important}
 #googlePasswordFields{margin:12px 0}
 #googlePasswordFields .auth-note{margin-bottom:14px}
 </style>
@@ -560,7 +557,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
   <section class="home-section">
    <div class="section-intro"><span class="kicker">Planos simples</span><h2>Comece grátis. Evolua quando precisar.</h2><p class="m">Todos começam no Pato Base. Os planos pagos ampliam o espaço total disponível para os arquivos dos seus sites. Não cobramos por quantidade de sites.</p></div>
    <div id="hp"></div>
-   <p class="m" style="margin-top:12px">Os novos valores valem para novas compras. Assinaturas já ativas continuam com o preço contratado.</p>
+   <p class="m" style="margin-top:12px">Os novos valores valem para novas compras pagas por Pix.</p>
   </section>
 
   <aside class="home-note"><div><strong>🦆 Sem pagar antes de precisar.</strong><p class="m">Crie sua conta grátis e escolha um plano quando precisar de mais espaço para seus sites.</p></div><span class="badge neutral">PatoHost</span></aside>
@@ -655,7 +652,6 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
  </div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<a id="duckTag" class="duck-tag" href="https://jujutsuinfinite987-afk.github.io/PatoHost-Painel/" aria-label="PatoHost oficial" title="PatoHost oficial">🦆</a>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
@@ -675,6 +671,9 @@ const PLANS={
  scale:{n:"Pato Escala",price:39.9,webStorageMB:51200,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["50 GB para arquivos dos sites","Para portfólios e catálogos maiores","Maior cota comercial de armazenamento"],vip:1},
  adm:{n:"Plano ADM",price:0,webStorageMB:Number.MAX_SAFE_INTEGER,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["Sem cota comercial de armazenamento por conta","Reservado a contas com função administrativa","Sujeito ao disco físico, Firebase e políticas do provedor"],vip:1}};
 // ===== PAGAMENTOS =====
+// Painel fixo no GitHub Pages; a API Pix é um serviço HTTPS separado.
+// Não coloque a URL do GitHub Pages aqui: ela não executa backend Node.js.
+const PAY_API = "";
 /* ================== */
 const COL={n:"nodeAgents_v2",s:"sites_v2"};   // precisam ser iguais a NODES_COLLECTION / SITES_COLLECTION do agent.mjs
 
@@ -757,17 +756,13 @@ setInterval(()=>{if(!document.hidden)draw()},30000);   // só redesenha (sem Fir
 
 /* ---------- catálogo de níveis de recursos (não vendidos separadamente) ---------- */
 const fmtGB=mb=>!Number.isFinite(Number(mb))||Number(mb)>=Number.MAX_SAFE_INTEGER/2?"Ilimitado*":Number(mb)>=1024?(Number(mb)/1024).toFixed(Number(mb)%1024?1:0)+" GB":Number(mb)+" MB";
-const subOf=k=>me?.subs?.[k]||null;
 const planBtn=(k,p,current)=>{
  if(k!=="free"&&!me?.uid)return `<button class="btn ${(k==="creator"||k==="nano")?"p":""}" data-act="auth" data-m="reg">Criar conta para escolher</button>`;
  if(k==="adm")return '<button class="btn soft" disabled>Concedido pela função ADM</button>';
- if(k==="free"){return `<button class="btn soft" disabled>${current?"Nível atual":"Incluído grátis"}</button>`}
- const sp=subOf("plan"),mine=sp&&sp.item===k&&["authorized","cancelling"].includes(sp.status);
- if(mine){return sp.status==="cancelling"
-  ?`<button class="btn soft" disabled>Cancelada · vale até ${sp.ate?new Date(sp.ate).toLocaleDateString("pt-BR"):"o fim do mês"}</button>`
-  :`<button class="btn soft" data-act="subcancel" data-kind="plan">Cancelar assinatura</button>`}
- const pixOn=Number(me?.planPixAte)>Date.now()&&current;
- return `<button class="btn ${(k==="creator"||k==="nano")?"p":""}" data-act="planbuy" data-k="${k}">${pixOn?"Renovar · Pix ativo até "+new Date(me.planPixAte).toLocaleDateString("pt-BR"):current?"Assinar este nível":(sp&&["authorized"].includes(sp.status)?"Trocar para este":"Assinar a partir de "+money(p.price)+"/mês")}</button>`;
+ if(k==="free")return `<button class="btn soft" disabled>${current?"Nível atual":"Incluído grátis"}</button>`;
+ const pixAtivo=Number(me?.planPixAte)>Date.now()&&current;
+ const label=pixAtivo?"Renovar com Pix":current?"Comprar novamente com Pix":"Escolher com Pix · "+money(p.price)+"/mês";
+ return `<button class="btn ${(k==="creator"||k==="nano")?"p":""}" data-act="planbuy" data-k="${k}">${label}</button>`;
 };
 const cards=()=>Object.entries(PLANS).filter(([k])=>k!=="adm"||isAdmin()).map(([k,item])=>{
  const current=k===planKey();
@@ -884,7 +879,7 @@ async function applyAuthUser(user){
  const ticket=++authTransition;
  if(!user){
   googlePasswordVerified.clear();pendingGoogleUser=null;pendingGoogleCredential=null;me=null;activeUid=null;stop();sites=[];allSites=[];users=[];reqs=[];
-  $("#app").hidden=true;$("#home").hidden=false;mountScene($("#homeCanvas"),"home");updateDuckTag();
+  $("#app").hidden=true;$("#home").hidden=false;mountScene($("#homeCanvas"),"home");
   return;
  }
  const hasGoogle=user.providerData?.some(p=>p.providerId==="google.com");
@@ -892,7 +887,7 @@ async function applyAuthUser(user){
   // Conta Google sem senha vinculada não é apagada: o acesso ao painel fica bloqueado
   // até a pessoa criar/vincular ou confirmar sua senha PatoHost.
   pendingGoogleUser=user;me=null;activeUid=null;stop();sites=[];allSites=[];users=[];reqs=[];
-  $("#app").hidden=true;$("#home").hidden=false;mountScene($("#homeCanvas"),"home");updateDuckTag();
+  $("#app").hidden=true;$("#home").hidden=false;mountScene($("#homeCanvas"),"home");
   const hasPassword=user.providerData?.some(p=>p.providerId==="password");
   showGooglePasswordStep(user,hasPassword);
   return;
@@ -901,10 +896,10 @@ async function applyAuthUser(user){
  if(ticket!==authTransition)return;
  if(activeUid!==user.uid)restoredEditorUid=null;
  me={...profile,uid:user.uid,email:user.email||profile.email||"",emailLower:emailKey(user.email||profile.email)};
- updateDuckTag();
+ 
  if($("#dlg").open)$("#dlg").close();
  if(activeUid!==user.uid)start();else draw();
- syncSubs();
+ syncPix();
  if(user.email&&!user.emailVerified&&user.providerData.some(p=>p.providerId==="password")){
   // A verificação é recomendada, mas não bloqueia o primeiro acesso.
   toast("Acesse seu email para confirmar o endereço da conta.");
@@ -982,7 +977,7 @@ async function logout(msg){
  try{await signOut(auth);}finally{authAction=false;}
  ++authTransition;activeUid=null;me=null;sites=[];allSites=[];users=[];reqs=[];stop();cur=null;tab="hosting";
  ls.del("pc");ls.del("ph");
- $("#ed").hidden=true;ed=null;$("#app").hidden=true;$("#home").hidden=false;updateDuckTag();
+ $("#ed").hidden=true;ed=null;$("#app").hidden=true;$("#home").hidden=false;
  if(msg)toast(msg);
 }
 
@@ -1036,7 +1031,7 @@ function listen(){
    if(!d.exists())return;
    me={...me,...d.data(),uid:me.uid,email:me.email,emailLower:emailKey(me.email)};
    draw();
-   syncSubs();
+   syncPix();
   },err=>console.error("Falha ao observar perfil:",err))
  ];
  if(isAdmin()&&admOn)listenAdmin();else listenRequests();
@@ -1065,13 +1060,8 @@ document.addEventListener("visibilitychange",()=>{
 });
 
 /* ---------- telas separadas do painel ---------- */
-function updateDuckTag(){
- const tag=$("#duckTag");if(!tag)return;
- const paid=!!me&&(isAdmin()||planKeyFor(me.plan)!=="free");
- tag.hidden=paid;
-}
 function draw(){
- updateDuckTag();
+ 
  if(!me||$("#app").hidden)return;
  if(isAdmin()&&(tab==="admin"||tab==="adm"))ensureAdmin();
  const a=document.activeElement;if(a&&a.matches("input,select,textarea")&&a.closest("#view"))return;
@@ -1140,7 +1130,7 @@ const vPlans=()=>{
  <div class="panel-help">As capacidades exibidas são cotas comerciais por conta. A capacidade efetiva depende do armazenamento disponível e do plano de faturamento/cotas do Firebase e dos provedores; a PatoHost não promete espaço físico ilimitado.</div><div class="card-grid">${cards()}</div><div class="section-line"><div><h2>Complementos avulsos</h2><p>Compre espaço extra quando seu projeto crescer. A compra é única e adicionada à sua conta após confirmação do Pix.</p></div></div><div class="card-grid"><article class="card pl"><div class="card-head"><h3>Espaço extra · 1 GB</h3><span class="badge neutral">Compra única</span></div><p>Adicione mais espaço sem trocar de plano.</p><div class="price">R$ 2,50</div><button class="btn p" data-act="addonbuy" data-k="storage1">Comprar com Pix</button></article><article class="card pl"><div class="card-head"><h3>Espaço extra · 5 GB</h3><span class="badge neutral">Compra única</span></div><p>Mais espaço para imagens e arquivos do seu projeto.</p><div class="price">R$ 8,90</div><button class="btn p" data-act="addonbuy" data-k="storage5">Comprar com Pix</button></article></div><div class="panel-help">Espaço extra é somado à cota do plano. Ele não aumenta memória RAM nem transforma hospedagem estática em execução de APIs ou bots.</div>`;
 };
 const PIX_PERIODOS={1:1,3:2.85,12:10};
-function openSubPanel(kind,key){
+function openPlanPanel(kind,key){
  if(kind!=="plan"||!me?.uid)throw new Error("Entre na conta para escolher um nível.");
  const item=PLANS[key];if(!item)throw new Error("Plano inválido.");
  if(key==="adm"||isAdmin())throw new Error("O plano ADM é reservado à equipe e não pode ser comprado.");
@@ -1148,7 +1138,7 @@ function openSubPanel(kind,key){
  const r2=v=>Math.round(v*100)/100;
  const meses=`<div class="panel-field" id="mesesBox" hidden><label for="payMeses">Quanto tempo no Pix</label><select id="payMeses"><option value="1">1 mês · ${money(r2(item.price))}</option><option value="3">3 meses · ${money(r2(item.price*PIX_PERIODOS[3]))} (5% de desconto)</option><option value="12">12 meses · ${money(r2(item.price*PIX_PERIODOS[12]))} (2 meses grátis)</option></select></div>`;
  const promo=me?.nextPixDiscount?.percent&&Number(me.nextPixDiscount.expiresAt)>Date.now()?`<div class="panel-help">🎁 Seu próximo Pix tem ${Number(me.nextPixDiscount.percent)}% de desconto automático (válido até ${new Date(Number(me.nextPixDiscount.expiresAt)).toLocaleDateString("pt-BR")}).</div>`:"";
- openPanel("Pagamento","Escolha como pagar",`<div class="card wallet-card"><span class="m">VOCÊ ESCOLHEU</span><h3>${esc(nome)}</h3><div class="price">${money(item.price)}<small> /mês</small></div><p>${esc(desc)}</p></div><div class="panel-field"><label for="payMethod">Forma de pagamento</label><select id="payMethod"><option value="card">Cartão · renova sozinho todo mês</option><option value="pix">Pix · pagamento único, sem renovação</option></select></div>${meses}${promo}<div class="panel-field"><label for="payMail">E-mail do pagador</label><input id="payMail" type="email" value="${esc(me.email||"")}" autocapitalize="none"></div><div class="panel-field" id="cpfWrap" hidden><label for="payCpf">CPF do pagador (somente para Pix)</label><input id="payCpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"></div><div class="panel-help" id="methodHelp">Cartão: a cobrança se repete todo mês e pode ser cancelada. Pix: pagamento único, sem renovação. O benefício só é liberado após confirmação no Mercado Pago.</div>`,`<button class="btn soft" data-act="panelclose">Voltar</button><button class="btn p" data-act="subgo" data-kind="plan" data-k="${key}">Continuar</button>`);
+ openPanel("Pagamento","Pagamento somente por Pix",`<div class="card wallet-card"><span class="m">VOCÊ ESCOLHEU</span><h3>${esc(nome)}</h3><div class="price">${money(item.price)}<small> /mês</small></div><p>${esc(desc)}</p></div>${meses.replace('id="mesesBox" hidden','id="mesesBox"')}<div class="panel-field"><label for="payMail">E-mail do pagador</label><input id="payMail" type="email" value="${esc(me.email||"")}" autocapitalize="none"></div><div class="panel-field"><label for="payCpf">CPF do pagador</label><input id="payCpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"></div>${promo}<div class="panel-help">Pagamento único por Pix, sem cobrança recorrente. O plano é liberado automaticamente depois que o Mercado Pago confirmar o pagamento.</div>`,`<button class="btn soft" data-act="panelclose">Voltar</button><button class="btn p" data-act="planpix" data-kind="plan" data-k="${key}">Gerar Pix</button>`);
 }
 function openAddonPanel(key){
  const items={storage1:{name:"Espaço extra · 1 GB",price:2.50,mb:1024},storage5:{name:"Espaço extra · 5 GB",price:8.90,mb:5120}};
@@ -1162,28 +1152,27 @@ function panelNote(t,err,code=""){
  n.className="panel-help"+(err?" panel-error":"");n.hidden=!t;n.setAttribute("role",err?"alert":"status");n.setAttribute("aria-live",err?"assertive":"polite");n.replaceChildren();
  if(code==="MP_PIX_QR_NOT_ENABLED"){
   const title=document.createElement("strong");title.textContent="O Mercado Pago bloqueou a criação deste QR Pix.";
-  const intro=document.createElement("div");intro.textContent="Não é um erro na quantidade de horas nem no valor. A conta conectada ao token ainda não está liberada para receber Pix por QR Code.";
+  const intro=document.createElement("div");intro.textContent="Não é um erro no período escolhido nem no valor. A conta conectada ao token ainda não está liberada para receber Pix por QR Code.";
   const list=document.createElement("ol");list.className="panel-error-list";
-  const steps=["Confira no painel do Mercado Pago se o Access Token e a chave Pix pertencem à mesma conta recebedora.","Confirme no servidor Principal se MP_PIX_ACCESS_TOKEN e MP_PIX_WEBHOOK_SECRET foram preenchidos no arquivo privado Config/pagamentos.env.","Se a conta estiver correta e o erro persistir, consulte o suporte do Mercado Pago sobre a habilitação de Pix por QR Code."];
+  const steps=["Confira no painel do Mercado Pago se o Access Token e a chave Pix pertencem à mesma conta recebedora.","Confirme no servidor Principal se MP_PIX_ACCESS_TOKEN e MP_PIX_WEBHOOK_SECRET foram preenchidos no arquivo privado $HOME/PatoHost-Private/pagamentos.env.","Se a conta estiver correta e o erro persistir, consulte o suporte do Mercado Pago sobre a habilitação de Pix por QR Code."];
   for(const step of steps){const li=document.createElement("li");li.textContent=step;list.append(li)}
   n.append(title,intro,list);
  }else n.textContent=t;
 }
 let payBaseCache="";
-// Configure somente a URL HTTPS fixa do Principal, por exemplo https://pagamentos.seudominio.com/pagamentos.
-// Nunca descubra endpoints em registros Hoster nem envie tokens de sessão para hosts anunciados por nós.
-const PAY_API="";
+// O painel fica permanentemente no GitHub Pages. A API Pix é outro serviço HTTPS.
+// Não use o endereço Pages como PAY_API: GitHub Pages não executa endpoints de API.
 const withTimeout=(url,opt,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...opt,signal:c.signal}).finally(()=>clearTimeout(t))};
 async function payBase(){
  if(payBaseCache)return payBaseCache;
  if(!PAY_API||!/^https:\/\//i.test(PAY_API)||/SEU-|EXEMPLO|YOUR-/i.test(PAY_API))
-  throw new Error("A API de pagamentos ainda não tem um endereço HTTPS fixo. Configure PAY_API no index.html com o domínio estável do celular Principal.");
+  throw new Error("API Pix não configurada. O painel está no GitHub Pages, mas o processamento precisa de um backend HTTPS público separado. Não use a URL do painel como PAY_API.");
  const base=PAY_API.replace(/\/+$/,"");
  const r=await withTimeout(base+"/health",{},8000);
  const j=await r.json().catch(()=>({}));
  if(!r.ok||!j?.ok)throw new Error("A API de pagamentos não respondeu corretamente. Confira o serviço no celular Principal.");
- if(!j.config?.mpPix||!j.config?.mpCard||!j.config?.firebase||!j.config?.webhookPix||!j.config?.publicUrl||!j.config?.siteUrl||!j.config?.allowedOrigin)throw new Error("A API respondeu, mas faltam Access Tokens, webhook Pix, domínio HTTPS, Firebase ou origem autorizada no Principal.");
- if(!j.checks?.mercadoPagoPix||!j.checks?.mercadoPagoCartao||!j.checks?.mesmaContaRecebedora||!j.checks?.firestore)throw new Error("A API ainda não confirmou que os dois Access Tokens são válidos, pertencem à mesma conta recebedora e que o Firestore está acessível. Confira os diagnósticos no Principal.");
+  if(!j.config?.mpPix||!j.config?.firebase||!j.config?.webhookPix||!j.config?.publicUrl||!j.config?.siteUrl||!j.config?.allowedOrigin)throw new Error("A API respondeu, mas faltam Access Token Pix, webhook Pix, domínio HTTPS, Firebase ou origem do GitHub Pages no Principal.");
+  if(!j.checks?.mercadoPagoPix||!j.checks?.firestore)throw new Error("A API ainda não confirmou o Access Token Pix e a conexão com o Firestore. Confira os diagnósticos no Principal.");
  payBaseCache=base;return base;
 }
 async function payCall(path,body){
@@ -1224,24 +1213,9 @@ function clearPaymentIntentId(slot){
  const key="patohost.payment."+slot;paymentIntentFallback.delete(key);
  try{sessionStorage.removeItem(key)}catch{}
 }
-async function startSub(kind,key){
- if(kind!=="plan")throw new Error("Tipo de assinatura inválido.");
- if(!PLANS[key]||key==="adm"||isAdmin())throw new Error("Plano inválido ou reservado à administração.");
- if(($("#payMethod")?.value||"card")==="pix")return startPix(kind,key);
- const payerEmail=($("#payMail")?.value||me.email||"").trim();
- panelNote("Abrindo o Mercado Pago…");
- const intentSlot="assinatura:"+key+":"+payerEmail.toLowerCase();
- const requestId=paymentIntentId(intentSlot);
- const j=await payCall("/assinar",{kind,item:key,payerEmail,requestId});
- if(!j.url)throw new Error("O Mercado Pago não devolveu o link de pagamento.");
- clearPaymentIntentId(intentSlot);
- closePanel();toast("Abrindo o Mercado Pago…");
- setTimeout(()=>{location.href=j.url},400);
-}
-async function cancelSub(kind){
- if(kind!=="plan")throw new Error("Tipo de assinatura inválido.");
- if(!confirm("Cancelar a assinatura? Você mantém o nível até o fim do período já pago."))return;
- await payCall("/cancelar",{kind});toast("Assinatura cancelada.");
+async function startPlanPix(kind,key){
+ if(kind!=="plan")throw new Error("Tipo de compra inválido.");
+ return startPix("plan",key);
 }
 let pixPoll=0;
 async function startPix(kind,key){
@@ -1274,24 +1248,16 @@ async function startPix(kind,key){
  };
  setTimeout(tick,10000);
 }
-document.addEventListener("change",e=>{
- if(e.target?.id!=="payMethod")return;
- const pix=e.target.value==="pix",mb=$("#mesesBox"),h=$("#methodHelp"),cpf=$("#cpfWrap");
- if(mb)mb.hidden=!pix;
- if(cpf)cpf.hidden=!pix;
- if(h)h.textContent=pix?"Você recebe um QR Code e um código Pix copia e cola. É um pagamento único: quando acabar o período, é só pagar de novo. O benefício é liberado automaticamente quando o Pix cair.":"Você será levado ao Mercado Pago para cadastrar o cartão. A cobrança se repete todo mês e pode ser cancelada aqui no painel. O benefício é liberado automaticamente quando o pagamento for aprovado.";
-});
-let subSynced=false;
-async function syncSubs(force){
- if(subSynced&&!force)return;
- if(!auth.currentUser)return;
- const voltou=new URLSearchParams(location.search).get("assinatura");
- if(!force&&!voltou&&!me?.subs)return;
- subSynced=true;
+let pixSynced=false;
+async function syncPix(force=false){
+ const voltou=new URLSearchParams(location.search).get("pix")==="retorno";
+ if(pixSynced&&!force&&!voltou)return;
+ if(!auth.currentUser||(!force&&!voltou))return;
+ pixSynced=true;
  try{
-  if(voltou){toast("Conferindo seu pagamento…");history.replaceState(null,"",location.pathname)}
-  const j=await payCall("/sincronizar",{});
-  if(voltou)toast(Object.values(j.subs||{}).some(x=>x.status==="authorized")?"Assinatura ativa! Benefícios liberados.":"Pagamento ainda em análise. Assim que o Mercado Pago aprovar, libera sozinho.");
+  if(voltou){toast("Conferindo seu Pix…");history.replaceState(null,"",location.pathname)}
+  await payCall("/sincronizar",{});
+  if(voltou)toast("Verificação do Pix concluída. Se estiver pendente, a liberação ocorrerá após a confirmação.");
  }catch(e){if(voltou)toast(String(e.message||e))}
 }
 async function setUserPlanWithBonus(uid,newPlan){
@@ -1784,11 +1750,10 @@ document.addEventListener("click",async e=>{
   else if(a==="download")downloadProject();
   else if(a==="downloadsel")downloadSelected();
   else if(a==="del"){if(confirm("Excluir "+id+" e todos os arquivos locais e remotos? Isso não dá pra desfazer.")){await permanentlyDeleteProject(id,true)}}
-  else if(a==="planbuy")openSubPanel("plan",b.dataset.k);
+  else if(a==="planbuy")openPlanPanel("plan",b.dataset.k);
   else if(a==="addonbuy")openAddonPanel(b.dataset.k);
   else if(a==="addonpix")await startPix("addon",b.dataset.k);
-  else if(a==="subgo")await startSub(b.dataset.kind,b.dataset.k);
-  else if(a==="subcancel")await cancelSub(b.dataset.kind);
+  else if(a==="planpix")await startPlanPix(b.dataset.kind,b.dataset.k);
   else if(a==="ok"){if(!isAdmin())throw new Error("Somente a administração pode alterar níveis");const r=reqs.find(x=>x.id===id);if(!r?.uid)throw new Error("Pedido sem UID válido.");await payCall("/admin/plan",{uid:r.uid,plan:r.plan});await deleteDoc(doc(db,"requests",id));toast("Nível de hospedagem atualizado") }
   else if(a==="it"){const p=b.dataset.p;if(lp){lp=0;return}if(ed.search){ed.search="";$("#edSearch").value="";ed.dir=p.slice(0,p.lastIndexOf("/")+1);persistEditorState()}
    if(ed.pick.size)pick(p);else if(p.endsWith("/")){ed.dir=p;drawEd()}else{ed.cur=p;ed.v="code";$("#prev").hidden=true;$("#ed").classList.remove("pv");drawEd()}}
