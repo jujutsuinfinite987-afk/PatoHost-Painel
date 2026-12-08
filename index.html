@@ -555,7 +555,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
   </section>
 
   <section class="home-section">
-   <div class="section-intro"><span class="kicker">Planos simples</span><h2>Comece grátis. Evolua quando precisar.</h2><p class="m">Todos começam no Pato Base. Os planos pagos ampliam o espaço total disponível para os arquivos dos seus sites. Não cobramos por quantidade de sites.</p></div>
+   <div class="section-intro"><span class="kicker">Planos simples</span><h2>Comece grátis. Evolua quando precisar.</h2><p class="m">Todos começam no Pato Base. Cada plano define o máximo de sites, o espaço total para arquivos e as horas de hospedagem disponíveis por período.</p></div>
    <div id="hp"></div>
    <p class="m" style="margin-top:12px">Os novos valores valem para novas compras pagas por Pix.</p>
   </section>
@@ -659,17 +659,17 @@ import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultiple
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,sendEmailVerification,sendPasswordResetEmail,updateProfile,signOut,EmailAuthProvider,linkWithCredential} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 /* ===== CONFIG ===== */
-const CFG={apiKey:"AIzaSyCgKxuZqyMLTdyY4cYUUZ22hkbni1TYwos",authDomain:"patohost-ad2ac.firebaseapp.com",projectId:"patohost-ad2ac",storageBucket:"patohost-ad2ac.firebasestorage.app",messagingSenderId:"252211991320",appId:"1:252211991320:web:c379cc51d6df04f862846d",measurementId:"G-XWC7ZNZVL1"};
+const CFG={apiKey:"AIzaSyCgKxuZqyMLTdyY4cYUUZ22hkbni1TYwos",authDomain:"patohost-ad2ac.firebaseapp.com",projectId:"patohost-ad2ac",messagingSenderId:"252211991320",appId:"1:252211991320:web:c379cc51d6df04f862846d",measurementId:"G-XWC7ZNZVL1"};
 // Catálogo gradual: preços e cotas são espelhados no backend de pagamentos.
 const PLANS={
- free:{n:"Pato Base",price:0,webStorageMB:512,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["Hospedagem de sites estáticos","512 MB para arquivos dos sites","Editor e publicação pelo painel"]},
- nano:{n:"Pato Nuvem",price:2.9,webStorageMB:1024,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["1 GB para arquivos dos sites","Ideal para página pessoal e portfólio","Comece pequeno e evolua quando precisar"]},
- starter:{n:"Pato Start",price:4.9,webStorageMB:2048,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["2 GB para arquivos dos sites","Editor e publicação pelo painel","Para sites pessoais e páginas leves"]},
- maker:{n:"Pato Maker",price:7.9,webStorageMB:4096,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["4 GB para arquivos dos sites","Mais espaço para imagens e conteúdo","Para projetos em crescimento"]},
- creator:{n:"Pato Criador",price:9.9,webStorageMB:8192,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["8 GB para arquivos dos sites","Mais espaço para imagens e páginas","Para vários projetos estáticos"]},
- studio:{n:"Pato Studio",price:19.9,webStorageMB:20480,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["20 GB para arquivos dos sites","Para sites maiores e vários projetos","Mais folga para conteúdo e mídia"],vip:1},
- scale:{n:"Pato Escala",price:39.9,webStorageMB:51200,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["50 GB para arquivos dos sites","Para portfólios e catálogos maiores","Maior cota comercial de armazenamento"],vip:1},
- adm:{n:"Plano ADM",price:0,webStorageMB:Number.MAX_SAFE_INTEGER,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["Sem cota comercial de armazenamento por conta","Reservado a contas com função administrativa","Sujeito ao disco físico, Firebase e políticas do provedor"],vip:1}};
+ free:{n:"Pato Base",price:0,webStorageMB:128,maxSites:1,uptimePeriod:"day",uptimeUnits:2,features:["1 site estático · até 128 MB","Até 2 horas por site ao dia (UTC)","O site pausa ao atingir o limite e volta no próximo dia"]},
+ nano:{n:"Pato Nuvem",price:2.9,webStorageMB:1024,maxSites:3,uptimePeriod:"week",uptimeUnits:3,features:["Até 3 sites · 1 GB para arquivos","24/3: até 72 horas por site/semana","Arquivos no banco local do Principal"]},
+ starter:{n:"Pato Start",price:4.9,webStorageMB:2048,maxSites:5,uptimePeriod:"week",uptimeUnits:4,features:["Até 5 sites · 2 GB para arquivos","24/4: até 96 horas por site/semana","Editor e publicação pelo painel"]},
+ maker:{n:"Pato Maker",price:7.9,webStorageMB:4096,maxSites:10,uptimePeriod:"week",uptimeUnits:5,features:["Até 10 sites · 4 GB para arquivos","24/5: até 120 horas por site/semana","Mais espaço para imagens e conteúdo"]},
+ creator:{n:"Pato Criador",price:9.9,webStorageMB:8192,maxSites:20,uptimePeriod:"week",uptimeUnits:6,features:["Até 20 sites · 8 GB para arquivos","24/6: até 144 horas por site/semana","Para vários projetos estáticos"]},
+ studio:{n:"Pato Studio",price:19.9,webStorageMB:20480,maxSites:40,uptimePeriod:"week",uptimeUnits:7,features:["Até 40 sites · 20 GB para arquivos","24/7: até 168 horas por site/semana","Maior disponibilidade semanal"],vip:1},
+ scale:{n:"Pato Escala",price:39.9,webStorageMB:51200,maxSites:80,uptimePeriod:"week",uptimeUnits:7,features:["Até 80 sites · 50 GB para arquivos","24/7: até 168 horas por site/semana","Maior cota comercial de armazenamento"],vip:1},
+ adm:{n:"Plano ADM",price:0,webStorageMB:Number.MAX_SAFE_INTEGER,maxSites:Number.MAX_SAFE_INTEGER,uptimePeriod:"unlimited",uptimeUnits:0,features:["Sem cota comercial por conta","Reservado a contas com função administrativa","Sujeito ao disco físico e às políticas do provedor"],vip:1}};
 // ===== PAGAMENTOS =====
 // Painel fixo no GitHub Pages; a API Pix é exposta pela ponte do Principal.
 // O endereço atual é descoberto do Firestore e não é gravado estaticamente aqui.
@@ -986,25 +986,18 @@ const deletingProjects=new Map();
 async function permanentlyDeleteProject(id, markDeleting=true){
  if(deletingProjects.has(id))return deletingProjects.get(id);
  const task=(async()=>{
-  toast("Excluindo serviço e arquivos associados…");
+  toast("Excluindo serviço e arquivos do banco local…");
   const savedEditor=ls.get(editorStateKey());if(savedEditor?.id===id)ls.del(editorStateKey());
   filesCache.delete(id);
   const ref=doc(db,COL.s,id);
   if(markDeleting)await updateDoc(ref,{status:"deleting",deleteRequestedAt:Date.now()});
-  // Firestore não apaga subcoleções automaticamente ao remover o documento pai.
-  const filesSnap=await getDocs(collection(db,COL.s,id,"files"));
-  const docs=filesSnap.docs;
-  for(let i=0;i<docs.length;i+=400){
-   const batch=writeBatch(db);
-   for(const fileDoc of docs.slice(i,i+400))batch.delete(fileDoc.ref);
-   await batch.commit();
-  }
+  await storageJson("/__patohost/storage/sites/"+encodeURIComponent(id),{method:"DELETE"});
   await deleteDoc(ref);
   const old=sites.find(x=>x.id===id);
   sites=sites.filter(x=>x.id!==id);
   if(cur===id){cur=null;go(serviceTabFor(old));}
   draw();
-  toast("Serviço e todos os arquivos foram excluídos.");
+  toast("Serviço e arquivos do banco local foram excluídos.");
  })().finally(()=>deletingProjects.delete(id));
  deletingProjects.set(id,task);
  return task;
@@ -1081,6 +1074,7 @@ function draw(){
 }
 const stat=s=>{
  const n=nodes[s.nodeId];
+ if(s.status==="offline_time")return["off","Horas do plano esgotadas"];
  if(s.status==="blocked"||s.syncError||s.resourceError)return["off","Falha na publicação"];
  if(!n||!online(n))return["off","Ponto offline"];
  if(n.tunnelReady===false)return["off","Túnel desconectado"];
@@ -1091,7 +1085,7 @@ const stat=s=>{
 const projectCards=(q)=>{
  const term=String(q||"").trim().toLowerCase();
  const found=sites.filter(s=>(!s.type||s.type==="static")&&(!term||[s.name,s.id,s.owner].some(v=>String(v||"").toLowerCase().includes(term))));
- return found.length?`<div class="card-grid">${found.map(s=>{const u=siteUrl(s),n=nodes[s.nodeId],[c,t]=stat(s),published=Number(s.publishedRev)===Number(s.rev)&&Boolean(s.lastSyncAt||s.syncedAt);return `<article class="card go" tabindex="0" data-act="srv" data-id="${esc(s.id)}"><div class="card-head"><h3>${esc(s.name)}</h3><span class="badge ${c}">${t}</span></div><p>Site estático · ${esc(s.id)}</p><span class="m">${fmtBytes(Number(s.storageBytes||0))} usados · ${n?esc(n.name):"Aguardando hospedagem"}</span><span class="m">${published?"Versão publicada":"Publicação pendente"} · ${(s.lastSyncAt||s.syncedAt)?"Atualizado "+ago(s.lastSyncAt||s.syncedAt):"Aguardando primeira sincronização"}</span>${s.syncError||s.resourceError?`<span class="m" style="color:var(--danger,#d66)">Detalhe: ${esc(s.syncError||s.resourceError)}</span>`:""}${u?`<span class="u">${esc(u)}</span>`:""}<span class="m">Abrir detalhes <b aria-hidden="true">↗</b></span></article>`}).join("")}</div>`:`<div class="empty-state"><div class="empty-icon">${svgi("search")}</div><h3>${term?"Nenhum site encontrado":"Nenhum site ainda"}</h3><p>${term?"Tente outro nome ou endereço.":"Crie seu primeiro site para começar."}</p><button class="btn p" data-act="openproject">Criar primeiro site</button></div>`;
+ return found.length?`<div class="card-grid">${found.map(s=>{const u=siteUrl(s),n=nodes[s.nodeId],[c,t]=stat(s),published=Number(s.publishedRev)===Number(s.rev)&&Boolean(s.lastSyncAt||s.syncedAt);return `<article class="card go" tabindex="0" data-act="srv" data-id="${esc(s.id)}"><div class="card-head"><h3>${esc(s.name)}</h3><span class="badge ${c}">${t}</span></div><p>Site estático · ${esc(s.id)}</p><span class="m">${fmtBytes(Number(s.storageBytes||0))} usados · ${n?esc(n.name):"Aguardando hospedagem"}</span><span class="m">${published?"Versão publicada":"Publicação pendente"} · ${(s.lastSyncAt||s.syncedAt)?"Atualizado "+ago(s.lastSyncAt||s.syncedAt):"Aguardando primeira sincronização"}</span>${s.syncError||s.resourceError||s.timeLimitReason?`<span class="m" style="color:var(--danger,#d66)">Detalhe: ${esc(s.timeLimitReason||s.syncError||s.resourceError)}</span>`:""}${u?`<span class="u">${esc(u)}</span>`:""}<span class="m">Abrir detalhes <b aria-hidden="true">↗</b></span></article>`}).join("")}</div>`:`<div class="empty-state"><div class="empty-icon">${svgi("search")}</div><h3>${term?"Nenhum site encontrado":"Nenhum site ainda"}</h3><p>${term?"Tente outro nome ou endereço.":"Crie seu primeiro site para começar."}</p><button class="btn p" data-act="openproject">Criar primeiro site</button></div>`;
 };
 const vHosting=()=>{
  const webProjects=sites.filter(s=>!s.type||s.type==="static"),usedWeb=accountBytes("web"),webQuota=quotaBytes("web");
@@ -1126,7 +1120,7 @@ const vSrv=()=>{
 const vPlans=()=>{
  const current=plan(),used=accountBytes("web"),quota=quotaBytes("web"),pct=Number.isFinite(quota)&&quota>0?Math.min(100,used/quota*100):0;
  return `${sceneHeader("plans","PLANOS DE HOSPEDAGEM","Escolha o espaço para seus sites.","Todos os planos são dedicados exclusivamente à hospedagem de sites estáticos.",`Plano atual: ${current.n}`)}
- <div class="card emphasis"><div class="card-head"><h3>Seu plano: ${esc(current.n)}</h3><span class="badge online">${isAdmin()?"Equipe":"Ativo"}</span></div><p>O espaço contratado é compartilhado entre todos os seus sites. Não cobramos por quantidade de sites; cada projeto continua sujeito aos limites técnicos e às regras de uso.</p><div class="panel-help">O plano ADM não é vendido: é concedido apenas pela função administrativa. Mesmo sem cota comercial, o armazenamento continua sujeito à capacidade do aparelho, às cotas e ao faturamento do Firebase e às regras dos provedores.</div><div class="usage-row"><div class="usage-row-head"><span>Armazenamento utilizado</span><b>${fmtBytes(used)} / ${isAdmin()?"Sem cota comercial*":fmtGB(current.webStorageMB)}</b></div><div class="meter"><i style="width:${pct}%"></i></div></div></div>
+ <div class="card emphasis"><div class="card-head"><h3>Seu plano: ${esc(current.n)}</h3><span class="badge online">${isAdmin()?"Equipe":"Ativo"}</span></div><p>O espaço contratado é compartilhado entre seus sites. O plano também define quantos sites podem ficar cadastrados e quantas horas cada hospedagem pode permanecer no ar por período.</p><div class="panel-help">O plano ADM não é vendido: é concedido apenas pela função administrativa. Mesmo sem cota comercial, o armazenamento continua sujeito à capacidade do aparelho, às cotas e ao faturamento do Firebase e às regras dos provedores.</div><div class="usage-row"><div class="usage-row-head"><span>Armazenamento utilizado</span><b>${fmtBytes(used)} / ${isAdmin()?"Sem cota comercial*":fmtGB(current.webStorageMB)}</b></div><div class="meter"><i style="width:${pct}%"></i></div></div></div>
  <div class="section-line"><div><h2>Planos disponíveis</h2><p>Recursos exclusivamente para sites e arquivos estáticos.</p></div></div>
  <div class="panel-help">As capacidades exibidas são cotas comerciais por conta. A capacidade efetiva depende do armazenamento disponível e do plano de faturamento/cotas do Firebase e dos provedores; a PatoHost não promete espaço físico ilimitado.</div><div class="card-grid">${cards()}</div><div class="section-line"><div><h2>Complementos avulsos</h2><p>Compre espaço extra quando seu projeto crescer. A compra é única e adicionada à sua conta após confirmação do Pix.</p></div></div><div class="card-grid"><article class="card pl"><div class="card-head"><h3>Espaço extra · 1 GB</h3><span class="badge neutral">Compra única</span></div><p>Adicione mais espaço sem trocar de plano.</p><div class="price">R$ 2,50</div><button class="btn p" data-act="addonbuy" data-k="storage1">Comprar com Pix</button></article><article class="card pl"><div class="card-head"><h3>Espaço extra · 5 GB</h3><span class="badge neutral">Compra única</span></div><p>Mais espaço para imagens e arquivos do seu projeto.</p><div class="price">R$ 8,90</div><button class="btn p" data-act="addonbuy" data-k="storage5">Comprar com Pix</button></article></div><div class="panel-help">Espaço extra é somado à cota do plano. Ele não aumenta memória RAM nem transforma hospedagem estática em execução de APIs ou bots.</div>`;
 };
@@ -1169,6 +1163,39 @@ function principalBridgeUrl(){
  if(!n||n.status!=="online"||!online(n)||n.tunnelReady!==true)return"";
  const u=String(n.tunnelUrl||"").trim().replace(/\/+$/,"");
  return /^https:\/\//i.test(u)?u:"";
+}
+
+function storageBridge(){
+ const bridge=principalBridgeUrl();
+ if(!bridge)throw new Error("O celular Principal está desconectado. Abra o Termux nele e confira o comando status.");
+ return bridge;
+}
+async function storageRequest(path,opt={}){
+ if(!auth.currentUser)throw new Error("Entre na sua conta primeiro.");
+ const token=await auth.currentUser.getIdToken();
+ let response;
+ try{response=await withTimeout(storageBridge()+path,{...opt,headers:{Authorization:"Bearer "+token,...(opt.headers||{})}},Math.max(120000,Number(opt.timeout)||0))}
+ catch(error){if(error?.name==="AbortError")throw new Error("O Principal demorou para responder ao armazenamento. Verifique a conexão e tente novamente.");throw new Error("Não foi possível conectar ao banco local do Principal. Confira o Termux e o link Cloudflare.")}
+ if(!response.ok){const body=await response.text().catch(()=>"");let detail="";try{detail=JSON.parse(body).error||""}catch{};throw new Error(detail||("O banco local respondeu HTTP "+response.status))}
+ return response;
+}
+async function storageJson(path,opt={}){const response=await storageRequest(path,opt);return response.json()}
+function fileToBytes(file){return file.enc==="b64"?Uint8Array.from(atob(file.content||""),c=>c.charCodeAt(0)):new TextEncoder().encode(String(file.content||""))}
+function bytesToBase64(bytes){let binary="";const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));return btoa(binary)}
+async function uploadSiteFiles(siteId,files,deletePaths=[]){
+ const batchId=crypto.randomUUID();
+ try{
+  for(let i=0;i<files.length;i++){
+   const file=files[i],bytes=fileToBytes(file);
+   setTransfer("Enviando arquivos ao Principal",file.path,i,files.length,"info");
+   await storageRequest("/__patohost/storage/sites/"+encodeURIComponent(siteId)+"/file?path="+encodeURIComponent(file.path)+"&batch="+encodeURIComponent(batchId),{method:"PUT",timeout:300000,headers:{"Content-Type":"application/octet-stream","X-PatoHost-Encoding":file.enc==="b64"?"b64":"text"},body:bytes});
+  }
+  const result=await storageJson("/__patohost/storage/sites/"+encodeURIComponent(siteId)+"/commit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({batchId,deletePaths})});
+  return result;
+ }catch(error){
+  try{await storageJson("/__patohost/storage/sites/"+encodeURIComponent(siteId)+"/abort",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({batchId})})}catch{}
+  throw error;
+ }
 }
 async function payBase(){
  const bridge=principalBridgeUrl();
@@ -1360,76 +1387,35 @@ const slugify=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
 const TPL={};
 async function create(){
  const name=$("#nn").value.trim(),slug=$("#ns").value.trim().toLowerCase();
- if(!name||!/^[a-z0-9-]{3,30}$/.test(slug))return toast("Informe o nome e um endereço de 3 a 30 letras minúsculas, números ou hífen");
+ if(!name||! /^[a-z0-9-]{3,30}$/.test(slug))return toast("Informe o nome e um endereço de 3 a 30 letras minúsculas, números ou hífen");
  if(nt!=="static")return toast("A PatoHost está limitada à hospedagem de sites estáticos.");
- const kind="web";
- const limitBytes=quotaBytes(kind);
- if(accountBytes(kind)+ (nt==="static"?300:1800)>limitBytes)return toast("O limite de armazenamento deste serviço foi atingido");
+ const limits=plan();
+ if(sites.length>=Number(limits.maxSites||1))return toast("Seu plano permite até "+(limits.maxSites||1)+" site(s). Faça upgrade para criar mais.");
+ const kind="web",limitBytes=quotaBytes(kind);
+ if(accountBytes(kind)+(nt==="static"?300:1800)>limitBytes)return toast("O limite de armazenamento deste serviço foi atingido");
  const n=Object.values(nodes).filter(x=>online(x)&&x.tunnelReady===true&&Boolean(x.tunnelUrl||x.baseDomain)).sort((a,b)=>(Number(b.diskFreeMB)||0)-(Number(a.diskFreeMB)||0))[0];
  if(!n)return toast("Nenhum ponto de hospedagem disponível agora. Tente novamente mais tarde.");
  const ref=doc(db,COL.s,slug);
  if((await getDoc(ref)).exists())return toast("Esse endereço já está em uso");
- const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)}</title><style>body{font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#061416;color:#e9f4ef;text-align:center}h1{font-size:10vw;margin:0}p{color:#82a8a0}
-</style></head><body><div><h1>${esc(name)}</h1><p>Hospedado no PatoHost 🦆</p></div></body></html>`;
- const F=nt==="static"?{"index.html":html}:TPL[nt](name);
- const now=Date.now();
- const category="web";
- const ex={type:"static"};
- const fileBatch=writeBatch(db);
- for(const[p,c]of Object.entries(F))fileBatch.set(doc(db,COL.s,slug,"files",fid(p)),{path:p,content:c,enc:"text",size:c.length});
- fileBatch.set(ref,{name,owner:me.emailLower,ownerEmail:me.email,ownerUid:me.uid,ownerName:me.displayName||"",category,storageBytes:Object.values(F).reduce((a,c)=>a+new Blob([c]).size,0),nodeId:n.id,status:"pending",rev:now,created:now,...ex});
- await fileBatch.commit();
- sites.push({id:slug,name,owner:me.emailLower,ownerEmail:me.email,ownerUid:me.uid,category,storageBytes:Object.values(F).reduce((a,c)=>a+new Blob([c]).size,0),nodeId:n.id,status:"pending",rev:now,created:now,...ex});
- closePanel();log(slug,"Site criado");log(slug,"Enviando arquivos para publicação...");go("hosting",slug);draw();toast("Site criado. A publicação está sendo preparada.");
+ const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)}</title><style>body{font-family:system-ui;display:grid;place-items:center;min-height:100vh;margin:0;background:#061416;color:#e9f4ef;text-align:center}h1{font-size:10vw;margin:0}p{color:#82a8a0}</style></head><body><div><h1>${esc(name)}</h1><p>Hospedado no PatoHost 🦆</p></div></body></html>`;
+ const now=Date.now(),category="web",meta={name,owner:me.emailLower,ownerEmail:me.email,ownerUid:me.uid,ownerName:me.displayName||"",category,storageBytes:0,nodeId:n.id,status:"pending",rev:now,created:now,type:"static"};
+ await setDoc(ref,meta);
+ try{
+  const result=await uploadSiteFiles(slug,[{path:"index.html",content:html,enc:"text",dirty:true}]);
+  const rev=Date.now();
+  await updateDoc(ref,{storageBytes:Number(result.storageBytes)||new Blob([html]).size,nodeId:n.id,status:"pending",rev,category});
+  sites.push({id:slug,...meta,storageBytes:Number(result.storageBytes)||new Blob([html]).size,rev});
+  closePanel();log(slug,"Site criado");log(slug,"Arquivos enviados ao banco local do Principal; publicação solicitada.");go("hosting",slug);draw();toast("Site criado. O Principal está preparando a publicação.");
+ }catch(error){
+  // Se os arquivos chegaram ao SQLite mas a gravação dos metadados falhou,
+  // remove primeiro os bytes locais enquanto o documento ainda autoriza a API.
+  await storageRequest("/__patohost/storage/sites/"+encodeURIComponent(slug),{method:"DELETE"}).catch(()=>{});
+  await deleteDoc(ref).catch(()=>{});
+  throw new Error("Não consegui criar o site no banco local: "+(error?.message||String(error)));
+ }
 }
 
 /* ---------- editor de arquivos ---------- */
-const fid=p=>encodeURIComponent(p);
-const FILE_PART_CHARS=160000; // cada documento fica bem abaixo do limite de 1 MiB do Firestore
-const filePartId=(p,i)=>fid(p)+"__part_"+String(i).padStart(5,"0");
-const splitFileContent=value=>{
- const s=String(value??""),out=[];
- if(!s.length)return [""];
- for(let i=0;i<s.length;){
-  let end=Math.min(s.length,i+FILE_PART_CHARS);
-  // Não separa um par surrogate entre documentos.
-  if(end<s.length&&end>i&&/[\uD800-\uDBFF]/.test(s.charAt(end-1)))end--;
-  out.push(s.slice(i,end));i=end;
- }
- return out;
-};
-function fileWriteOps(projectId,filePath,file){
- const content=String(file.content??""),parts=splitFileContent(content),oldCount=Number(file.chunkCount||0),ops=[];
- const rootRef=doc(db,COL.s,projectId,"files",fid(filePath));
- const size=sizeOf({...file,content});
- if(content.length<=FILE_PART_CHARS){
-  ops.push({type:"set",ref:rootRef,data:{path:filePath,content,enc:file.enc||"text",size}});
-  for(let i=0;i<oldCount;i++)ops.push({type:"delete",ref:doc(db,COL.s,projectId,"files",filePartId(filePath,i))});
-  file.chunkCount=0;
- }else{
-  ops.push({type:"set",ref:rootRef,data:{path:filePath,enc:file.enc||"text",size,chunked:true,chunkCount:parts.length,updatedAt:Date.now()}});
-  parts.forEach((part,i)=>ops.push({type:"set",ref:doc(db,COL.s,projectId,"files",filePartId(filePath,i)),data:{path:filePath,enc:file.enc||"text",content:part,chunkedPart:true,part:i}}));
-  for(let i=parts.length;i<oldCount;i++)ops.push({type:"delete",ref:doc(db,COL.s,projectId,"files",filePartId(filePath,i))});
-  file.chunkCount=parts.length;
- }
- file.path=filePath;file.size=size;
- return ops;
-}
-function fileDeleteOps(projectId,filePath,file){
- const ops=[{type:"delete",ref:doc(db,COL.s,projectId,"files",fid(filePath))}];
- for(let i=0;i<Number(file?.chunkCount||0);i++)ops.push({type:"delete",ref:doc(db,COL.s,projectId,"files",filePartId(filePath,i))});
- return ops;
-}
-async function commitFileOps(ops,title="Salvando arquivos"){
- const totalOps=ops.length,perBatch=12;
- for(let i=0;i<ops.length;i+=perBatch){
-  const batch=writeBatch(db),slice=ops.slice(i,i+perBatch);
-  for(const op of slice){if(op.type==="delete")batch.delete(op.ref);else batch.set(op.ref,op.data)}
-  setTransfer(title,`Lote ${Math.floor(i/perBatch)+1} de ${Math.ceil(totalOps/perBatch)} · ${slice.length} operação(ões)`,Math.min(i+slice.length,totalOps),totalOps);
-  await batch.commit();
- }
-}
-
 const openP=()=>{};
 const selDir=()=>ed.dir||"";
 const isPc=()=>document.documentElement.dataset.v==="pc";
@@ -1453,7 +1439,7 @@ const pick=p=>{ed.pick.has(p)?ed.pick.delete(p):ed.pick.add(p);navigator.vibrate
 const editorStateKey=()=>me?.uid?"ph:editor:"+me.uid:"";
 let restoredEditorUid=null;
 const persistEditorState=()=>{const k=editorStateKey();if(k&&ed)ls.set(k,{id:ed.id,dir:ed.dir,cur:ed.cur,v:ed.v,search:ed.search||"",savedAt:Date.now()})};
-const closeEd=()=>{if(Object.values(ed.files).some(f=>f.dirty)&&!confirm("Tem alterações sem salvar. Fechar mesmo assim?"))return;const k=editorStateKey();if(k)ls.del(k);$("#ed").hidden=true;$("#ed").classList.remove("pv","code");ed=null};
+const closeEd=()=>{const removed=ed&&ed.basePaths?[...ed.basePaths].some(p=>!Object.hasOwn(ed.files,p)):false;if((Object.values(ed.files).some(f=>f.dirty)||removed)&&!confirm("Tem alterações sem salvar. Fechar mesmo assim?"))return;const k=editorStateKey();if(k)ls.del(k);$("#ed").hidden=true;$("#ed").classList.remove("pv","code");ed=null};
 let lpT=0,lp=0;
 document.addEventListener("pointerdown",e=>{const r=ed&&e.target.closest(".fr[data-p]");if(!r)return;lp=0;clearTimeout(lpT);lpT=setTimeout(()=>{lp=1;pick(r.dataset.p)},450)});
 ["pointerup","pointercancel"].forEach(k=>document.addEventListener(k,()=>clearTimeout(lpT)));
@@ -1462,30 +1448,20 @@ const isSecretPath=p=>String(p||"").split("/").some(part=>/^\.env(?:\.|$)/i.test
 const okPath=p=>p&&!p.includes("..")&&!p.includes("//")&&!p.startsWith("/")&&!isSecretPath(p);
 async function ren(){
  if(ed.pick.size!==1)return toast("Selecione um item só para renomear");
- const o=[...ed.pick][0],dir=o.endsWith("/");
- let n=(prompt("Novo caminho (use / para mover de pasta)",o)||"").trim().replace(/^\/+/, "");
- if(!n||n===o)return;
- if(dir&&!n.endsWith("/"))n+="/";
- if(!okPath(n))return toast("Caminho inválido");
- const m=Object.keys(ed.files).filter(p=>dir?p.startsWith(o):p===o),to=p=>dir?(n+p.slice(o.length)):n;
- if(m.some(p=>ed.files[to(p)]))return toast("Já existe um arquivo com esse nome");
- const ops=[],updates=[];
- for(const p of m){
-  const old=ed.files[p],q=to(p),next={...old,path:q,dirty:true,chunkCount:0};
-  ops.push(...fileWriteOps(ed.id,q,next),...fileDeleteOps(ed.id,p,old));
-  updates.push([p,q,next]);
- }
- await commitFileOps(ops,"Movendo arquivos");
- for(const[p,q,next]of updates){delete ed.files[p];next.dirty=false;ed.files[q]=next;if(ed.cur===p)ed.cur=q;}
- ed.pick.clear();
- const rev=Date.now();
- await updateDoc(doc(db,COL.s,ed.id),{rev,status:"pending"});
- cacheFiles(ed.id,rev);drawEd();toast("Movido. Publicação solicitada.");
+ const oldPath=[...ed.pick][0],dir=oldPath.endsWith("/");
+ let nextPath=(prompt("Novo caminho (use / para mover de pasta)",oldPath)||"").trim().replace(/^\/+/,"");
+ if(!nextPath||nextPath===oldPath)return;
+ if(dir&&!nextPath.endsWith("/"))nextPath+="/";
+ if(!okPath(nextPath))return toast("Caminho inválido");
+ const matching=Object.keys(ed.files).filter(p=>dir?p.startsWith(oldPath):p===oldPath),to=p=>dir?nextPath+p.slice(oldPath.length):nextPath;
+ if(matching.some(p=>ed.files[to(p)]))return toast("Já existe um arquivo com esse nome");
+ for(const p of matching){const q=to(p),file={...ed.files[p],path:q,dirty:true};delete ed.files[p];ed.files[q]=file;if(ed.cur===p)ed.cur=q;}
+ ed.pick.clear();drawEd();await save();
 }
 const total=()=>bytesFromFiles(ed.files);
 // Arquivos do projeto já baixados nesta sessão, por revisão: reabrir o editor não lê tudo de novo.
 const filesCache=new Map();
-const cacheFiles=(id,rev)=>{try{filesCache.set(id,{rev,files:Object.fromEntries(Object.entries(ed.files).map(([p,f])=>[p,{path:f.path,content:f.content,enc:f.enc,chunkCount:Number(f.chunkCount||0),size:Number(f.size||sizeOf(f))}]))})}catch{}};
+const cacheFiles=(id,rev)=>{try{filesCache.set(id,{rev,files:Object.fromEntries(Object.entries(ed.files).map(([p,f])=>[p,{path:f.path,content:f.content,enc:f.enc,size:Number(f.size||sizeOf(f)),dirty:false}]))})}catch{}};
 function setTransfer(title,detail="",done=null,total=null,kind="info"){
  const el=$("#fileTransfer");if(!el)return;
  if(!title){el.hidden=true;el.innerHTML="";el.classList.remove("indeterminate");return}
@@ -1497,35 +1473,30 @@ function setTransfer(title,detail="",done=null,total=null,kind="info"){
 }
 async function edit(id,restore=null){
  const site=sites.find(x=>x.id===id),hit=filesCache.get(id),saved=restore||(ls.get(editorStateKey())||{});
- ed={id,files:{},cur:"",open:new Set(),pick:new Set(),dir:"",v:"files",search:""};
+ ed={id,files:{},basePaths:new Set(),cur:"",open:new Set(),pick:new Set(),dir:"",v:"files",search:""};
  $("#prev").hidden=true;$("#ed").classList.remove("pv");$("#ed").hidden=false;
- setTransfer("Carregando arquivos do projeto","Consultando a lista de pastas e arquivos…");
- drawEd();
+ setTransfer("Carregando arquivos do banco local","Consultando a lista de arquivos no celular Principal…");drawEd();
  if(hit&&site&&hit.rev===site.rev){for(const[p,f]of Object.entries(hit.files))if(!isSecretPath(p))ed.files[p]={...f};}
  else{
   try{
-   const snap=await getDocs(collection(db,COL.s,id,"files"));
-   const meta=new Map(),parts=new Map();
-   snap.forEach(d=>{
-    const f=d.data();if(!f||typeof f.path!=="string"||isSecretPath(f.path))return;
-    if(f.chunkedPart){const a=parts.get(f.path)||[];a.push({part:Number(f.part||0),content:String(f.content||"")});parts.set(f.path,a)}
-    else meta.set(f.path,{...f,chunkCount:Number(f.chunkCount||0)});
-   });
-   for(const[p,f]of meta){
-    if(f.chunked){
-     const a=(parts.get(p)||[]).sort((x,y)=>x.part-y.part);
-     if(a.length!==f.chunkCount||a.some((x,i)=>x.part!==i))throw new Error("Arquivo incompleto no armazenamento: "+p+". Abra novamente depois de conferir a sincronização.");
-     f.content=a.map(x=>x.content).join("");
-    }
-    ed.files[p]=f;
+   const manifest=await storageJson("/__patohost/storage/sites/"+encodeURIComponent(id)+"/files");
+   const files=(manifest.files||[]).filter(f=>f&&typeof f.path==="string"&&!isSecretPath(f.path));
+   let loaded=0;
+   for(const file of files){
+    if(!okPath(file.path))continue;
+    const response=await storageRequest("/__patohost/storage/sites/"+encodeURIComponent(id)+"/file?path="+encodeURIComponent(file.path),{timeout:300000});
+    const bytes=new Uint8Array(await response.arrayBuffer());
+    const content=file.enc==="b64"?bytesToBase64(bytes):new TextDecoder("utf-8").decode(bytes);
+    ed.files[file.path]={path:file.path,content,enc:file.enc==="b64"?"b64":"text",size:Number(file.size)||bytes.length,dirty:false};
+    loaded++;setTransfer("Baixando arquivos do banco local",file.path,loaded,files.length,"info");
    }
    if(site)cacheFiles(id,site.rev);
-  }catch(error){setTransfer("Não foi possível carregar os arquivos",error?.message||"Confira a conexão e as permissões do projeto.",null,null,"error");throw error;}
+  }catch(error){setTransfer("Não foi possível carregar os arquivos",error?.message||"Confira a conexão com o celular Principal.",null,null,"error");throw error;}
  }
+ ed.basePaths=new Set(Object.keys(ed.files));
  ed.cur=ed.files["index.html"]?"index.html":Object.keys(ed.files).find(p=>!p.endsWith(".keep"))||"";
  if(saved&&saved.id===id){if(typeof saved.dir==="string"&&(!saved.dir||okPath(saved.dir)))ed.dir=saved.dir||"";if(saved.cur&&ed.files[saved.cur])ed.cur=saved.cur;if(["files","code"].includes(saved.v))ed.v=saved.v;ed.search=String(saved.search||"").slice(0,120)}
- setTransfer(hit&&site&&hit.rev===site.rev?"Arquivos carregados do cache":"Arquivos carregados",`${Object.keys(ed.files).length} arquivo(s) disponível(is).`,1,1,"success");
- drawEd();
+ setTransfer("Arquivos carregados",`${Object.keys(ed.files).length} arquivo(s) disponível(is) no SQLite do Principal.`,1,1,"success");drawEd();
  setTimeout(()=>{if(ed?.id===id)setTransfer()},1800);
 }
 function drawEd(){
@@ -1549,7 +1520,7 @@ function zipProject(files,name){
  }
  const centralSize=centrals.reduce((n,x)=>n+x.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);return new Blob([...locals,...centrals,end],{type:"application/zip"});
 }
-const asFileBytes=f=>f.enc==="b64"?Uint8Array.from(atob(f.content),c=>c.charCodeAt(0)):new TextEncoder().encode(f.content||"");
+const asFileBytes=f=>fileToBytes(f);
 function downloadZip(entries,filename){if(!entries.length)return toast("Não há arquivos para baixar.");const blob=zipProject(entries,filename),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast("Download preparado: "+filename)}
 function downloadProject(){
  const all=Object.entries(ed.files).filter(([p])=>!p.endsWith("/.keep"));if(!all.length)return toast("O projeto ainda não tem arquivos.");
@@ -1566,31 +1537,26 @@ function downloadSelected(){
 }
 async function save(){
  if(!ed||saveBusy)return;
- const projectId=ed.id,currentSite=sites.find(x=>x.id===projectId),kind=currentSite?siteCategory(currentSite):"web",quota=quotaBytes(kind),projected=accountBytes(kind,projectId)+total();
- if(projected>quota)return toast("Limite excedido: "+fmtBytes(projected)+" usados de "+fmtGB(kind==="web"?plan().webStorageMB:plan().apiStorageMB));
- const dirty=Object.values(ed.files).filter(f=>f.dirty);
- if(!dirty.length){toast("Nada para salvar.");return}
- saveBusy=true;
- const buttons=document.querySelectorAll('#ed [data-act="save"],#ed [data-act="publish"]');buttons.forEach(b=>b.disabled=true);
+ const projectId=ed.id,currentSite=sites.find(x=>x.id===projectId),kind="web",quota=quotaBytes(kind),projected=accountBytes(kind,projectId)+total();
+ if(projected>quota)return toast("Limite excedido: "+fmtBytes(projected)+" usados de "+fmtGB(plan().webStorageMB));
+ const dirty=Object.values(ed.files).filter(f=>f.dirty),deletePaths=[...(ed.basePaths||new Set())].filter(p=>!Object.hasOwn(ed.files,p));
+ if(!dirty.length&&!deletePaths.length){toast("Nada para salvar.");return}
+ saveBusy=true;const buttons=document.querySelectorAll('#ed [data-act="save"],#ed [data-act="publish"]');buttons.forEach(b=>b.disabled=true);
  try{
-  const ops=[];
-  for(const f of dirty)ops.push(...fileWriteOps(projectId,f.path,f));
-  await commitFileOps(ops,"Salvando arquivos em partes");
-  const rev=Date.now();
-  setTransfer("Publicando alterações","Atualizando a versão do projeto e avisando o ponto de hospedagem…",dirty.length,dirty.length);
-  await updateDoc(doc(db,COL.s,projectId),{rev,status:"pending",storageBytes:total(),category:kind,...(isRun(currentSite)?{cmd:{a:"start",t:rev}}:{})});
-  dirty.forEach(f=>f.dirty=false);
-  cacheFiles(projectId,rev);
-  log(projectId,"Arquivos salvos, publicação iniciada.");drawEd();
-  setTransfer("Publicação solicitada",`${dirty.length} arquivo(s) enviado(s). O ponto de hospedagem está aplicando as alterações.`,1,1,"success");
-  toast("Arquivos salvos. Publicação solicitada.");
+  setTransfer("Salvando no banco local do Principal","Enviando arquivos e alterações…",0,Math.max(1,dirty.length));
+  const result=await uploadSiteFiles(projectId,dirty,deletePaths);
+  const rev=Date.now(),storageBytes=Number(result.storageBytes)||total();
+  setTransfer("Publicando alterações","Atualizando os metadados do site no Firestore…",1,1,"info");
+  await updateDoc(doc(db,COL.s,projectId),{rev,status:"pending",storageBytes,category:kind,...(isRun(currentSite)?{cmd:{a:"start",t:rev}}:{})});
+  dirty.forEach(f=>{f.dirty=false;f.size=sizeOf(f)});ed.basePaths=new Set(Object.keys(ed.files));
+  const nextSite={...currentSite,rev,status:"pending",storageBytes};sites=sites.map(s=>s.id===projectId?nextSite:s);
+  cacheFiles(projectId,rev);log(projectId,"Arquivos salvos no SQLite do Principal; publicação iniciada.");drawEd();
+  setTransfer("Publicação solicitada",`${dirty.length} arquivo(s) enviados e ${deletePaths.length} removido(s).`,1,1,"success");toast("Arquivos salvos no banco local. Publicação solicitada.");
   setTimeout(()=>{if(ed?.id===projectId)setTransfer()},3200);
  }catch(error){
-  const code=String(error?.code||"");
-  const reason=code.includes("resource-exhausted")?"O Firebase atingiu uma cota de uso/armazenamento. Aguarde a renovação ou revise o plano de cobrança.":code.includes("permission-denied")?"O Firestore recusou a gravação pelas regras de segurança.":code.includes("unavailable")?"O Firebase está indisponível ou sem conexão. Tente novamente.":(error?.message||"Erro desconhecido.");
-  setTransfer("Falha ao salvar/publicar",reason+" Seus arquivos continuam no editor.",null,null,"error");
-  toast("Não foi possível concluir o salvamento: "+reason);
-  throw error;
+  filesCache.delete(projectId);
+  const reason=error?.message||"Erro desconhecido.";
+  setTransfer("Falha ao salvar/publicar",reason+" Seus arquivos continuam no editor.",null,null,"error");toast("Não foi possível concluir o salvamento: "+reason);throw error;
  }finally{saveBusy=false;buttons.forEach(b=>b.disabled=false)}
 }
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"&&ed&&!$("#ed").hidden){e.preventDefault();save().catch(err=>toast(err.message||String(err)))}else if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==="f"&&ed&&!$("#ed").hidden){e.preventDefault();$("#edSearch").focus()}});
@@ -1613,7 +1579,7 @@ $("#fup").onchange=async e=>{
   if(txt){content=await fl.text();enc="text"}
   else{content=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||"").split(",")[1]||"");reader.onerror=()=>reject(reader.error||new Error("Falha ao ler "+fl.name));reader.readAsDataURL(fl)});enc="b64"}
   if(content.length>72*1024*1024){skipped++;toast(fl.name+" ultrapassa o limite de leitura do editor.");return}
-  const previous=ed.files[nm];ed.files[nm]={path:nm,content,enc,dirty:true,chunkCount:Number(previous?.chunkCount||0)};if(!ed.cur)ed.cur=nm;added++;
+  ed.files[nm]={path:nm,content,enc,dirty:true};if(!ed.cur)ed.cur=nm;added++;
  };
  const worker=async()=>{while(true){const pos=index++;if(pos>=files.length)return;const fl=files[pos];try{await readFile(fl)}catch(err){skipped++;console.warn("Falha ao importar arquivo",fl.name,err)}finally{done++;const rel=fl.webkitRelativePath||fl.name;setTransfer("Importando pastas e arquivos",rel,done,totalFiles);if(done%4===0||done===totalFiles)drawEd()}}};
  await Promise.all(Array.from({length:Math.min(1,totalFiles)},()=>worker()));
@@ -1785,7 +1751,7 @@ document.addEventListener("click",async e=>{
   }
   else if(a==="upl")$("#fup").click();
   else if(a==="prev"){const p=$("#prev");p.hidden=!p.hidden;$("#ed").classList.toggle("pv",!p.hidden);if(!p.hidden){ed.v="code";pv()}drawEd()}
-  else if(a==="delf"){const P=[...ed.pick],m=Object.keys(ed.files).filter(p=>P.some(o=>o.endsWith("/")?p.startsWith(o):p===o));if(m.length&&confirm("Apagar "+P.length+" item(ns) com "+m.length+" arquivo(s)?")){const ops=[];for(const p of m)ops.push(...fileDeleteOps(ed.id,p,ed.files[p]));await commitFileOps(ops,"Excluindo arquivos");for(const p of m)delete ed.files[p];ed.pick.clear();if(!ed.files[ed.cur]){ed.cur="";ed.v="files"}const rev=Date.now();await updateDoc(doc(db,COL.s,ed.id),{rev,status:"pending"});cacheFiles(ed.id,rev);drawEd()}}
+  else if(a==="delf"){const P=[...ed.pick],m=Object.keys(ed.files).filter(p=>P.some(o=>o.endsWith("/")?p.startsWith(o):p===o));if(m.length&&confirm("Apagar "+P.length+" item(ns) com "+m.length+" arquivo(s)?")){for(const p of m)delete ed.files[p];ed.pick.clear();if(!ed.files[ed.cur]){ed.cur="";ed.v="files"}drawEd();await save()}}
   else if(a==="save")await save();
   else if(a==="close")closeEd();
  }catch(err){const msg=err.message||String(err);if($("#panel")?.open)panelNote(msg,true,err.code||"");else toast(msg)}
