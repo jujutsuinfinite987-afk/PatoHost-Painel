@@ -660,7 +660,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
-// PatoHost Panel 5.6.5 — descoberta explícita e health-check da API SQLite do Principal.
+// PatoHost Panel 5.6.6 — descoberta explícita e health-check da API SQLite do Principal.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,onSnapshot,writeBatch,runTransaction} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,sendEmailVerification,sendPasswordResetEmail,updateProfile,signOut,EmailAuthProvider,linkWithCredential} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -1162,23 +1162,35 @@ function panelNote(t,err,code=""){
   n.append(title,intro,list);
  }else n.textContent=t;
 }
-let payBaseCache="";
-// O painel fica permanentemente no GitHub Pages. O Principal publica a URL Quick Tunnel
-// em nodeAgents_v2; o Index lê o campo ao vivo e acompanha sua rotação automática.
+let payBaseCache="",payBaseCacheAt=0;
+// O painel fica no GitHub Pages. O túnel para Pix e o túnel para SQLite são
+// descobertos separadamente: não presumimos que o primeiro nó ativo sirva Pix.
 const withTimeout=(url,opt,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...opt,signal:c.signal}).finally(()=>clearTimeout(t))};
 function principalBridgeNodes(){
  return Object.values(nodes).filter(x=>x&&(x.isPrincipal===true||x.role==="principal")&&x.status==="online"&&online(x))
   .sort((a,b)=>nodeSeenAt(b)-nodeSeenAt(a));
 }
 function principalBridgeUrl(){
- // Há instalações antigas que deixam registros de Principal no Firestore.
- // Escolhe o túnel ativo mais recente em vez do primeiro documento retornado.
  for(const n of principalBridgeNodes()){
   if(n.tunnelReady!==true)continue;
   const u=String(n.tunnelUrl||n.storageApiUrl||"").trim().replace(/\/+$/ ,"");
   if(/^https:\/\//i.test(u))return u;
  }
  return "";
+}
+function paymentBridgeCandidates(){
+ const out=[];
+ for(const n of principalBridgeNodes()){
+  if(n.tunnelReady!==true)continue;
+  // Pix continua usando o campo clássico tunnelUrl da 5.6.2. storageApiUrl
+  // é somente fallback para nós que já publicam o endereço de armazenamento.
+  const candidates=[n.tunnelUrl,n.storageApiReady===true?n.storageApiUrl:""];
+  for(const raw of candidates){
+   const u=String(raw||"").trim().replace(/\/+$/ ,"");
+   if(/^https:\/\//i.test(u)&&!out.includes(u))out.push(u);
+  }
+ }
+ return out;
 }
 function storageBridgeCandidates(){
  const out=[];
@@ -1254,17 +1266,25 @@ async function uploadSiteFiles(siteId,files,deletePaths=[]){
   throw error;
  }
 }
-async function payBase(){
- const bridge=principalBridgeUrl();
- if(!bridge){payBaseCache="";throw new Error("Aguardando o celular Principal. Abra o Termux e execute começar para criar a ponte Cloudflare.");}
- const base=bridge+"/pagamentos";
- if(payBaseCache===base)return base;
- const r=await withTimeout(base+"/health",{},10000);
- const j=await r.json().catch(()=>({}));
- if(!r.ok||!j?.ok){payBaseCache="";throw new Error("A ponte do Principal foi encontrada, mas a API Pix ainda não respondeu. Confira começar e status no Termux.");}
- if(!j.config?.mpPix||!j.config?.firebase||!j.config?.webhookPix||!j.config?.publicUrl||!j.config?.siteUrl||!j.config?.allowedOrigin)throw new Error("A API respondeu, mas ainda faltam credenciais Pix, webhook, Firebase ou configuração do GitHub Pages no Principal.");
- if(!j.checks?.mercadoPagoPix||!j.checks?.firestore)throw new Error("A API ainda não confirmou o Access Token Pix e a conexão com o Firestore. Confira os diagnósticos no Principal.");
- payBaseCache=base;return base;
+async function payBase(force=false){
+ const candidates=paymentBridgeCandidates();
+ if(!candidates.length){payBaseCache="";payBaseCacheAt=0;throw new Error("Aguardando o túnel do Principal. No celular Principal, execute começar e aguarde Cloudflare conectada.");}
+ if(!force&&payBaseCache&&candidates.includes(payBaseCache.slice(0,-"/pagamentos".length))&&Date.now()-payBaseCacheAt<10000)return payBaseCache;
+ let lastError=null;
+ for(const bridge of candidates){
+  const base=bridge+"/pagamentos";
+  try{
+   const r=await withTimeout(base+"/health",{method:"GET",cache:"no-store"},7000);
+   const j=await r.json().catch(()=>({}));
+   if(!r.ok||!j?.ok)throw new Error("O túnel respondeu, mas /pagamentos/health não está disponível (HTTP "+r.status+").");
+   if(!j.config?.mpPix||!j.config?.firebase||!j.config?.webhookPix||!j.config?.publicUrl||!j.config?.siteUrl||!j.config?.allowedOrigin)throw new Error("A API Pix respondeu, mas faltam credenciais ou configurações. Confira pagamentos.log no Principal.");
+   if(!j.checks?.mercadoPagoPix||!j.checks?.firestore)throw new Error("A API Pix respondeu, mas Mercado Pago/Firestore não passaram no diagnóstico.");
+   payBaseCache=base;payBaseCacheAt=Date.now();return base;
+  }catch(error){lastError=error;}
+ }
+ payBaseCache="";payBaseCacheAt=0;
+ const detail=lastError?.name==="AbortError"?"tempo esgotado":(lastError?.message||"erro de rede/CORS");
+ throw new Error("Não consegui alcançar a API Pix em nenhum túnel ativo ("+detail+"). Confira o link Cloudflare e a origem CORS no Principal.");
 }
 async function payCall(path,body){
  if(!auth.currentUser)throw new Error("Entre na sua conta primeiro.");
@@ -1272,7 +1292,7 @@ async function payCall(path,body){
  const base=await payBase();
  let r;
  try{r=await withTimeout(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,idToken})},30000)}
- catch{payBaseCache="";throw new Error("A API de pagamento não respondeu. Tente de novo em instantes; a tentativa segura será reutilizada ao repetir.")}
+ catch{payBaseCache="";payBaseCacheAt=0;throw new Error("A API de pagamento perdeu a conexão durante a solicitação. A tentativa segura será reutilizada ao repetir.")}
  const txt=await r.text();let j={};try{j=JSON.parse(txt)}catch{}
  if(!r.ok){const e=new Error(j.erro||("A API respondeu "+r.status+": "+txt.slice(0,90)));e.code=j.codigo||"";throw e}
  return j;
