@@ -6,13 +6,11 @@
 <meta name="theme-color" content="#061416">
 <script>try{localStorage.removeItem("view")}catch(e){}document.documentElement.dataset.v=matchMedia("(min-width:900px)").matches?"pc":"mob"</script>
 <title>PatoHost</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#071411;--panel:#10231e;--panel2:#152e27;--line:#29473d;--text:#edf5ed;--muted:#9bb2a4;--mint:#9de3bd;--lime:#d7f27b;--gold:#ffd978;--red:#ff8989;--radius:20px;--shadow:0 22px 70px #0005}
 html{background:var(--bg);scroll-behavior:smooth}
-body{min-height:100dvh;background:radial-gradient(950px 600px at 88% -12%,#1a4337 0%,transparent 70%),var(--bg);color:var(--text);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:hidden}
+body{min-height:100dvh;background:radial-gradient(950px 600px at 88% -12%,#1a4337 0%,transparent 70%),var(--bg);color:var(--text);font:16px/1.55 "Trebuchet MS",system-ui,sans-serif;overflow-x:hidden}
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;background-image:linear-gradient(#b5e5c308 1px,transparent 1px),linear-gradient(90deg,#b5e5c308 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
 [hidden]{display:none!important}
 button,input,select,textarea{font:inherit}
@@ -508,6 +506,14 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
 @keyframes ftmove{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
 @media(prefers-reduced-motion:reduce){#fileTransfer .ft-fill{transition:none;animation:none}}
 
+/* Modo leve para celulares: detalhes estáticos, sem loops de animação ou blur. */
+.soon-ring,.soon-tag b,#fileTransfer.indeterminate .ft-fill,.auth-loading{animation:none!important}
+.soon-ring{transform:none!important}
+.soon-tag b{opacity:1!important}
+#fileTransfer.indeterminate .ft-fill{width:34%;transform:none!important}
+.mobile-nav,.appbar,.sidebar-backdrop,dialog::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.btn,.home-feature,.card,.nav-item,.funding-fill{transition-duration:.12s!important}
+
 .funding-mount{width:min(1180px,calc(100% - 28px));margin:10px auto 14px}
 .funding-goal{border:1px solid #29463a;border-radius:14px;background:linear-gradient(110deg,#10251d,#0d1d17);padding:10px 13px;color:#e5f1e8}
 .funding-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px}
@@ -753,7 +759,7 @@ function toggleSidebar(){const side=$("#sidebar"),backdrop=$("#sidebarBackdrop")
 window.addEventListener("keydown",e=>{if(e.key==="Escape")closeSidebar()});
 
 /* ---------- pontos de hospedagem e status ao vivo ---------- */
-setInterval(()=>{if(!document.hidden)draw()},30000);   // só redesenha (sem Firestore) enquanto a aba está visível
+setInterval(()=>{if(me&&!paused&&!document.hidden)draw()},60000); // atualiza rótulos de presença sem atividade contínua
 
 /* ---------- catálogo de níveis de recursos (não vendidos separadamente) ---------- */
 const fmtGB=mb=>!Number.isFinite(Number(mb))||Number(mb)>=Number.MAX_SAFE_INTEGER/2?"Ilimitado*":Number(mb)>=1024?(Number(mb)/1024).toFixed(Number(mb)%1024?1:0)+" GB":Number(mb)+" MB";
@@ -779,17 +785,16 @@ let sceneRaf=0;
 function mountScene(canvas,kind){
  if(!canvas)return;
  if(canvas._raf)cancelAnimationFrame(canvas._raf);
- const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
  const palette={home:["#142b20","#9de3bd","#d7f27b"],hosting:["#102d25","#9de3bd","#d7f27b"],apps:["#102d25","#9de3bd","#d7f27b"],node:["#102d25","#9de3bd","#d7f27b"],vps:["#172a3b","#b7c9e8","#d7f27b"],discord:["#211e3c","#b4a6ff","#d7f27b"],whatsapp:["#102d25","#8fe0a8","#d7f27b"],plans:["#1d2e22","#a4dfb5","#d7f27b"],admin:["#102b27","#9de3bd","#8bc2df"]};
  const colors=palette[kind]||palette.home;
  const render=(time=0)=>{
   const box=canvas.getBoundingClientRect();
   if(!box.width||!box.height)return;
-  const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(box.width*dpr),h=Math.round(box.height*dpr);
+  const dpr=Math.min(window.devicePixelRatio||1,1.5),w=Math.round(box.width*dpr),h=Math.round(box.height*dpr);
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   const ctx=canvas.getContext("2d");if(!ctx)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const W=box.width,H=box.height,t=time*.00025;
+  const W=box.width,H=box.height,t=0;
   ctx.clearRect(0,0,W,H);
   const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,colors[0]);bg.addColorStop(1,"#071711");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
   ctx.strokeStyle="#d9f4dc0c";ctx.lineWidth=1;
@@ -805,11 +810,12 @@ function mountScene(canvas,kind){
    for(let i=0;i<5;i++){const x=W*(.63+(i%3)*.075),y=H*(.28+Math.floor(i/3)*.31)+Math.sin(t*2+i)*5;ctx.save();ctx.translate(x,y);ctx.rotate((i-2)*.05);ctx.fillStyle="#d8f1d8";ctx.globalAlpha=.13;ctx.fillRect(-28,-20,56,42);ctx.globalAlpha=.7;ctx.strokeStyle=colors[1];ctx.strokeRect(-28,-20,56,42);ctx.fillStyle=colors[1];ctx.globalAlpha=.55;for(let k=0;k<3;k++)ctx.fillRect(-19,-10+k*9,30-k*3,2);ctx.restore()}
   }
   ctx.globalAlpha=1;
-  for(let i=0;i<20;i++){const x=((i*71+Math.sin(t*3+i)*16)%(W+20)),y=(i*47+Math.cos(t*2+i)*13)%(H+10);ctx.beginPath();ctx.arc(x,y,(i%3)+.7,0,Math.PI*2);ctx.fillStyle=colors[1];ctx.globalAlpha=.12+(i%4)*.06;ctx.fill()}
+  for(let i=0;i<12;i++){const x=(i*71+16)%(W+20),y=(i*47+13)%(H+10);ctx.beginPath();ctx.arc(x,y,(i%3)+.7,0,Math.PI*2);ctx.fillStyle=colors[1];ctx.globalAlpha=.12+(i%4)*.06;ctx.fill()}
   ctx.globalAlpha=1;
-  if(!reduced&&!document.hidden&&canvas.isConnected&&canvas.getBoundingClientRect().width){canvas._raf=requestAnimationFrame(render)}
  };
- canvas._raf=requestAnimationFrame(render);
+ // O desenho é estático: não agenda requestAnimationFrame contínuo.
+ canvas._raf=0;
+ render(0);
 }
 const IC={"duck": "<path d=\"M5 14.5c0-2.6 2-4.5 4.4-4.5H11c1.9 0 3 1 3 2.6 0 1.4 1.4 1.9 2.8 1.9H18c0 2.6-2.3 4-5.3 4H9c-2.2 0-4-1.4-4-4z\"/><circle cx=\"9\" cy=\"7\" r=\"3\"/><path d=\"m11.8 7.4 2.7.4-2.2 1.3\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18\"/>", "pick": "<path d=\"m10 10 9.5 9.5\"/><path d=\"M4.5 9.5C7 5 13 4 17.5 7c.9 5-.8 8.5-4 11\"/>", "cube": "<path d=\"m12 3 8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"m4 7.5 8 4.5 8-4.5M12 12v9\"/>", "cog": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3.2 2\"/>", "braces": "<path d=\"M8.5 4C6 4 6 6 6 8s0 3-2 4c2 1 2 2 2 4s0 4 2.5 4M15.5 4C18 4 18 6 18 8s0 3 2 4c-2 1-2 2-2 4s0 4-2.5 4\"/>", "terminal": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"15\" rx=\"3\"/><path d=\"m7 10 3 2.5L7 15M12.5 15H17\"/>", "diamond": "<path d=\"M12 3 21 12l-9 9-9-9z\"/><path d=\"m12 8 4 4-4 4-4-4z\"/>", "pulse": "<path d=\"M3 12h4l2.5-6 4 12 2.5-6H21\"/>", "sliders": "<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"m20 20-4.2-4.2\"/>", "phone": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.6\"/><path d=\"M11 18h2\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12.3 2.8 2.8 5.5-5.6\"/>", "eye": "<path d=\"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z\"/><circle cx=\"12\" cy=\"12\" r=\"2.8\"/>", "download": "<path d=\"M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14\"/>", "upload": "<path d=\"M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "home": "<path d=\"m3.5 11 8.5-7 8.5 7M6 9.5V20h12V9.5\"/>", "pencil": "<path d=\"m4 20 1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z\"/>", "trash": "<path d=\"M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6\"/>", "file": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4\"/>", "fileplus": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4M12 11v6M9 14h6\"/>", "folder": "<path d=\"M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z\"/>", "folderplus": "<path d=\"M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z\"/><path d=\"M12 11.5v5M9.5 14h5\"/>", "up": "<path d=\"M12 19V6M6.5 11.5 12 6l5.5 5.5\"/>", "image": "<rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"2.5\"/><circle cx=\"9\" cy=\"10\" r=\"1.6\"/><path d=\"m4 17 5-4.5 4 3.5 3-2.5 4.5 3.5\"/>", "media": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"m10 9.5 5 2.5-5 2.5z\"/>", "json": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M10 12c-1 0-1 .8-1 1.5S9 15 8.2 15M14 12c1 0 1 .8 1 1.5s0 1.5.8 1.5\"/>", "style": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M9.5 12h5M9.5 15.5h3\"/>", "code": "<path d=\"m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13\"/>", "chart": "<path d=\"M4 20V10M10 20V4M16 20v-7M21 20H3\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3.5 19c.5-3.2 2.6-5 5.5-5s5 1.8 5.5 5M16 5.3a3 3 0 0 1 0 5.4M17.5 14.2c1.8.6 3 2.2 3.3 4.8\"/>", "receipt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9.5 8h5M9.5 12h5\"/>", "server": "<rect x=\"3.5\" y=\"4\" width=\"17\" height=\"6.5\" rx=\"2\"/><rect x=\"3.5\" y=\"13.5\" width=\"17\" height=\"6.5\" rx=\"2\"/><path d=\"M7.5 7.2h.1M7.5 16.8h.1\"/>"};
 const svgi=(n,c="")=>`<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||""}</svg>`;
@@ -1183,13 +1189,21 @@ async function storageJson(path,opt={}){const response=await storageRequest(path
 function fileToBytes(file){return file.enc==="b64"?Uint8Array.from(atob(file.content||""),c=>c.charCodeAt(0)):new TextEncoder().encode(String(file.content||""))}
 function bytesToBase64(bytes){let binary="";const chunk=0x8000;for(let i=0;i<bytes.length;i+=chunk)binary+=String.fromCharCode(...bytes.subarray(i,i+chunk));return btoa(binary)}
 async function uploadSiteFiles(siteId,files,deletePaths=[]){
- const batchId=crypto.randomUUID();
+ const batchId=crypto.randomUUID();let next=0,completed=0,firstError=null;
+ const parallel=Math.min(3,Math.max(1,files.length));
  try{
-  for(let i=0;i<files.length;i++){
-   const file=files[i],bytes=fileToBytes(file);
-   setTransfer("Enviando arquivos ao Principal",file.path,i,files.length,"info");
-   await storageRequest("/__patohost/storage/sites/"+encodeURIComponent(siteId)+"/file?path="+encodeURIComponent(file.path)+"&batch="+encodeURIComponent(batchId),{method:"PUT",timeout:300000,headers:{"Content-Type":"application/octet-stream","X-PatoHost-Encoding":file.enc==="b64"?"b64":"text"},body:bytes});
-  }
+  await Promise.all(Array.from({length:parallel},async()=>{
+   while(!firstError){
+    const i=next++;if(i>=files.length)return;
+    const file=files[i],bytes=fileToBytes(file);
+    setTransfer("Enviando arquivos ao Principal",file.path,completed,files.length,"info");
+    try{
+     await storageRequest("/__patohost/storage/sites/"+encodeURIComponent(siteId)+"/file?path="+encodeURIComponent(file.path)+"&batch="+encodeURIComponent(batchId),{method:"PUT",timeout:300000,headers:{"Content-Type":"application/octet-stream","X-PatoHost-Encoding":file.enc==="b64"?"b64":"text"},body:bytes});
+     completed++;setTransfer("Enviando arquivos ao Principal",file.path,completed,files.length,"info");
+    }catch(error){firstError||=error;return}
+   }
+  }));
+  if(firstError)throw firstError;
   const result=await storageJson("/__patohost/storage/sites/"+encodeURIComponent(siteId)+"/commit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({batchId,deletePaths})});
   return result;
  }catch(error){
@@ -1481,15 +1495,23 @@ async function edit(id,restore=null){
   try{
    const manifest=await storageJson("/__patohost/storage/sites/"+encodeURIComponent(id)+"/files");
    const files=(manifest.files||[]).filter(f=>f&&typeof f.path==="string"&&!isSecretPath(f.path));
-   let loaded=0;
-   for(const file of files){
-    if(!okPath(file.path))continue;
-    const response=await storageRequest("/__patohost/storage/sites/"+encodeURIComponent(id)+"/file?path="+encodeURIComponent(file.path),{timeout:300000});
-    const bytes=new Uint8Array(await response.arrayBuffer());
-    const content=file.enc==="b64"?bytesToBase64(bytes):new TextDecoder("utf-8").decode(bytes);
-    ed.files[file.path]={path:file.path,content,enc:file.enc==="b64"?"b64":"text",size:Number(file.size)||bytes.length,dirty:false};
-    loaded++;setTransfer("Baixando arquivos do banco local",file.path,loaded,files.length,"info");
-   }
+   let loaded=0,nextFile=0,firstError=null;
+   const validFiles=files.filter(file=>okPath(file.path));
+   const readerCount=Math.min(3,Math.max(1,validFiles.length));
+   await Promise.all(Array.from({length:readerCount},async()=>{
+    while(!firstError){
+     const index=nextFile++;if(index>=validFiles.length)return;
+     const file=validFiles[index];
+     try{
+      const response=await storageRequest("/__patohost/storage/sites/"+encodeURIComponent(id)+"/file?path="+encodeURIComponent(file.path),{timeout:300000});
+      const bytes=new Uint8Array(await response.arrayBuffer());
+      const content=file.enc==="b64"?bytesToBase64(bytes):new TextDecoder("utf-8").decode(bytes);
+      ed.files[file.path]={path:file.path,content,enc:file.enc==="b64"?"b64":"text",size:Number(file.size)||bytes.length,dirty:false};
+      loaded++;setTransfer("Baixando arquivos do banco local",file.path,loaded,validFiles.length,"info");
+     }catch(error){firstError||=error;return}
+    }
+   }));
+   if(firstError)throw firstError;
    if(site)cacheFiles(id,site.rev);
   }catch(error){setTransfer("Não foi possível carregar os arquivos",error?.message||"Confira a conexão com o celular Principal.",null,null,"error");throw error;}
  }
