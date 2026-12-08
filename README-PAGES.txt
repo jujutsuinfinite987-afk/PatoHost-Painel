@@ -1,4 +1,4 @@
-PATOHOST 5.6.4 — PAINEL ESTÁTICO (GITHUB PAGES)
+PATOHOST 5.6.5 — PAINEL ESTÁTICO (GITHUB PAGES)
 
 Este diretório contém o index.html e os arquivos estáticos do painel.
 
@@ -18,3 +18,7 @@ ARQUIVOS DOS SITES
 
 PUBLICAÇÃO
 Publique o conteúdo desta pasta no repositório PatoHost-Painel mantendo o GitHub Pages no endereço oficial acima.
+
+
+VERSÃO 5.6.5
+Ao publicar esta atualização, envie este index.html para o repositório GitHub Pages. O painel descobre storageApiUrl no documento do Principal e valida /__patohost/storage/health antes de transferir arquivos.

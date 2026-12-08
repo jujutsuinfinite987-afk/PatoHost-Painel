@@ -660,6 +660,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
+// PatoHost Panel 5.6.5 — descoberta explícita e health-check da API SQLite do Principal.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,onSnapshot,writeBatch,runTransaction} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,sendEmailVerification,sendPasswordResetEmail,updateProfile,signOut,EmailAuthProvider,linkWithCredential} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -735,7 +736,8 @@ const accountBytes=(kind,excludeId=null)=>sites.filter(s=>s.id!==excludeId&&site
 const quotaBytes=kind=>{const base=Number(kind==="web"?plan().webStorageMB:plan().apiStorageMB)||0;const mb=kind==="web"?base+Math.max(0,Number(me?.extraWebStorageMB)||0):base;return mb>=Number.MAX_SAFE_INTEGER/2?Infinity:mb*1048576};
 const fmtBytes=n=>n<1048576?(n/1024).toFixed(0)+" KB":(n/1048576).toFixed(2)+" MB";
 // O celular avisa que está vivo a cada n.beatMs (padrão 5 min); considera online até 2 avisos perdidos.
-const online=n=>Date.now()-(n.lastSeen||0)<((Number(n.beatMs)||30000)*2+60000);
+const nodeSeenAt=n=>{const v=n?.lastSeen;if(typeof v==="number")return v;if(typeof v==="string"){const t=Date.parse(v);return Number.isFinite(t)?t:0}if(v&&typeof v.toMillis==="function")return v.toMillis();if(v&&Number.isFinite(Number(v.seconds)))return Number(v.seconds)*1000;return 0};
+const online=n=>{const seen=nodeSeenAt(n);return seen>0&&Date.now()-seen<((Number(n.beatMs)||30000)*2+60000)};
 const siteUrl=s=>{
  if(!s||s.type==="termux"||s.type==="discord")return"";
  const n=nodes[s.nodeId];
@@ -1164,26 +1166,67 @@ let payBaseCache="";
 // O painel fica permanentemente no GitHub Pages. O Principal publica a URL Quick Tunnel
 // em nodeAgents_v2; o Index lê o campo ao vivo e acompanha sua rotação automática.
 const withTimeout=(url,opt,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...opt,signal:c.signal}).finally(()=>clearTimeout(t))};
-function principalBridgeUrl(){
- const n=Object.values(nodes).find(x=>x?.isPrincipal===true||x?.role==="principal");
- if(!n||n.status!=="online"||!online(n)||n.tunnelReady!==true)return"";
- const u=String(n.tunnelUrl||"").trim().replace(/\/+$/,"");
- return /^https:\/\//i.test(u)?u:"";
+function principalBridgeNodes(){
+ return Object.values(nodes).filter(x=>x&&(x.isPrincipal===true||x.role==="principal")&&x.status==="online"&&online(x))
+  .sort((a,b)=>nodeSeenAt(b)-nodeSeenAt(a));
 }
-
+function principalBridgeUrl(){
+ // Há instalações antigas que deixam registros de Principal no Firestore.
+ // Escolhe o túnel ativo mais recente em vez do primeiro documento retornado.
+ for(const n of principalBridgeNodes()){
+  if(n.tunnelReady!==true)continue;
+  const u=String(n.tunnelUrl||n.storageApiUrl||"").trim().replace(/\/+$/ ,"");
+  if(/^https:\/\//i.test(u))return u;
+ }
+ return "";
+}
+function storageBridgeCandidates(){
+ const out=[];
+ for(const n of principalBridgeNodes()){
+  const ready=n.storageApiReady===true||n.tunnelReady===true;
+  const u=String((n.storageApiReady===true&&n.storageApiUrl)||n.storageApiUrl||n.tunnelUrl||"").trim().replace(/\/+$/ ,"");
+  if(ready&&/^https:\/\//i.test(u)&&!out.includes(u))out.push(u);
+ }
+ return out;
+}
 function storageBridge(){
- const bridge=principalBridgeUrl();
- if(!bridge)throw new Error("O celular Principal está desconectado. Abra o Termux nele e confira o comando status.");
+ const bridge=storageBridgeCandidates()[0]||principalBridgeUrl();
+ if(!bridge)throw new Error("A API de armazenamento ainda não publicou um túnel ativo. No celular Principal, execute começar e aguarde a mensagem de Cloudflare conectada; depois atualize esta página.");
  return bridge;
+}
+const storageHealthCache=new Map();
+async function checkStorageApi(base,force=false){
+ const cached=storageHealthCache.get(base);
+ if(!force&&cached&&Date.now()-cached<15000)return true;
+ let response;
+ try{response=await withTimeout(base+"/__patohost/storage/health",{method:"GET",cache:"no-store"},12000)}
+ catch(error){throw new Error(error?.name==="AbortError"?"A Cloudflare encontrou o Principal, mas a API de armazenamento não respondeu em 12 segundos.":"O túnel do Principal existe, mas não foi possível alcançar a API SQLite. Confira o status do Agent e a conexão Cloudflare.")}
+ const body=await response.json().catch(()=>({}));
+ if(!response.ok||body?.ok!==true||body?.database!=="sqlite")throw new Error(body?.error||`A API SQLite do Principal respondeu HTTP ${response.status} ou não está pronta.`);
+ storageHealthCache.set(base,Date.now());return true;
 }
 async function storageRequest(path,opt={}){
  if(!auth.currentUser)throw new Error("Entre na sua conta primeiro.");
  const token=await auth.currentUser.getIdToken();
- let response;
- try{response=await withTimeout(storageBridge()+path,{...opt,headers:{Authorization:"Bearer "+token,...(opt.headers||{})}},Math.max(120000,Number(opt.timeout)||0))}
- catch(error){if(error?.name==="AbortError")throw new Error("O Principal demorou para responder ao armazenamento. Verifique a conexão e tente novamente.");throw new Error("Não foi possível conectar ao banco local do Principal. Confira o Termux e o link Cloudflare.")}
- if(!response.ok){const body=await response.text().catch(()=>"");let detail="";try{detail=JSON.parse(body).error||""}catch{};throw new Error(detail||("O banco local respondeu HTTP "+response.status))}
- return response;
+ const candidates=storageBridgeCandidates();
+ if(!candidates.length){const base=principalBridgeUrl();if(base)candidates.push(base)}
+ if(!candidates.length)throw new Error("Não encontrei um túnel ativo da API de armazenamento. No Principal, execute começar e aguarde Cloudflare conectada.");
+ let lastError=null;
+ for(const base of candidates){
+  for(let attempt=0;attempt<2;attempt++){
+   try{
+    await checkStorageApi(base,attempt>0);
+    const response=await withTimeout(base+path,{...opt,headers:{Authorization:"Bearer "+token,...(opt.headers||{})},cache:"no-store"},Math.max(120000,Number(opt.timeout)||0));
+    if(!response.ok){const body=await response.text().catch(()=>"");let detail="";try{detail=JSON.parse(body).error||""}catch{};const error=new Error(detail||("A API SQLite respondeu HTTP "+response.status));error.storageHttp=true;throw error}
+    return response;
+   }catch(error){
+    if(error?.storageHttp)throw error;
+    lastError=error;storageHealthCache.delete(base);
+    if(attempt===0)await new Promise(resolve=>setTimeout(resolve,700));
+   }
+  }
+ }
+ throw lastError||new Error("Não foi possível conectar à API SQLite do Principal.");
 }
 async function storageJson(path,opt={}){const response=await storageRequest(path,opt);return response.json()}
 function fileToBytes(file){return file.enc==="b64"?Uint8Array.from(atob(file.content||""),c=>c.charCodeAt(0)):new TextEncoder().encode(String(file.content||""))}
