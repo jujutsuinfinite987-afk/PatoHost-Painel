@@ -671,9 +671,10 @@ const PLANS={
  scale:{n:"Pato Escala",price:39.9,webStorageMB:51200,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["50 GB para arquivos dos sites","Para portfólios e catálogos maiores","Maior cota comercial de armazenamento"],vip:1},
  adm:{n:"Plano ADM",price:0,webStorageMB:Number.MAX_SAFE_INTEGER,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["Sem cota comercial de armazenamento por conta","Reservado a contas com função administrativa","Sujeito ao disco físico, Firebase e políticas do provedor"],vip:1}};
 // ===== PAGAMENTOS =====
-// Painel fixo no GitHub Pages; a API Pix é um serviço HTTPS separado.
-// Não coloque a URL do GitHub Pages aqui: ela não executa backend Node.js.
-const PAY_API = "";
+// Painel fixo no GitHub Pages; a API Pix é exposta pela ponte do Principal.
+// O endereço atual é descoberto do Firestore e não é gravado estaticamente aqui.
+// PAY_API é descoberto ao vivo no registro Firestore do celular Principal.
+// O endereço da ponte pode mudar a cada reinício sem republicar este arquivo.
 /* ================== */
 const COL={n:"nodeAgents_v2",s:"sites_v2"};   // precisam ser iguais a NODES_COLLECTION / SITES_COLLECTION do agent.mjs
 
@@ -1160,19 +1161,25 @@ function panelNote(t,err,code=""){
  }else n.textContent=t;
 }
 let payBaseCache="";
-// O painel fica permanentemente no GitHub Pages. A API Pix é outro serviço HTTPS.
-// Não use o endereço Pages como PAY_API: GitHub Pages não executa endpoints de API.
+// O painel fica permanentemente no GitHub Pages. O Principal publica a URL Quick Tunnel
+// em nodeAgents_v2; o Index lê o campo ao vivo e acompanha sua rotação automática.
 const withTimeout=(url,opt,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...opt,signal:c.signal}).finally(()=>clearTimeout(t))};
+function principalBridgeUrl(){
+ const n=Object.values(nodes).find(x=>x?.isPrincipal===true||x?.role==="principal");
+ if(!n||n.status!=="online"||!online(n)||n.tunnelReady!==true)return"";
+ const u=String(n.tunnelUrl||"").trim().replace(/\/+$/,"");
+ return /^https:\/\//i.test(u)?u:"";
+}
 async function payBase(){
- if(payBaseCache)return payBaseCache;
- if(!PAY_API||!/^https:\/\//i.test(PAY_API)||/SEU-|EXEMPLO|YOUR-/i.test(PAY_API))
-  throw new Error("API Pix não configurada. O painel está no GitHub Pages, mas o processamento precisa de um backend HTTPS público separado. Não use a URL do painel como PAY_API.");
- const base=PAY_API.replace(/\/+$/,"");
- const r=await withTimeout(base+"/health",{},8000);
+ const bridge=principalBridgeUrl();
+ if(!bridge){payBaseCache="";throw new Error("Aguardando o celular Principal. Abra o Termux e execute começar para criar a ponte Cloudflare.");}
+ const base=bridge+"/pagamentos";
+ if(payBaseCache===base)return base;
+ const r=await withTimeout(base+"/health",{},10000);
  const j=await r.json().catch(()=>({}));
- if(!r.ok||!j?.ok)throw new Error("A API de pagamentos não respondeu corretamente. Confira o serviço no celular Principal.");
-  if(!j.config?.mpPix||!j.config?.firebase||!j.config?.webhookPix||!j.config?.publicUrl||!j.config?.siteUrl||!j.config?.allowedOrigin)throw new Error("A API respondeu, mas faltam Access Token Pix, webhook Pix, domínio HTTPS, Firebase ou origem do GitHub Pages no Principal.");
-  if(!j.checks?.mercadoPagoPix||!j.checks?.firestore)throw new Error("A API ainda não confirmou o Access Token Pix e a conexão com o Firestore. Confira os diagnósticos no Principal.");
+ if(!r.ok||!j?.ok){payBaseCache="";throw new Error("A ponte do Principal foi encontrada, mas a API Pix ainda não respondeu. Confira começar e status no Termux.");}
+ if(!j.config?.mpPix||!j.config?.firebase||!j.config?.webhookPix||!j.config?.publicUrl||!j.config?.siteUrl||!j.config?.allowedOrigin)throw new Error("A API respondeu, mas ainda faltam credenciais Pix, webhook, Firebase ou configuração do GitHub Pages no Principal.");
+ if(!j.checks?.mercadoPagoPix||!j.checks?.firestore)throw new Error("A API ainda não confirmou o Access Token Pix e a conexão com o Firestore. Confira os diagnósticos no Principal.");
  payBaseCache=base;return base;
 }
 async function payCall(path,body){
