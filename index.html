@@ -491,6 +491,12 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
 .soon-list{display:grid;gap:9px;margin:18px 0 22px;list-style:none}.soon-list li{display:flex;align-items:center;gap:10px;color:#d4e2d7;font-size:13px}.soon-list .ico{font-size:17px;color:var(--tone)}
 @media(max-width:700px){.soon-hero{grid-template-columns:1fr;padding:24px 20px;gap:22px}.soon-art{width:140px;font-size:62px;margin:0 auto}.soon-copy{text-align:left}.soon-copy .row .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){.soon-ring,.soon-tag b{animation:none}}
+
+.duck-tag{position:fixed;right:18px;bottom:18px;z-index:1000;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#fff7d6,#f1c94f);border:1px solid #d8ae35;box-shadow:0 8px 28px #0003;font-size:27px;text-decoration:none;transition:transform .18s,opacity .18s}
+.duck-tag:hover{transform:translateY(-3px) scale(1.04)}
+.duck-tag[hidden]{display:none!important}
+#googlePasswordFields{margin:12px 0}
+#googlePasswordFields .auth-note{margin-bottom:14px}
 </style>
 <style>
 #fileTransfer{margin:0 10px 8px;padding:9px 11px;border:1px solid #294238;border-radius:10px;background:#10251d;color:#dcebe2;font-size:12px;line-height:1.4}
@@ -628,6 +634,11 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
    <div class="auth-note">Seus projetos ficam vinculados ao seu email. Você não precisa criar um nome de usuário.</div>
   </section>
 
+  <section id="googlePasswordFields" hidden>
+   <div class="auth-note" id="googlePasswordNote">Para proteger sua conta, confirme ou crie uma senha PatoHost. Ela será solicitada sempre que entrar com Google.</div>
+   <div class="auth-field"><label for="gp">Senha PatoHost</label><div class="auth-pass-wrap"><input id="gp" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password"><button class="auth-pass-toggle" type="button" data-act="togglepass" data-target="gp">Mostrar</button></div></div>
+   <div class="auth-field" id="googlePasswordConfirmWrap"><label for="gpc">Confirmar senha</label><div class="auth-pass-wrap"><input id="gpc" type="password" placeholder="Repita a senha" autocomplete="new-password"><button class="auth-pass-toggle" type="button" data-act="togglepass" data-target="gpc">Mostrar</button></div></div>
+  </section>
   <p class="err" id="ae" role="alert" aria-live="polite"></p>
   <button class="btn p auth-primary" id="dgo" type="submit">Entrar</button>
   <div id="socialFields"><div class="auth-divider">ou continue com</div>
@@ -644,20 +655,24 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
  </div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
+<a id="duckTag" class="duck-tag" href="https://jujutsuinfinite987-afk.github.io/PatoHost-Painel/" aria-label="PatoHost oficial" title="PatoHost oficial">🦆</a>
 
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,onSnapshot,writeBatch,runTransaction} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,sendEmailVerification,sendPasswordResetEmail,updateProfile,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,onSnapshot,writeBatch,runTransaction} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,sendEmailVerification,sendPasswordResetEmail,updateProfile,signOut,EmailAuthProvider,linkWithCredential} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 /* ===== CONFIG ===== */
 const CFG={apiKey:"AIzaSyCgKxuZqyMLTdyY4cYUUZ22hkbni1TYwos",authDomain:"patohost-ad2ac.firebaseapp.com",projectId:"patohost-ad2ac",storageBucket:"patohost-ad2ac.firebasestorage.app",messagingSenderId:"252211991320",appId:"1:252211991320:web:c379cc51d6df04f862846d",measurementId:"G-XWC7ZNZVL1"};
-// Planos de hospedagem web: preços e cotas existentes foram preservados.
+// Catálogo gradual: preços e cotas são espelhados no backend de pagamentos.
 const PLANS={
  free:{n:"Pato Base",price:0,webStorageMB:512,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["Hospedagem de sites estáticos","512 MB para arquivos dos sites","Editor e publicação pelo painel"]},
+ nano:{n:"Pato Nuvem",price:2.9,webStorageMB:1024,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["1 GB para arquivos dos sites","Ideal para página pessoal e portfólio","Comece pequeno e evolua quando precisar"]},
  starter:{n:"Pato Start",price:4.9,webStorageMB:2048,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["2 GB para arquivos dos sites","Editor e publicação pelo painel","Para sites pessoais e páginas leves"]},
- creator:{n:"Pato Criador",price:9.9,webStorageMB:8192,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["8 GB para arquivos dos sites","Mais espaço para imagens e páginas","Sem cobrança por quantidade de sites"]},
- studio:{n:"Pato Studio",price:19.9,webStorageMB:20480,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["20 GB para arquivos dos sites","Para sites maiores e vários projetos","Sem cobrança por quantidade de sites"],vip:1},
+ maker:{n:"Pato Maker",price:7.9,webStorageMB:4096,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["4 GB para arquivos dos sites","Mais espaço para imagens e conteúdo","Para projetos em crescimento"]},
+ creator:{n:"Pato Criador",price:9.9,webStorageMB:8192,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["8 GB para arquivos dos sites","Mais espaço para imagens e páginas","Para vários projetos estáticos"]},
+ studio:{n:"Pato Studio",price:19.9,webStorageMB:20480,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["20 GB para arquivos dos sites","Para sites maiores e vários projetos","Mais folga para conteúdo e mídia"],vip:1},
+ scale:{n:"Pato Escala",price:39.9,webStorageMB:51200,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["50 GB para arquivos dos sites","Para portfólios e catálogos maiores","Maior cota comercial de armazenamento"],vip:1},
  adm:{n:"Plano ADM",price:0,webStorageMB:Number.MAX_SAFE_INTEGER,apiStorageMB:0,apiRamMB:0,apiPerProcessMB:0,features:["Sem cota comercial de armazenamento por conta","Reservado a contas com função administrativa","Sujeito ao disco físico, Firebase e políticas do provedor"],vip:1}};
 // ===== PAGAMENTOS =====
 /* ================== */
@@ -677,6 +692,8 @@ const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch{r
 
 let pings={},me=null,nodes={},sites=[],allSites=[],admErr=false,users=[],reqs=[],unsubs=[],admUnsubs=[],reqUnsub=null,admOn=false,paused=false,pauseT=0,amode="login",ed=null,logs={};
 let authAction=false,authTransition=0,activeUid=null,saveBusy=false;
+const googlePasswordVerified=new Set();
+let pendingGoogleUser=null,pendingGoogleCredential=null,googlePasswordHasProvider=false;
 let ui=ls.get("ui")||{tab:"hosting",cur:null},tab=(["hosting","plans","admin","adm"].includes(ui.tab)?ui.tab:"hosting"),cur=ui.cur;
 const SERVICE_TABS=["hosting"];
 const go=(t,c=null)=>{tab=[...SERVICE_TABS,"plans","admin","adm"].includes(t)?t:"hosting";cur=tab==="hosting"?c:null;ls.set("ui",{tab,cur})};
@@ -709,7 +726,7 @@ const siteCategory=()=>"web";
 const serviceTabFor=()=>"hosting";
 const bytesFromFiles=files=>Object.values(files||{}).reduce((n,f)=>n+(f.enc==="b64"?Math.floor(String(f.content||"").length*.75):new Blob([String(f.content||"")]).size),0);
 const accountBytes=(kind,excludeId=null)=>sites.filter(s=>s.id!==excludeId&&siteCategory(s)===kind).reduce((n,s)=>n+Number(s.storageBytes||0),0);
-const quotaBytes=kind=>{const mb=Number(kind==="web"?plan().webStorageMB:plan().apiStorageMB)||0;return mb>=Number.MAX_SAFE_INTEGER/2?Infinity:mb*1048576};
+const quotaBytes=kind=>{const base=Number(kind==="web"?plan().webStorageMB:plan().apiStorageMB)||0;const mb=kind==="web"?base+Math.max(0,Number(me?.extraWebStorageMB)||0):base;return mb>=Number.MAX_SAFE_INTEGER/2?Infinity:mb*1048576};
 const fmtBytes=n=>n<1048576?(n/1024).toFixed(0)+" KB":(n/1048576).toFixed(2)+" MB";
 // O celular avisa que está vivo a cada n.beatMs (padrão 5 min); considera online até 2 avisos perdidos.
 const online=n=>Date.now()-(n.lastSeen||0)<((Number(n.beatMs)||30000)*2+60000);
@@ -742,7 +759,7 @@ setInterval(()=>{if(!document.hidden)draw()},30000);   // só redesenha (sem Fir
 const fmtGB=mb=>!Number.isFinite(Number(mb))||Number(mb)>=Number.MAX_SAFE_INTEGER/2?"Ilimitado*":Number(mb)>=1024?(Number(mb)/1024).toFixed(Number(mb)%1024?1:0)+" GB":Number(mb)+" MB";
 const subOf=k=>me?.subs?.[k]||null;
 const planBtn=(k,p,current)=>{
- if(k!=="free"&&!me?.uid)return `<button class="btn ${k==="creator"?"p":""}" data-act="auth" data-m="reg">Criar conta para escolher</button>`;
+ if(k!=="free"&&!me?.uid)return `<button class="btn ${(k==="creator"||k==="nano")?"p":""}" data-act="auth" data-m="reg">Criar conta para escolher</button>`;
  if(k==="adm")return '<button class="btn soft" disabled>Concedido pela função ADM</button>';
  if(k==="free"){return `<button class="btn soft" disabled>${current?"Nível atual":"Incluído grátis"}</button>`}
  const sp=subOf("plan"),mine=sp&&sp.item===k&&["authorized","cancelling"].includes(sp.status);
@@ -750,14 +767,14 @@ const planBtn=(k,p,current)=>{
   ?`<button class="btn soft" disabled>Cancelada · vale até ${sp.ate?new Date(sp.ate).toLocaleDateString("pt-BR"):"o fim do mês"}</button>`
   :`<button class="btn soft" data-act="subcancel" data-kind="plan">Cancelar assinatura</button>`}
  const pixOn=Number(me?.planPixAte)>Date.now()&&current;
- return `<button class="btn ${k==="creator"?"p":""}" data-act="planbuy" data-k="${k}">${pixOn?"Renovar · Pix ativo até "+new Date(me.planPixAte).toLocaleDateString("pt-BR"):current?"Assinar este nível":(sp&&["authorized"].includes(sp.status)?"Trocar para este":"Assinar a partir de "+money(p.price)+"/mês")}</button>`;
+ return `<button class="btn ${(k==="creator"||k==="nano")?"p":""}" data-act="planbuy" data-k="${k}">${pixOn?"Renovar · Pix ativo até "+new Date(me.planPixAte).toLocaleDateString("pt-BR"):current?"Assinar este nível":(sp&&["authorized"].includes(sp.status)?"Trocar para este":"Assinar a partir de "+money(p.price)+"/mês")}</button>`;
 };
 const cards=()=>Object.entries(PLANS).filter(([k])=>k!=="adm"||isAdmin()).map(([k,item])=>{
  const current=k===planKey();
- const expl={free:"Para publicar um site simples e começar sem custo.",starter:"Para sites pessoais, páginas de apresentação e projetos pequenos.",creator:"Para quem precisa de mais espaço para imagens, páginas e arquivos.",studio:"Para quem administra vários sites ou projetos maiores.",adm:"Acesso administrativo especial, reservado à equipe PatoHost."}[k];
- const label=current?"Seu plano":k==="creator"?"Mais escolhido":k==="adm"?"Acesso restrito":"Plano de sites";
+ const expl={free:"Para publicar um site simples e começar sem custo.",nano:"Para experimentar com uma página enxuta.",starter:"Para sites pessoais e páginas de apresentação.",maker:"Para projetos que já estão recebendo conteúdo.",creator:"Para quem precisa de mais espaço para imagens e páginas.",studio:"Para vários sites e projetos maiores.",scale:"Para projetos com bastante mídia e crescimento contínuo.",adm:"Acesso administrativo especial, reservado à equipe PatoHost."}[k];
+ const label=current?"Seu plano":k==="creator"?"Mais escolhido":k==="scale"?"Maior capacidade":k==="adm"?"Acesso restrito":"Plano de sites";
  const action=k==="adm"?'<button class="btn soft" disabled>Concedido pela função ADM</button>':planBtn(k,item,current);
- return `<article class="card pl ${current?"cur":""} ${k==="studio"?"vip":""}"><div class="card-head"><h3>${item.n}</h3><span class="badge ${current?"online":(k==="creator"?"online":"neutral")}">${label}</span></div><p>${expl}</p>${k!=="adm"?`<div class="price">${item.price?money(item.price):"Grátis"}<small>${item.price?" /mês":""}</small></div>`:""}<p class="m"><b>${k==="adm"?"Sem cota comercial*":fmtGB(item.webStorageMB)}</b> para arquivos de sites</p><ul class="feature-list">${item.features.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${k==="adm"?'<p class="m">*Não remove os limites físicos do aparelho, do Firebase ou dos provedores.</p>':""}${action}</article>`;
+ return `<article class="card pl ${current?"cur":""} ${(k==="studio"||k==="scale")?"vip":""}"><div class="card-head"><h3>${item.n}</h3><span class="badge ${current?"online":((k==="creator"||k==="nano")?"online":"neutral")}">${label}</span></div><p>${expl}</p>${k!=="adm"?`<div class="price">${item.price?money(item.price):"Grátis"}<small>${item.price?" /mês":""}</small></div>`:""}<p class="m"><b>${k==="adm"?"Sem cota comercial*":fmtGB(item.webStorageMB)}</b> para arquivos de sites</p><ul class="feature-list">${item.features.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${k==="adm"?'<p class="m">*Não remove os limites físicos do aparelho, do Firebase ou dos provedores.</p>':""}${action}</article>`;
 }).join("");
 $("#hp").innerHTML=cards();
 
@@ -855,7 +872,7 @@ async function ensureUserProfileOnce(user){
  const name=(data.displayName||user.displayName||displayFromEmail(email)).trim().slice(0,60)||"Usuário";
  const legacyPlanMap={pro:"studio"};
  const normalizedPlan=legacyPlanMap[data.plan]||data.plan||defaultPlan;
- const profile={uid:user.uid,email:user.email||data.email||"",emailLower:email,displayName:name,emailVerified:!!user.emailVerified,plan:normalizedPlan,role:data.role||"user",created:data.created||Date.now(),provider:user.providerData?.[0]?.providerId||data.provider||"password"};
+ const profile={uid:user.uid,email:user.email||data.email||"",emailLower:email,displayName:name,emailVerified:!!user.emailVerified,plan:normalizedPlan,role:data.role||"user",created:data.created||Date.now(),provider:user.providerData?.map(p=>p.providerId).join(",")||data.provider||"password"};
  if(!snap.exists())await setDoc(ref,profile);
  else if(data.emailLower!==email||data.emailVerified!==!!user.emailVerified||!data.uid||data.plan!==normalizedPlan||!data.displayName||!data.provider){
   await setDoc(ref,{uid:user.uid,email:profile.email,emailLower:email,displayName:name,emailVerified:!!user.emailVerified,plan:normalizedPlan,provider:profile.provider},{merge:true});
@@ -866,14 +883,25 @@ async function ensureUserProfileOnce(user){
 async function applyAuthUser(user){
  const ticket=++authTransition;
  if(!user){
-  me=null;activeUid=null;stop();sites=[];allSites=[];users=[];reqs=[];
-  $("#app").hidden=true;$("#home").hidden=false;mountScene($("#homeCanvas"),"home");
+  googlePasswordVerified.clear();pendingGoogleUser=null;pendingGoogleCredential=null;me=null;activeUid=null;stop();sites=[];allSites=[];users=[];reqs=[];
+  $("#app").hidden=true;$("#home").hidden=false;mountScene($("#homeCanvas"),"home");updateDuckTag();
+  return;
+ }
+ const hasGoogle=user.providerData?.some(p=>p.providerId==="google.com");
+ if(hasGoogle&&!googlePasswordVerified.has(user.uid)){
+  // Conta Google sem senha vinculada não é apagada: o acesso ao painel fica bloqueado
+  // até a pessoa criar/vincular ou confirmar sua senha PatoHost.
+  pendingGoogleUser=user;me=null;activeUid=null;stop();sites=[];allSites=[];users=[];reqs=[];
+  $("#app").hidden=true;$("#home").hidden=false;mountScene($("#homeCanvas"),"home");updateDuckTag();
+  const hasPassword=user.providerData?.some(p=>p.providerId==="password");
+  showGooglePasswordStep(user,hasPassword);
   return;
  }
  const profile=await ensureUserProfile(user);
  if(ticket!==authTransition)return;
  if(activeUid!==user.uid)restoredEditorUid=null;
  me={...profile,uid:user.uid,email:user.email||profile.email||"",emailLower:emailKey(user.email||profile.email)};
+ updateDuckTag();
  if($("#dlg").open)$("#dlg").close();
  if(activeUid!==user.uid)start();else draw();
  syncSubs();
@@ -903,7 +931,19 @@ async function loginEmail(){
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error("Digite um email válido.");
  if(!password)throw new Error("Digite sua senha.");
  const credential=await signInWithEmailAndPassword(auth,email,password);
- await applyAuthUser(credential.user);
+ let signedUser=credential.user;
+ if(pendingGoogleCredential){
+  try{
+   const linked=await linkWithCredential(credential.user,pendingGoogleCredential);
+   signedUser=linked.user;pendingGoogleCredential=null;
+   toast("Google vinculado à conta existente. Seus dados continuam no mesmo perfil.");
+  }catch(err){
+   if(err?.code==="auth/credential-already-in-use")throw new Error("Esta conta Google já está vinculada a outro perfil. Por segurança, não misturei nem apaguei os dados. Entre na conta original ou peça suporte para revisar os perfis.");
+   throw err;
+  }
+ }
+ if(signedUser.providerData?.some(p=>p.providerId==="google.com"))googlePasswordVerified.add(signedUser.uid);
+ await applyAuthUser(signedUser);
 }
 
 async function loginGoogle(){
@@ -913,12 +953,23 @@ async function loginGoogle(){
  setAuthBusy(true);
  try{
   const result=await signInWithPopup(auth,googleProvider);
+  authAction=false;setAuthBusy(false);
   await applyAuthUser(result.user);
-  toast("Login com Google concluído.");
+  if(googlePasswordVerified.has(result.user.uid))toast("Login com Google e senha PatoHost confirmado.");
  }catch(err){
   const code=err?.code||"";
   if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment"].includes(code)){
    await signInWithRedirect(auth,googleProvider);return;
+  }
+  if(code==="auth/account-exists-with-different-credential"){
+   pendingGoogleCredential=GoogleAuthProvider.credentialFromError(err);
+   const email=String(err?.customData?.email||"");
+   setMode("login");if(email)$("#au").value=email;
+   $("#dt").textContent="Confirme sua conta existente";
+   $("#dsub").textContent="Este email já tem cadastro. Entre com a senha dele para vincular o Google sem criar outro perfil.";
+   $("#ae").textContent="Digite a senha da conta PatoHost já existente. O Google será vinculado ao mesmo perfil.";
+   if(!dlg.open)dlg.showModal();
+   return;
   }
   showAuthError(err);
  }finally{authAction=false;setAuthBusy(false);if(button)button.disabled=false;}
@@ -926,10 +977,12 @@ async function loginGoogle(){
 
 async function logout(msg){
  authAction=true;
+ if(auth.currentUser?.uid)googlePasswordVerified.delete(auth.currentUser.uid);
+ pendingGoogleUser=null;pendingGoogleCredential=null;
  try{await signOut(auth);}finally{authAction=false;}
  ++authTransition;activeUid=null;me=null;sites=[];allSites=[];users=[];reqs=[];stop();cur=null;tab="hosting";
  ls.del("pc");ls.del("ph");
- $("#ed").hidden=true;ed=null;$("#app").hidden=true;$("#home").hidden=false;
+ $("#ed").hidden=true;ed=null;$("#app").hidden=true;$("#home").hidden=false;updateDuckTag();
  if(msg)toast(msg);
 }
 
@@ -1012,7 +1065,13 @@ document.addEventListener("visibilitychange",()=>{
 });
 
 /* ---------- telas separadas do painel ---------- */
+function updateDuckTag(){
+ const tag=$("#duckTag");if(!tag)return;
+ const paid=!!me&&(isAdmin()||planKeyFor(me.plan)!=="free");
+ tag.hidden=paid;
+}
 function draw(){
+ updateDuckTag();
  if(!me||$("#app").hidden)return;
  if(isAdmin()&&(tab==="admin"||tab==="adm"))ensureAdmin();
  const a=document.activeElement;if(a&&a.matches("input,select,textarea")&&a.closest("#view"))return;
@@ -1078,7 +1137,7 @@ const vPlans=()=>{
  return `${sceneHeader("plans","PLANOS DE HOSPEDAGEM","Escolha o espaço para seus sites.","Todos os planos são dedicados exclusivamente à hospedagem de sites estáticos.",`Plano atual: ${current.n}`)}
  <div class="card emphasis"><div class="card-head"><h3>Seu plano: ${esc(current.n)}</h3><span class="badge online">${isAdmin()?"Equipe":"Ativo"}</span></div><p>O espaço contratado é compartilhado entre todos os seus sites. Não cobramos por quantidade de sites; cada projeto continua sujeito aos limites técnicos e às regras de uso.</p><div class="panel-help">O plano ADM não é vendido: é concedido apenas pela função administrativa. Mesmo sem cota comercial, o armazenamento continua sujeito à capacidade do aparelho, às cotas e ao faturamento do Firebase e às regras dos provedores.</div><div class="usage-row"><div class="usage-row-head"><span>Armazenamento utilizado</span><b>${fmtBytes(used)} / ${isAdmin()?"Sem cota comercial*":fmtGB(current.webStorageMB)}</b></div><div class="meter"><i style="width:${pct}%"></i></div></div></div>
  <div class="section-line"><div><h2>Planos disponíveis</h2><p>Recursos exclusivamente para sites e arquivos estáticos.</p></div></div>
- <div class="panel-help">As capacidades exibidas são cotas comerciais por conta. A capacidade efetiva depende do armazenamento disponível e do plano de faturamento/cotas do Firebase e dos provedores; a PatoHost não promete espaço físico ilimitado.</div><div class="card-grid">${cards()}</div>`;
+ <div class="panel-help">As capacidades exibidas são cotas comerciais por conta. A capacidade efetiva depende do armazenamento disponível e do plano de faturamento/cotas do Firebase e dos provedores; a PatoHost não promete espaço físico ilimitado.</div><div class="card-grid">${cards()}</div><div class="section-line"><div><h2>Complementos avulsos</h2><p>Compre espaço extra quando seu projeto crescer. A compra é única e adicionada à sua conta após confirmação do Pix.</p></div></div><div class="card-grid"><article class="card pl"><div class="card-head"><h3>Espaço extra · 1 GB</h3><span class="badge neutral">Compra única</span></div><p>Adicione mais espaço sem trocar de plano.</p><div class="price">R$ 2,50</div><button class="btn p" data-act="addonbuy" data-k="storage1">Comprar com Pix</button></article><article class="card pl"><div class="card-head"><h3>Espaço extra · 5 GB</h3><span class="badge neutral">Compra única</span></div><p>Mais espaço para imagens e arquivos do seu projeto.</p><div class="price">R$ 8,90</div><button class="btn p" data-act="addonbuy" data-k="storage5">Comprar com Pix</button></article></div><div class="panel-help">Espaço extra é somado à cota do plano. Ele não aumenta memória RAM nem transforma hospedagem estática em execução de APIs ou bots.</div>`;
 };
 const PIX_PERIODOS={1:1,3:2.85,12:10};
 function openSubPanel(kind,key){
@@ -1088,7 +1147,14 @@ function openSubPanel(kind,key){
  const nome=item.n,desc="Libera "+fmtGB(item.webStorageMB)+" para arquivos dos seus sites.";
  const r2=v=>Math.round(v*100)/100;
  const meses=`<div class="panel-field" id="mesesBox" hidden><label for="payMeses">Quanto tempo no Pix</label><select id="payMeses"><option value="1">1 mês · ${money(r2(item.price))}</option><option value="3">3 meses · ${money(r2(item.price*PIX_PERIODOS[3]))} (5% de desconto)</option><option value="12">12 meses · ${money(r2(item.price*PIX_PERIODOS[12]))} (2 meses grátis)</option></select></div>`;
- openPanel("Pagamento","Escolha como pagar",`<div class="card wallet-card"><span class="m">VOCÊ ESCOLHEU</span><h3>${esc(nome)}</h3><div class="price">${money(item.price)}<small> /mês</small></div><p>${esc(desc)}</p></div><div class="panel-field"><label for="payMethod">Forma de pagamento</label><select id="payMethod"><option value="card">Cartão · renova sozinho todo mês</option><option value="pix">Pix · pagamento único, sem renovação</option></select></div>${meses}<div class="panel-field"><label for="payMail">E-mail da sua conta Mercado Pago</label><input id="payMail" type="email" value="${esc(me.email||"")}" autocapitalize="none"></div><div class="panel-help" id="methodHelp">Você será levado ao Mercado Pago para cadastrar o cartão. A cobrança se repete todo mês e pode ser cancelada aqui no painel. O benefício é liberado automaticamente quando o pagamento for aprovado.</div>`,`<button class="btn soft" data-act="panelclose">Voltar</button><button class="btn p" data-act="subgo" data-kind="plan" data-k="${key}">Continuar</button>`);
+ const promo=me?.nextPixDiscount?.percent&&Number(me.nextPixDiscount.expiresAt)>Date.now()?`<div class="panel-help">🎁 Seu próximo Pix tem ${Number(me.nextPixDiscount.percent)}% de desconto automático (válido até ${new Date(Number(me.nextPixDiscount.expiresAt)).toLocaleDateString("pt-BR")}).</div>`:"";
+ openPanel("Pagamento","Escolha como pagar",`<div class="card wallet-card"><span class="m">VOCÊ ESCOLHEU</span><h3>${esc(nome)}</h3><div class="price">${money(item.price)}<small> /mês</small></div><p>${esc(desc)}</p></div><div class="panel-field"><label for="payMethod">Forma de pagamento</label><select id="payMethod"><option value="card">Cartão · renova sozinho todo mês</option><option value="pix">Pix · pagamento único, sem renovação</option></select></div>${meses}${promo}<div class="panel-field"><label for="payMail">E-mail do pagador</label><input id="payMail" type="email" value="${esc(me.email||"")}" autocapitalize="none"></div><div class="panel-field" id="cpfWrap" hidden><label for="payCpf">CPF do pagador (somente para Pix)</label><input id="payCpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"></div><div class="panel-help" id="methodHelp">Cartão: a cobrança se repete todo mês e pode ser cancelada. Pix: pagamento único, sem renovação. O benefício só é liberado após confirmação no Mercado Pago.</div>`,`<button class="btn soft" data-act="panelclose">Voltar</button><button class="btn p" data-act="subgo" data-kind="plan" data-k="${key}">Continuar</button>`);
+}
+function openAddonPanel(key){
+ const items={storage1:{name:"Espaço extra · 1 GB",price:2.50,mb:1024},storage5:{name:"Espaço extra · 5 GB",price:8.90,mb:5120}};
+ const item=items[key];if(!item)throw new Error("Complemento inválido.");
+ if(!me?.uid)throw new Error("Entre na sua conta para comprar um complemento.");
+ openPanel("Complemento","Espaço para crescer",`<div class="card wallet-card"><span class="m">COMPRA ÚNICA</span><h3>${esc(item.name)}</h3><div class="price">${money(item.price)}</div><p>Adiciona ${fmtGB(item.mb)} à cota de armazenamento da sua conta após o Pix ser confirmado.</p></div><div class="panel-field"><label for="payCpf">CPF do pagador</label><input id="payCpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"></div><div class="panel-help">Pagamento por Pix, sem renovação. O CPF é enviado ao Mercado Pago para criar a cobrança e não é salvo em texto no Firestore.</div>`,`<button class="btn soft" data-act="panelclose">Voltar</button><button class="btn p" data-act="addonpix" data-k="${key}">Gerar Pix</button>`);
 }
 function panelNote(t,err,code=""){
  const b=$("#panelBody");if(!b||!$("#panel").open)return;
@@ -1098,37 +1164,27 @@ function panelNote(t,err,code=""){
   const title=document.createElement("strong");title.textContent="O Mercado Pago bloqueou a criação deste QR Pix.";
   const intro=document.createElement("div");intro.textContent="Não é um erro na quantidade de horas nem no valor. A conta conectada ao token ainda não está liberada para receber Pix por QR Code.";
   const list=document.createElement("ol");list.className="panel-error-list";
-  const steps=["Confira se a chave Pix está ativa na mesma conta dona do Access Token usado pela hospedagem.","Abra /pagamentos/health?testar=1 e compare o campo diag.mpAccountId com o ID da conta desse token.","Se as contas forem iguais, peça ao suporte do Mercado Pago a habilitação de recebimento Pix por QR Code."];
+  const steps=["Confira no painel do Mercado Pago se o Access Token e a chave Pix pertencem à mesma conta recebedora.","Confirme no servidor Principal se MP_PIX_ACCESS_TOKEN e MP_PIX_WEBHOOK_SECRET foram preenchidos no arquivo privado Config/pagamentos.env.","Se a conta estiver correta e o erro persistir, consulte o suporte do Mercado Pago sobre a habilitação de Pix por QR Code."];
   for(const step of steps){const li=document.createElement("li");li.textContent=step;list.append(li)}
   n.append(title,intro,list);
-  const diagLine=document.createElement("div");diagLine.className="panel-diag";diagLine.textContent="Consultando a conta vinculada ao token…";n.append(diagLine);
-  (async()=>{try{const base=await payBase();const r=await withTimeout(base+"/health?testar=1",{},15000);const j=await r.json();if(!r.ok||!j?.ok)throw new Error("diagnóstico indisponível");const id=j.diag?.mpAccountId;diagLine.textContent=id?"ID da conta conectada ao token: "+id+". Compare com a conta em que a chave Pix foi cadastrada.":"A API respondeu, mas não conseguiu identificar a conta do token. Confira /pagamentos/health?testar=1."}catch{diagLine.textContent="Não foi possível consultar o ID automaticamente. Abra /pagamentos/health?testar=1 para ver diag.mpAccountId."}})();
  }else n.textContent=t;
 }
 let payBaseCache="";
-// Endereço fixo opcional da API de pagamento (deixe vazio: o painel acha sozinho em /pagamentos).
+// Configure somente a URL HTTPS fixa do Principal, por exemplo https://pagamentos.seudominio.com/pagamentos.
+// Nunca descubra endpoints em registros Hoster nem envie tokens de sessão para hosts anunciados por nós.
 const PAY_API="";
 const withTimeout=(url,opt,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...opt,signal:c.signal}).finally(()=>clearTimeout(t))};
-// Acha sozinho onde a API de pagamento está (mesmo endereço do painel, PAY_API ou o link de cada celular) — sobrevive a mudança de link.
 async function payBase(){
  if(payBaseCache)return payBaseCache;
- const c=[];
- if(/^https?:/.test(location.origin))c.push(location.origin+"/pagamentos");
- if(PAY_API)c.push(PAY_API.replace(/\/+$/,""));
- Object.values(nodes||{}).forEach(n=>{
-  if(n?.tunnelUrl)c.push(String(n.tunnelUrl).replace(/\/+$/,"" )+"/pagamentos");
-  else if(n?.baseDomain)c.push("https://"+String(n.baseDomain).replace(/^https?:\/\//i,"").replace(/\/+$/,"" )+"/pagamentos");
- });
- let diagnostico="",apiVazia=false;
- for(const base of [...new Set(c)]){
-  try{
-   const r=await withTimeout(base+"/health",{},7000),j=await r.json();
-   if(j?.ok&&j?.config?.mp&&j?.config?.firebase){payBaseCache=base;return base;}
-   if(j?.ok){apiVazia=true;diagnostico="A API respondeu, mas falta configurar o token do Mercado Pago e/ou a credencial administrativa do Firebase.";}
-   else diagnostico=j?.erro||`respondeu HTTP ${r.status}`;
-  }catch(e){diagnostico=e?.message||"sem resposta";}
- }
- throw new Error((apiVazia?"Encontrei a API de pagamentos, mas ela ainda não está configurada. Confira Config/pagamentos.env no celular principal.":"A API interna do Mercado Pago não respondeu em /pagamentos/health. Confira se o agente principal está ligado e veja as mensagens [Pagamentos].")+(diagnostico?" Diagnóstico: "+diagnostico:""));
+ if(!PAY_API||!/^https:\/\//i.test(PAY_API)||/SEU-|EXEMPLO|YOUR-/i.test(PAY_API))
+  throw new Error("A API de pagamentos ainda não tem um endereço HTTPS fixo. Configure PAY_API no index.html com o domínio estável do celular Principal.");
+ const base=PAY_API.replace(/\/+$/,"");
+ const r=await withTimeout(base+"/health",{},8000);
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j?.ok)throw new Error("A API de pagamentos não respondeu corretamente. Confira o serviço no celular Principal.");
+ if(!j.config?.mpPix||!j.config?.mpCard||!j.config?.firebase||!j.config?.webhookPix||!j.config?.publicUrl||!j.config?.siteUrl||!j.config?.allowedOrigin)throw new Error("A API respondeu, mas faltam Access Tokens, webhook Pix, domínio HTTPS, Firebase ou origem autorizada no Principal.");
+ if(!j.checks?.mercadoPagoPix||!j.checks?.mercadoPagoCartao||!j.checks?.mesmaContaRecebedora||!j.checks?.firestore)throw new Error("A API ainda não confirmou que os dois Access Tokens são válidos, pertencem à mesma conta recebedora e que o Firestore está acessível. Confira os diagnósticos no Principal.");
+ payBaseCache=base;return base;
 }
 async function payCall(path,body){
  if(!auth.currentUser)throw new Error("Entre na sua conta primeiro.");
@@ -1189,18 +1245,21 @@ async function cancelSub(kind){
 }
 let pixPoll=0;
 async function startPix(kind,key){
- if(!(kind==="plan"&&PLANS[key]))throw new Error("Plano inválido.");
+ const addons={storage1:{n:"Espaço extra · 1 GB",price:2.50},storage5:{n:"Espaço extra · 5 GB",price:8.90}};
+ if(!((kind==="plan"&&PLANS[key])||(kind==="addon"&&addons[key])))throw new Error("Produto inválido.");
  const payerEmail=($("#payMail")?.value||me.email||"").trim();
- const meses=Number($("#payMeses")?.value||1);
+ const payerCpf=String($("#payCpf")?.value||"").replace(/\D/g,"");
+ if(!/^\d{11}$/.test(payerCpf))throw new Error("Informe os 11 dígitos do CPF do pagador para gerar o Pix.");
+ const meses=kind==="plan"?Number($("#payMeses")?.value||1):0;
  panelNote("Gerando o Pix…");
  const intentSlot="pix:"+kind+":"+key+":"+meses+":"+payerEmail.toLowerCase();
  const requestId=paymentIntentId(intentSlot);
- const j=await payCall("/pix",{kind,item:key,meses,payerEmail,requestId});
+ const j=await payCall("/pix",{kind,item:key,meses,payerEmail,payerCpf,requestId});
  if(!j.id||!j.qr)throw new Error("O Mercado Pago não devolveu os dados completos do Pix. Tente novamente; a mesma tentativa será reutilizada.");
  clearPaymentIntentId(intentSlot);
- const nome=PLANS[key].n+" · "+meses+(meses===1?" mês":" meses");
- const okTxt="Seu nível "+PLANS[key].n+" foi liberado.";
- openPanel("Pix","Pague com Pix",`<div style="text-align:center"><p class="m">${esc(nome)}</p><div class="price">${money(j.valor)}</div>${j.qrBase64?`<img alt="QR Code Pix" src="data:image/png;base64,${j.qrBase64}" style="width:230px;max-width:100%;background:#fff;padding:8px;border-radius:14px;margin:10px auto;display:block">`:""}</div><div class="panel-field"><label for="pixCode">Pix copia e cola</label><input id="pixCode" readonly value="${esc(j.qr)}"></div><div class="panel-help" id="pixStatus">Aguardando o pagamento… Abra o app do seu banco, escolha Pix e leia o QR Code ou cole o código. Quando o Pix cair, esta tela avisa e libera tudo sozinha (confere por até 30 minutos).</div>`,`<button class="btn soft" data-act="panelclose">Fechar</button><button class="btn p" data-act="copy" data-v="${esc(j.qr)}">Copiar código</button>`);
+ const nome=kind==="plan"?PLANS[key].n+" · "+meses+(meses===1?" mês":" meses"):addons[key].n;
+ const okTxt=kind==="plan"?"Seu nível "+PLANS[key].n+" foi liberado.":addons[key].n+" foi adicionado à sua cota.";
+ openPanel("Pix","Pague com Pix",`<div style="text-align:center"><p class="m">${esc(nome)}</p>${j.descontoPercent?`<p class="m"><s>${money(j.baseValor)}</s> · ${j.descontoPercent}% de desconto automático</p>`:""}<div class="price">${money(j.valor)}</div>${j.qrBase64?`<img alt="QR Code Pix" src="data:image/png;base64,${j.qrBase64}" style="width:230px;max-width:100%;background:#fff;padding:8px;border-radius:14px;margin:10px auto;display:block">`:""}</div><div class="panel-field"><label for="pixCode">Pix copia e cola</label><input id="pixCode" readonly value="${esc(j.qr)}"></div><div class="panel-help" id="pixStatus">Aguardando o pagamento… Abra o app do seu banco, escolha Pix e leia o QR Code ou cole o código. Quando o Pix cair, esta tela avisa e libera tudo sozinha (confere por até 30 minutos).</div>`,`<button class="btn soft" data-act="panelclose">Fechar</button><button class="btn p" data-act="copy" data-v="${esc(j.qr)}">Copiar código</button>`);
  const my=++pixPoll,t0=Date.now();
  const tick=async()=>{
   if(my!==pixPoll||!$("#panel").open||Date.now()-t0>30*60000)return;
@@ -1217,8 +1276,9 @@ async function startPix(kind,key){
 }
 document.addEventListener("change",e=>{
  if(e.target?.id!=="payMethod")return;
- const pix=e.target.value==="pix",mb=$("#mesesBox"),h=$("#methodHelp");
+ const pix=e.target.value==="pix",mb=$("#mesesBox"),h=$("#methodHelp"),cpf=$("#cpfWrap");
  if(mb)mb.hidden=!pix;
+ if(cpf)cpf.hidden=!pix;
  if(h)h.textContent=pix?"Você recebe um QR Code e um código Pix copia e cola. É um pagamento único: quando acabar o período, é só pagar de novo. O benefício é liberado automaticamente quando o Pix cair.":"Você será levado ao Mercado Pago para cadastrar o cartão. A cobrança se repete todo mês e pode ser cancelada aqui no painel. O benefício é liberado automaticamente quando o pagamento for aprovado.";
 });
 let subSynced=false;
@@ -1603,30 +1663,70 @@ async function restoreEditorIfNeeded(authoritative=false){
  catch(error){restoredEditorUid=null;console.warn("Não consegui restaurar o editor:",error);toast("Não foi possível reabrir o último editor. Abra o site pela lista e tente novamente.")}
 }
 const dlg=$("#dlg");
+dlg.addEventListener("cancel",e=>{if(amode==="google-password"){e.preventDefault();toast("Confirme sua senha ou saia da conta para continuar.");}});
 function setFieldsEnabled(container,enabled){container.querySelectorAll("input,select,textarea,button").forEach(el=>{if(el.dataset.act!=="togglepass")el.disabled=!enabled;});}
 function setAuthBusy(busy){
  const button=$("#dgo");
- if(button){button.disabled=busy;button.innerHTML=busy?'<span class="auth-loading" aria-hidden="true"></span> Aguarde...':(amode==="login"?"Entrar":"Criar conta");}
+ if(button){button.disabled=busy;button.innerHTML=busy?'<span class="auth-loading" aria-hidden="true"></span> Aguarde...':(amode==="login"?"Entrar":amode==="reg"?"Criar conta":googlePasswordHasProvider?"Confirmar senha":"Salvar senha e continuar");}
  document.querySelectorAll("[data-act=google]").forEach(x=>x.disabled=busy);
- document.querySelectorAll("[data-act=swap],[data-act=reset]").forEach(x=>x.disabled=busy);
+ document.querySelectorAll("[data-act=swap],[data-act=reset],[data-act=google-cancel]").forEach(x=>x.disabled=busy);
 }
 function setMode(m){
  amode=m==="reg"?"reg":"login";
  $("#ae").textContent="";
  const login=amode==="login",reg=amode==="reg";
- $("#loginFields").hidden=!login;$("#regFields").hidden=!reg;
- setFieldsEnabled($("#loginFields"),login);setFieldsEnabled($("#regFields"),reg);
+ $("#loginFields").hidden=!login;$("#regFields").hidden=!reg;$("#googlePasswordFields").hidden=true;
+ $("#socialFields").hidden=false;$(".auth-close").hidden=false;
+ setFieldsEnabled($("#loginFields"),login);setFieldsEnabled($("#regFields"),reg);setFieldsEnabled($("#googlePasswordFields"),false);
  $("#dt").textContent=login?"Entre na sua conta":"Crie sua conta";
  $("#dsub").textContent=login?"Acesse seus sites e continue de onde parou.":"Cadastre seu email e comece a publicar seus projetos.";
  $("#dgo").textContent=login?"Entrar":"Criar conta";
  $("#switchFoot").innerHTML=login?'Ainda não tem conta? <button type="button" class="auth-link" data-act="swap" id="dsw">Criar conta</button>':'Já possui uma conta? <button type="button" class="auth-link" data-act="swap" id="dsw">Entrar</button>';
  $("#ap").autocomplete="current-password";
 }
+function showGooglePasswordStep(user,hasPassword){
+ amode="google-password";pendingGoogleUser=user;googlePasswordHasProvider=!!hasPassword;
+ $("#dt").textContent=hasPassword?"Confirme sua senha PatoHost":"Crie sua senha PatoHost";
+ $("#dsub").textContent=`Conta Google: ${user.email||"email não disponível"}`;
+ $("#googlePasswordNote").textContent=hasPassword?"Esta conta Google já tem uma senha PatoHost. Digite-a para liberar o painel nesta sessão.":"Para manter o Google e o email no mesmo cadastro, crie uma senha PatoHost. Ela será solicitada sempre que entrar com Google.";
+ $("#loginFields").hidden=true;$("#regFields").hidden=true;$("#socialFields").hidden=true;$("#googlePasswordFields").hidden=false;
+ $("#googlePasswordConfirmWrap").hidden=hasPassword;$("#gp").value="";$("#gpc").value="";
+ setFieldsEnabled($("#loginFields"),false);setFieldsEnabled($("#regFields"),false);setFieldsEnabled($("#googlePasswordFields"),true);
+ $("#dgo").textContent=hasPassword?"Confirmar senha":"Salvar senha e continuar";
+ $("#switchFoot").innerHTML='Acesso bloqueado até confirmar a senha. <button type="button" class="auth-link" data-act="google-cancel">Sair da conta</button>';
+ $(".auth-close").hidden=true;$("#ae").textContent="";
+ if(!$("#dlg").open)$("#dlg").showModal();
+ setTimeout(()=>$("#gp").focus(),50);
+}
+async function completeGooglePassword(){
+ const user=pendingGoogleUser||auth.currentUser;
+ if(!user||!user.email)throw new Error("Não consegui recuperar a conta Google. Entre novamente.");
+ const password=$("#gp").value;
+ if(googlePasswordHasProvider){
+  if(!password)throw new Error("Digite sua senha PatoHost.");
+  const checked=await signInWithEmailAndPassword(auth,user.email,password);
+  if(checked.user.uid!==user.uid)throw new Error("A senha pertence a outra conta. Saia e tente novamente.");
+  googlePasswordVerified.add(user.uid);
+  pendingGoogleUser=null;
+  await applyAuthUser(checked.user);
+  toast("Senha confirmada. Acesso liberado.");
+  return;
+ }
+ const confirmation=$("#gpc").value;
+ if(password.length<8)throw new Error("A senha precisa ter pelo menos 8 caracteres.");
+ if(password!==confirmation)throw new Error("As senhas não coincidem.");
+ const credential=EmailAuthProvider.credential(user.email,password);
+ const linked=await linkWithCredential(user,credential);
+ googlePasswordVerified.add(linked.user.uid);
+ pendingGoogleUser=null;
+ await applyAuthUser(linked.user);
+ toast("Senha vinculada à sua conta Google.");
+}
 $("#f").addEventListener("submit",async e=>{
  e.preventDefault();
  if(authAction)return;
  authAction=true;setAuthBusy(true);$("#ae").textContent="";
- try{if(amode==="login")await loginEmail();else await createEmailAccount();}
+ try{if(amode==="login")await loginEmail();else if(amode==="reg")await createEmailAccount();else if(amode==="google-password")await completeGooglePassword();}
  catch(err){showAuthError(err);}
  finally{authAction=false;setAuthBusy(false);}
 });
@@ -1654,11 +1754,12 @@ document.addEventListener("click",async e=>{
   else if(a==="admsec"){document.activeElement.blur();admSec=b.dataset.s;admQ="";draw();if(admSec==="aparelhos")pingAll(true)}
   else if(a==="admpingall")await pingAll();
   else if(a==="admping1"){const k=b.dataset.k,t=k.slice(2),u=k[0]==="n"?(nodes[t]?.tunnelUrl||(nodes[t]?.baseDomain?"https://"+nodes[t].baseDomain:"")):siteUrl(allSites.find(x=>x.id===t)||{});await pingUrl(k,u);admRefresh()}
-  else if(a==="authclose")dlg.close();
+  else if(a==="authclose"){if(amode==="google-password"){await logout("Você saiu da conta Google.");dlg.close()}else dlg.close();}
   else if(a==="panelclose")closePanel();
   else if(a==="openproject"){nt="static";openProjectPanel()}
   else if(a==="quickcreate"){nt="static";openProjectPanel()}
-  else if(a==="swap")setMode(amode==="reg"?"login":"reg");
+  else if(a==="swap"&&amode!=="google-password")setMode(amode==="reg"?"login":"reg");
+  else if(a==="google-cancel"){pendingGoogleUser=null;googlePasswordVerified.delete(auth.currentUser?.uid);await logout("Você saiu da conta Google.");dlg.close();}
   else if(a==="togglepass"){const input=document.getElementById(b.dataset.target);if(input){const show=input.type==="password";input.type=show?"text":"password";b.textContent=show?"Ocultar":"Mostrar"}}
   else if(a==="google")await loginGoogle();
   else if(a==="reset"){
@@ -1684,6 +1785,8 @@ document.addEventListener("click",async e=>{
   else if(a==="downloadsel")downloadSelected();
   else if(a==="del"){if(confirm("Excluir "+id+" e todos os arquivos locais e remotos? Isso não dá pra desfazer.")){await permanentlyDeleteProject(id,true)}}
   else if(a==="planbuy")openSubPanel("plan",b.dataset.k);
+  else if(a==="addonbuy")openAddonPanel(b.dataset.k);
+  else if(a==="addonpix")await startPix("addon",b.dataset.k);
   else if(a==="subgo")await startSub(b.dataset.kind,b.dataset.k);
   else if(a==="subcancel")await cancelSub(b.dataset.kind);
   else if(a==="ok"){if(!isAdmin())throw new Error("Somente a administração pode alterar níveis");const r=reqs.find(x=>x.id===id);if(!r?.uid)throw new Error("Pedido sem UID válido.");await payCall("/admin/plan",{uid:r.uid,plan:r.plan});await deleteDoc(doc(db,"requests",id));toast("Nível de hospedagem atualizado") }
