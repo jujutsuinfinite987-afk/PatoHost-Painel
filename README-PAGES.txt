@@ -1,4 +1,4 @@
-PATOHOST 5.6.2 — PAINEL ESTÁTICO (GITHUB PAGES)
+PATOHOST 5.6.4 — PAINEL ESTÁTICO (GITHUB PAGES)
 
 Este diretório contém o index.html e os arquivos estáticos do painel.
 
