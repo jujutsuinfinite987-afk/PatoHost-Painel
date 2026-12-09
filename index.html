@@ -1346,23 +1346,31 @@ async function startPix(kind,key){
  const meses=kind==="plan"?Number($("#payMeses")?.value||1):0;
  panelNote("Gerando o Pix…");
  const intentSlot="pix:"+kind+":"+key+":"+meses+":"+payerEmail.toLowerCase();
- const requestId=paymentIntentId(intentSlot);
+ let requestId=paymentIntentId(intentSlot);
  let j;
  try{j=await payCall("/pix",{kind,item:key,meses,payerEmail,payerCpf,requestId});}
- catch(error){if(error.code==="PIX_QR_EXPIRED")clearPaymentIntentId(intentSlot);throw error;}
+ catch(error){
+  if(error.code!=="PIX_QR_EXPIRED")throw error;
+  clearPaymentIntentId(intentSlot);
+  requestId=paymentIntentId(intentSlot);
+  j=await payCall("/pix",{kind,item:key,meses,payerEmail,payerCpf,requestId});
+ }
  if(!j.id||!j.qr)throw new Error("O Mercado Pago não devolveu os dados completos do Pix. Tente novamente; a mesma tentativa será reutilizada.");
  clearPaymentIntentId(intentSlot);
  const nome=kind==="plan"?PLANS[key].n+" · "+meses+(meses===1?" mês":" meses"):addons[key].n;
  const okTxt=kind==="plan"?"Seu nível "+PLANS[key].n+" foi liberado.":addons[key].n+" foi adicionado à sua cota.";
  const ttlMs=Number.isFinite(Number(j.expiresInMs))?Math.max(0,Math.min(120000,Number(j.expiresInMs))):120000;
- const expiresAt=Date.now()+ttlMs;
- openPanel("Pix","Pague com Pix",`<div style="text-align:center"><p class="m">${esc(nome)}</p>${j.descontoPercent?`<p class="m"><s>${money(j.baseValor)}</s> · ${j.descontoPercent}% de desconto automático</p>`:""}<div class="price">${money(j.valor)}</div>${j.qrBase64?`<img id="pixQrImage" alt="QR Code Pix" src="data:image/png;base64,${j.qrBase64}" style="width:230px;max-width:100%;background:#fff;padding:8px;border-radius:14px;margin:10px auto;display:block">`:""}</div><div class="panel-field"><label for="pixCode">Pix copia e cola</label><input id="pixCode" readonly value="${esc(j.qr)}"></div><div class="panel-help" id="pixStatus">QR Code válido por até 02:00. Aguardando pagamento…</div>`,`<button class="btn soft" data-act="panelclose">Fechar</button><button class="btn p" id="pixCopy" data-act="copy" data-v="${esc(j.qr)}">Copiar código</button>`);
+ const expiresAt=Number(j.expiresAt)||Date.now()+ttlMs;
+ openPanel("Pix","Pague com Pix",`<div style="text-align:center"><p class="m">${esc(nome)}</p>${j.descontoPercent?`<p class="m"><s>${money(j.baseValor)}</s> · ${j.descontoPercent}% de desconto automático</p>`:""}<div class="price">${money(j.valor)}</div>${j.qrBase64?`<img id="pixQrImage" alt="QR Code Pix" src="data:image/png;base64,${j.qrBase64}" style="width:230px;max-width:100%;background:#fff;padding:8px;border-radius:14px;margin:10px auto;display:block">`:""}</div><div class="panel-field"><label for="pixCode">Pix copia e cola</label><input id="pixCode" readonly value="${esc(j.qr)}"></div><div class="panel-help" id="pixStatus">QR Code válido por até 02:00. Se não for pago nesse prazo, o PatoHost solicitará o cancelamento no Mercado Pago.</div>`,`<button class="btn soft" data-act="panelclose">Fechar</button><button class="btn p" id="pixCopy" data-act="copy" data-v="${esc(j.qr)}">Copiar código</button>`);
  const my=++pixPoll;
  if(pixClock)clearInterval(pixClock);
  const retirarQrDaTela=()=>{
   $("#pixQrImage")?.remove();
   const input=$("#pixCode");if(input){input.value="";input.placeholder="QR Code expirado";}
   $("#pixCopy")?.remove();
+  // Remove também as cópias mantidas pela tela; o ID permanece apenas para consultar
+  // se houve pagamento/cancelamento no servidor.
+  j.qr="";j.qrBase64="";j.ticket="";
  };
  const atualizarRelogio=()=>{
   if(my!==pixPoll||!$("#panel").open){clearInterval(pixClock);pixClock=0;return;}
@@ -1389,7 +1397,7 @@ async function startPix(kind,key){
     if(!r.cancelPending)return;
    }
   }catch{}
-  setTimeout(tick,10000);
+  setTimeout(tick,5000);
  };
  setTimeout(tick,5000);
 }
