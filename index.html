@@ -1336,7 +1336,7 @@ async function startPlanPix(kind,key){
  if(kind!=="plan")throw new Error("Tipo de compra inválido.");
  return startPix("plan",key);
 }
-let pixPoll=0;
+let pixPoll=0,pixClock=0;
 async function startPix(kind,key){
  const addons={storage1:{n:"Espaço extra · 1 GB",price:2.50},storage5:{n:"Espaço extra · 5 GB",price:8.90}};
  if(!((kind==="plan"&&PLANS[key])||(kind==="addon"&&addons[key])))throw new Error("Produto inválido.");
@@ -1347,25 +1347,51 @@ async function startPix(kind,key){
  panelNote("Gerando o Pix…");
  const intentSlot="pix:"+kind+":"+key+":"+meses+":"+payerEmail.toLowerCase();
  const requestId=paymentIntentId(intentSlot);
- const j=await payCall("/pix",{kind,item:key,meses,payerEmail,payerCpf,requestId});
+ let j;
+ try{j=await payCall("/pix",{kind,item:key,meses,payerEmail,payerCpf,requestId});}
+ catch(error){if(error.code==="PIX_QR_EXPIRED")clearPaymentIntentId(intentSlot);throw error;}
  if(!j.id||!j.qr)throw new Error("O Mercado Pago não devolveu os dados completos do Pix. Tente novamente; a mesma tentativa será reutilizada.");
  clearPaymentIntentId(intentSlot);
  const nome=kind==="plan"?PLANS[key].n+" · "+meses+(meses===1?" mês":" meses"):addons[key].n;
  const okTxt=kind==="plan"?"Seu nível "+PLANS[key].n+" foi liberado.":addons[key].n+" foi adicionado à sua cota.";
- openPanel("Pix","Pague com Pix",`<div style="text-align:center"><p class="m">${esc(nome)}</p>${j.descontoPercent?`<p class="m"><s>${money(j.baseValor)}</s> · ${j.descontoPercent}% de desconto automático</p>`:""}<div class="price">${money(j.valor)}</div>${j.qrBase64?`<img alt="QR Code Pix" src="data:image/png;base64,${j.qrBase64}" style="width:230px;max-width:100%;background:#fff;padding:8px;border-radius:14px;margin:10px auto;display:block">`:""}</div><div class="panel-field"><label for="pixCode">Pix copia e cola</label><input id="pixCode" readonly value="${esc(j.qr)}"></div><div class="panel-help" id="pixStatus">Aguardando o pagamento… Abra o app do seu banco, escolha Pix e leia o QR Code ou cole o código. Quando o Pix cair, esta tela avisa e libera tudo sozinha (confere por até 30 minutos).</div>`,`<button class="btn soft" data-act="panelclose">Fechar</button><button class="btn p" data-act="copy" data-v="${esc(j.qr)}">Copiar código</button>`);
- const my=++pixPoll,t0=Date.now();
+ const ttlMs=Number.isFinite(Number(j.expiresInMs))?Math.max(0,Math.min(120000,Number(j.expiresInMs))):120000;
+ const expiresAt=Date.now()+ttlMs;
+ openPanel("Pix","Pague com Pix",`<div style="text-align:center"><p class="m">${esc(nome)}</p>${j.descontoPercent?`<p class="m"><s>${money(j.baseValor)}</s> · ${j.descontoPercent}% de desconto automático</p>`:""}<div class="price">${money(j.valor)}</div>${j.qrBase64?`<img id="pixQrImage" alt="QR Code Pix" src="data:image/png;base64,${j.qrBase64}" style="width:230px;max-width:100%;background:#fff;padding:8px;border-radius:14px;margin:10px auto;display:block">`:""}</div><div class="panel-field"><label for="pixCode">Pix copia e cola</label><input id="pixCode" readonly value="${esc(j.qr)}"></div><div class="panel-help" id="pixStatus">QR Code válido por até 02:00. Aguardando pagamento…</div>`,`<button class="btn soft" data-act="panelclose">Fechar</button><button class="btn p" id="pixCopy" data-act="copy" data-v="${esc(j.qr)}">Copiar código</button>`);
+ const my=++pixPoll;
+ if(pixClock)clearInterval(pixClock);
+ const retirarQrDaTela=()=>{
+  $("#pixQrImage")?.remove();
+  const input=$("#pixCode");if(input){input.value="";input.placeholder="QR Code expirado";}
+  $("#pixCopy")?.remove();
+ };
+ const atualizarRelogio=()=>{
+  if(my!==pixPoll||!$("#panel").open){clearInterval(pixClock);pixClock=0;return;}
+  const restante=Math.max(0,expiresAt-Date.now());
+  if(restante<=0){retirarQrDaTela();const status=$("#pixStatus");if(status)status.textContent="Tempo encerrado. O PatoHost está cancelando esta cobrança no Mercado Pago…";clearInterval(pixClock);pixClock=0;return;}
+  const total=Math.ceil(restante/1000),mm=String(Math.floor(total/60)).padStart(2,"0"),ss=String(total%60).padStart(2,"0");
+  const status=$("#pixStatus");if(status)status.textContent=`Aguardando pagamento · este QR Code expira em ${mm}:${ss}.`;
+ };
+ atualizarRelogio();pixClock=setInterval(atualizarRelogio,1000);
  const tick=async()=>{
-  if(my!==pixPoll||!$("#panel").open||Date.now()-t0>30*60000)return;
+  if(my!==pixPoll||!$("#panel").open)return;
+  if(Date.now()>=expiresAt)retirarQrDaTela();
   try{
    const r=await payCall("/pix/status",{id:j.id});
    if(r.creditado){
+    if(pixClock)clearInterval(pixClock);pixClock=0;
     openPanel("Pix","Pagamento confirmado",`<div style="text-align:center"><div class="ok-ring">${svgi("check")}</div><h3>Pagamento confirmado!</h3><p>${esc(okTxt)}</p><p class="m">${esc(nome)} · ${money(j.valor)}</p></div>`,`<button class="btn p" data-act="panelclose">Fechar</button>`);
     toast("Pix confirmado!");return;
+   }
+   if(r.expired){
+    retirarQrDaTela();
+    const status=$("#pixStatus");
+    if(status)status.textContent=r.cancelPending?"QR Code encerrado. Confirmando o cancelamento no Mercado Pago; o desconto será liberado após a confirmação.":"QR Code cancelado e removido. Gere um novo Pix para continuar.";
+    if(!r.cancelPending)return;
    }
   }catch{}
   setTimeout(tick,10000);
  };
- setTimeout(tick,10000);
+ setTimeout(tick,5000);
 }
 let pixSynced=false;
 async function syncPix(force=false){
@@ -1465,7 +1491,7 @@ const vAdm=()=>{const N=Object.keys(nodes).length,P=reqs.filter(r=>r.status!=="a
 
 function openProjectPanel(){
  nt="static";
- openPanel("Hospedagem de sites","Criar site ou página",`<div class="panel-field"><label for="nty">Serviço</label><input id="nty" value="Hospedagem de site estático" readonly></div><div class="panel-field"><label for="nn">Nome do site</label><input id="nn" maxlength="60" placeholder="Ex.: Meu portfólio"></div><div class="panel-field"><label for="ns">Endereço</label><input id="ns" maxlength="30" placeholder="meu-site" autocapitalize="none"></div><div class="panel-help">Será criado um site estático com pasta e arquivos próprios. A conta poderá publicar HTML, CSS, JavaScript, imagens e outros arquivos públicos.</div>`,`<button class="btn soft" data-act="panelclose">Cancelar</button><button class="btn p" data-act="create">Criar site</button>`);
+ openPanel("Hospedagem de sites","Criar site ou página",`<div class="panel-field"><label for="nty">Serviço</label><input id="nty" value="Hospedagem de site estático" readonly></div><div class="panel-field"><label for="nn">Nome do site</label><input id="nn" maxlength="60" placeholder="Ex.: Meu portfólio"></div><div class="panel-field"><label for="ns">Endereço</label><input id="ns" maxlength="30" placeholder="meu-site" autocapitalize="none"></div><div class="panel-help">Será criado um site estático com espaço próprio no banco SQLite do Principal. HTML, CSS, JavaScript, imagens, sons, fontes e demais arquivos são enviados diretamente à API local e replicados aos Hosters, sem Firestore.</div>`,`<button class="btn soft" data-act="panelclose">Cancelar</button><button class="btn p" data-act="create">Criar site</button>`);
 }
 /* ---------- criar / reiniciar sites ---------- */
 const slugify=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30);
