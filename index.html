@@ -660,7 +660,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav-item:focus-visib
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
-// PatoHost Panel 5.6.6 — descoberta explícita e health-check da API SQLite do Principal.
+// PatoHost Panel 5.6.8 — descoberta explícita e health-check da API SQLite do Principal.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,query,where,onSnapshot,writeBatch,runTransaction} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,sendEmailVerification,sendPasswordResetEmail,updateProfile,signOut,EmailAuthProvider,linkWithCredential} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -1157,7 +1157,7 @@ function panelNote(t,err,code=""){
   const title=document.createElement("strong");title.textContent="O Mercado Pago bloqueou a criação deste QR Pix.";
   const intro=document.createElement("div");intro.textContent="Não é um erro no período escolhido nem no valor. A conta conectada ao token ainda não está liberada para receber Pix por QR Code.";
   const list=document.createElement("ol");list.className="panel-error-list";
-  const steps=["Confira no painel do Mercado Pago se o Access Token e a chave Pix pertencem à mesma conta recebedora.","Confirme no servidor Principal se MP_PIX_ACCESS_TOKEN e MP_PIX_WEBHOOK_SECRET foram preenchidos no arquivo privado $HOME/PatoHost-Private/pagamentos.env.","Se a conta estiver correta e o erro persistir, consulte o suporte do Mercado Pago sobre a habilitação de Pix por QR Code."];
+  const steps=["Confira no painel do Mercado Pago se o Access Token e a chave Pix pertencem à mesma conta recebedora.","Confirme no servidor Principal se MP_PIX_ACCESS_TOKEN e MP_PIX_WEBHOOK_SECRET foram preenchidos no arquivo privado pagamentos.env do Principal.","Se a conta estiver correta e o erro persistir, consulte o suporte do Mercado Pago sobre a habilitação de Pix por QR Code."];
   for(const step of steps){const li=document.createElement("li");li.textContent=step;list.append(li)}
   n.append(title,intro,list);
  }else n.textContent=t;
@@ -1203,7 +1203,7 @@ function storageBridgeCandidates(){
 }
 function storageBridge(){
  const bridge=storageBridgeCandidates()[0]||principalBridgeUrl();
- if(!bridge)throw new Error("A API de armazenamento ainda não publicou um túnel ativo. No celular Principal, execute começar e aguarde a mensagem de Cloudflare conectada; depois atualize esta página.");
+ if(!bridge)throw new Error("A API de armazenamento ainda não publicou um túnel ativo. No celular Principal, execute comecar e aguarde a mensagem de Cloudflare conectada; depois atualize esta página.");
  return bridge;
 }
 const storageHealthCache=new Map();
@@ -1222,7 +1222,7 @@ async function storageRequest(path,opt={}){
  const token=await auth.currentUser.getIdToken();
  const candidates=storageBridgeCandidates();
  if(!candidates.length){const base=principalBridgeUrl();if(base)candidates.push(base)}
- if(!candidates.length)throw new Error("Não encontrei um túnel ativo da API de armazenamento. No Principal, execute começar e aguarde Cloudflare conectada.");
+ if(!candidates.length)throw new Error("Não encontrei um túnel ativo da API de armazenamento. No Principal, execute comecar e aguarde Cloudflare conectada.");
  let lastError=null;
  for(const base of candidates){
   for(let attempt=0;attempt<2;attempt++){
@@ -1268,23 +1268,31 @@ async function uploadSiteFiles(siteId,files,deletePaths=[]){
 }
 async function payBase(force=false){
  const candidates=paymentBridgeCandidates();
- if(!candidates.length){payBaseCache="";payBaseCacheAt=0;throw new Error("Aguardando o túnel do Principal. No celular Principal, execute começar e aguarde Cloudflare conectada.");}
+ if(!candidates.length){payBaseCache="";payBaseCacheAt=0;throw new Error("Aguardando o túnel do Principal. No celular Principal, execute comecar e aguarde Cloudflare conectada.");}
  if(!force&&payBaseCache&&candidates.includes(payBaseCache.slice(0,-"/pagamentos".length))&&Date.now()-payBaseCacheAt<10000)return payBaseCache;
  let lastError=null;
  for(const bridge of candidates){
   const base=bridge+"/pagamentos";
   try{
-   const r=await withTimeout(base+"/health",{method:"GET",cache:"no-store"},7000);
-   const j=await r.json().catch(()=>({}));
-   if(!r.ok||!j?.ok)throw new Error("O túnel respondeu, mas /pagamentos/health não está disponível (HTTP "+r.status+").");
-   if(!j.config?.mpPix||!j.config?.firebase||!j.config?.webhookPix||!j.config?.publicUrl||!j.config?.siteUrl||!j.config?.allowedOrigin)throw new Error("A API Pix respondeu, mas faltam credenciais ou configurações. Confira pagamentos.log no Principal.");
-   if(!j.checks?.mercadoPagoPix||!j.checks?.firestore)throw new Error("A API Pix respondeu, mas Mercado Pago/Firestore não passaram no diagnóstico.");
-   payBaseCache=base;payBaseCacheAt=Date.now();return base;
+   // O servidor responde /health imediatamente e roda o diagnóstico remoto em
+   // segundo plano. Aguarda essa única rodada em vez de abortar aos 7 segundos.
+   const deadline=Date.now()+35000;
+   let j=null;
+   while(Date.now()<deadline){
+    const r=await withTimeout(base+"/health",{method:"GET",cache:"no-store"},7000);
+    j=await r.json().catch(()=>({}));
+    if(!r.ok||!j?.ok)throw new Error("O túnel respondeu, mas /pagamentos/health não está disponível (HTTP "+r.status+").");
+    if(!j.config?.mpPix||!j.config?.firebase||!j.config?.webhookPix||!j.config?.publicUrl||!j.config?.siteUrl||!j.config?.allowedOrigin)throw new Error("A API Pix respondeu, mas faltam credenciais ou configurações. Confira pagamentos.log no Principal.");
+    if(j.checks?.mercadoPagoPix&&j.checks?.firestore){payBaseCache=base;payBaseCacheAt=Date.now();return base;}
+    if(j.checks?.pending!==true)throw new Error("A API Pix respondeu, mas Mercado Pago/Firestore falharam no diagnóstico. Confira pagamentos.log no Principal.");
+    await new Promise(resolve=>setTimeout(resolve,1500));
+   }
+   throw new Error("A API Pix iniciou, mas a validação do Mercado Pago/Firestore não terminou em 35 segundos.");
   }catch(error){lastError=error;}
  }
  payBaseCache="";payBaseCacheAt=0;
  const detail=lastError?.name==="AbortError"?"tempo esgotado":(lastError?.message||"erro de rede/CORS");
- throw new Error("Não consegui alcançar a API Pix em nenhum túnel ativo ("+detail+"). Confira o link Cloudflare e a origem CORS no Principal.");
+ throw new Error("Não consegui validar a API Pix em nenhum túnel ativo ("+detail+"). Confira o link Cloudflare e os logs de pagamentos no Principal.");
 }
 async function payCall(path,body){
  if(!auth.currentUser)throw new Error("Entre na sua conta primeiro.");
