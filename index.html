@@ -1538,6 +1538,30 @@ async function create(){
 const openP=()=>{};
 const selDir=()=>ed.dir||"";
 const isPc=()=>document.documentElement.dataset.v==="pc";
+// Quando o projeto importado tem sua página dentro de uma pasta conhecida
+// (por exemplo Painel/index.html) e a raiz ainda contém a página inicial
+// automática do PatoHost, publica o conteúdo dessa pasta na raiz do site.
+function promoteNestedEntrypoint(){
+ const root=ed?.files?.["index.html"];
+ if(!root||root.enc!=="text"||!/Hospedado no PatoHost/i.test(String(root.content||"")))return "";
+ const folders=["dist/","build/","Painel/","painel/","www/","website/","site/","public/"];
+ for(const wanted of folders){
+  const indexPath=Object.keys(ed.files).find(p=>p.toLowerCase()=== (wanted+"index.html").toLowerCase());
+  if(!indexPath)continue;
+  const prefix=indexPath.slice(0,indexPath.lastIndexOf("/")+1);
+  const entries=Object.entries(ed.files).filter(([p])=>p.startsWith(prefix)&&!p.endsWith("/.keep"));
+  if(!entries.length)continue;
+  let copied=0;
+  for(const [source,file] of entries){
+   const destination=source.slice(prefix.length);
+   if(!destination||!okPath(destination))continue;
+   ed.files[destination]={...file,path:destination,dirty:true};
+   copied++;
+  }
+  if(copied&&ed.files["index.html"]?.enc==="text")return prefix;
+ }
+ return "";
+}
 const sizeOf=f=>f.enc==="text"?new Blob([f.content]).size:Math.floor(f.content.length*.75);
 const fmt=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
 const ico=p=>{const e=(p.split(".").pop()||"").toLowerCase();return /^html?$/.test(e)?svgi("globe"):e==="css"?svgi("style"):/^(js|mjs|cjs|ts)$/.test(e)?svgi("code"):e==="json"?svgi("json"):/^(png|jpe?g|gif|webp|svg|ico)$/.test(e)?svgi("image"):/^(mp4|webm|mp3|ogg|wav)$/.test(e)?svgi("media"):svgi("file")};
@@ -1664,7 +1688,13 @@ function downloadSelected(){
 }
 async function save(){
  if(!ed||saveBusy)return;
- const projectId=ed.id,currentSite=sites.find(x=>x.id===projectId),kind="web",quota=quotaBytes(kind),projected=accountBytes(kind,projectId)+total();
+ const projectId=ed.id,currentSite=sites.find(x=>x.id===projectId),kind="web";
+ const entry=ed.files["index.html"];
+ if(!entry||entry.enc!=="text"){
+  const message="Não encontrei um index.html de texto diretamente na raiz do site. Coloque o arquivo index.html na raiz (ou importe a pasta Painel/dist/build que contém a página inicial) antes de publicar.";
+  setTransfer("Publicação bloqueada",message,null,null,"error");toast(message);return;
+ }
+ const quota=quotaBytes(kind),projected=accountBytes(kind,projectId)+total();
  if(projected>quota)return toast("Limite excedido: "+fmtBytes(projected)+" usados de "+fmtGB(plan().webStorageMB));
  const dirty=Object.values(ed.files).filter(f=>f.dirty),deletePaths=[...(ed.basePaths||new Set())].filter(p=>!Object.hasOwn(ed.files,p));
  if(!dirty.length&&!deletePaths.length){toast("Nada para salvar.");return}
@@ -1672,8 +1702,16 @@ async function save(){
  try{
   setTransfer("Salvando no banco local do Principal","Enviando arquivos e alterações…",0,Math.max(1,dirty.length));
   const result=await uploadSiteFiles(projectId,dirty,deletePaths);
-  const rev=Date.now(),storageBytes=Number(result.storageBytes)||total();
-  setTransfer("Publicando alterações","Atualizando os metadados do site no Firestore…",1,1,"info");
+  // Confirma que o commit terminou e que o index da raiz está realmente no SQLite
+  // antes de marcar a nova revisão como publicável no Firestore.
+  const verification=await storageJson("/__patohost/storage/sites/"+encodeURIComponent(projectId)+"/files");
+  const storedIndex=(verification.files||[]).find(file=>file.path==="index.html");
+  const expectedIndexBytes=fileToBytes(entry).byteLength;
+  if(!storedIndex||Number(storedIndex.size)!==expectedIndexBytes){
+   throw new Error("O SQLite não confirmou o index.html atualizado. A revisão não foi publicada; tente salvar novamente.");
+  }
+  const rev=Math.max(Date.now(),(Number(currentSite?.rev)||0)+1),storageBytes=Number(result.storageBytes)||Number(verification.storageBytes)||total();
+  setTransfer("Publicando alterações","Arquivos conferidos no SQLite. Atualizando a revisão no Firestore…",1,1,"info");
   await updateDoc(doc(db,COL.s,projectId),{rev,status:"pending",storageBytes,category:kind,...(isRun(currentSite)?{cmd:{a:"start",t:rev}}:{})});
   dirty.forEach(f=>{f.dirty=false;f.size=sizeOf(f)});ed.basePaths=new Set(Object.keys(ed.files));
   const nextSite={...currentSite,rev,status:"pending",storageBytes};sites=sites.map(s=>s.id===projectId?nextSite:s);
@@ -1710,8 +1748,20 @@ $("#fup").onchange=async e=>{
  };
  const worker=async()=>{while(true){const pos=index++;if(pos>=files.length)return;const fl=files[pos];try{await readFile(fl)}catch(err){skipped++;console.warn("Falha ao importar arquivo",fl.name,err)}finally{done++;const rel=fl.webkitRelativePath||fl.name;setTransfer("Importando pastas e arquivos",rel,done,totalFiles);if(done%4===0||done===totalFiles)drawEd()}}};
  await Promise.all(Array.from({length:Math.min(1,totalFiles)},()=>worker()));
- drawEd();setTransfer("Importação concluída",`${added} arquivo(s) adicionado(s) · ${skipped} ignorado(s). Máximo de 50 MB por arquivo. Revise a árvore e toque em Salvar/publicar.`,1,1,"success");
- toast(`${added} arquivo(s) importado(s). Salve para publicar.`);
+ if(!ed||ed.id!==projectId)return;
+ const promotedFrom=promoteNestedEntrypoint();
+ drawEd();
+ if(!added){setTransfer("Nenhum arquivo importado",`${skipped} arquivo(s) foram ignorados. Confira os formatos e caminhos selecionados.`,1,1,"error");return toast("Nenhum arquivo válido foi importado.")}
+ if(!ed.files["index.html"]||ed.files["index.html"].enc!=="text"){
+  const nested=Object.keys(ed.files).filter(p=>/\/index\.html$/i.test(p));
+  const hint=nested.length?" Encontrei: "+nested.slice(0,4).join(", ")+". Importe o conteúdo da pasta que contém a página inicial.":" O projeto precisa ter um index.html na raiz.";
+  setTransfer("Arquivos importados, mas falta a página inicial",`${added} arquivo(s) carregados · ${skipped} ignorado(s).${hint}`,1,1,"error");
+  toast("Arquivos carregados, mas não publiquei: falta index.html na raiz.");return;
+ }
+ const detail=promotedFrom?`Página inicial encontrada em ${promotedFrom}; conteúdo preparado na raiz. Publicando ${added} arquivo(s)…`:`${added} arquivo(s) carregados. Conferindo e publicando automaticamente…`;
+ setTransfer("Publicação automática iniciada",detail,0,1,"info");
+ try{await save();}
+ catch(error){setTransfer("Importação concluída, publicação falhou",error?.message||String(error),null,null,"error");}
 };
 $("#fupd").onchange=$("#fup").onchange;
 
@@ -1842,7 +1892,7 @@ document.addEventListener("click",async e=>{
   else if(a==="rs"){
    const sx=sites.find(x=>x.id===id);
    if(isRun(sx))await updateDoc(doc(db,COL.s,id),{cmd:{a:"start",t:Date.now()}});
-   else await updateDoc(doc(db,COL.s,id),{rev:Date.now(),status:"pending"});
+   else await updateDoc(doc(db,COL.s,id),{rev:Math.max(Date.now(),(Number(sx?.rev)||0)+1),status:"pending"});
    log(id,isRun(sx)?"Reiniciando aplicação...":"Atualizando publicação...");
    toast(isRun(sx)?"Reiniciando aplicação":"Atualizando publicação");
   }
